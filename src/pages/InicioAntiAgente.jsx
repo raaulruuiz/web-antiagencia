@@ -387,7 +387,7 @@ export default function InicioAntiAgente() {
           </section>
 
         </main>
-        <FooterMinimal />
+        <FooterMinimal anexoSubvencion />
       </div>
     </>
   );

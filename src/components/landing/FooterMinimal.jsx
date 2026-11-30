@@ -18,7 +18,8 @@ const partnerLogos = [
   },
 ];
 
-export default function FooterMinimal() {
+// anexoSubvencion: miniatura discreta del Anexo IV (Diputación de Granada); solo en la portada.
+export default function FooterMinimal({ anexoSubvencion = false } = {}) {
   return (
     <footer className="bg-[#0a0a0a] text-white">
       {/* Divisor */}
@@ -55,6 +56,21 @@ export default function FooterMinimal() {
           <ConfigurarCookies className="hover:text-white transition-colors" />
           <Link to="/subvencion" className="hover:text-white transition-colors">Subvención Diputación de Granada · Anexo IV</Link>
         </div>
+
+        {anexoSubvencion && (
+          <a href="/subvencion/anexo-iv-diputacion-granada.pdf" target="_blank" rel="noopener" className="flex flex-col items-center gap-1 opacity-40 hover:opacity-100 transition-opacity">
+            <img
+              src="/subvencion/anexo-iv-diputacion-granada-mini.jpg"
+              alt="Anexo IV · Subvención Diputación de Granada"
+              width={480}
+              height={339}
+              loading="lazy"
+              decoding="async"
+              className="w-28 h-auto rounded-sm"
+            />
+            <span className="text-[10px] text-white/60">Anexo IV · Diputación de Granada</span>
+          </a>
+        )}
 
         {/* Copyright */}
         <p className="text-white/25 text-xs font-headline tracking-widest text-center">
