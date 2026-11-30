@@ -53,6 +53,7 @@ export default function FooterMinimal() {
           <Link to={createPageUrl("AvisoLegal")} className="hover:text-white transition-colors">Términos de Servicio</Link>
           <Link to={createPageUrl("PoliticaCookies")} className="hover:text-white transition-colors">Política de Cookies</Link>
           <ConfigurarCookies className="hover:text-white transition-colors" />
+          <Link to="/subvencion" className="hover:text-white transition-colors">Subvención Diputación de Granada · Anexo IV</Link>
         </div>
 
         {/* Copyright */}
