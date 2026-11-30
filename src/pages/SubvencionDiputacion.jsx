@@ -1,7 +1,6 @@
 import React from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
-import { createPageUrl } from "@/utils";
 import Footer from "@/components/landing/Footer";
 
 // Anexo IV de la subvención de la Diputación de Granada (jóvenes 18-35, edición 2026).
@@ -18,7 +17,7 @@ export default function SubvencionDiputacion() {
     </Helmet>
     <div className="min-h-screen bg-[#121212] text-white flex flex-col">
       <div className="max-w-3xl mx-auto px-6 py-20">
-        <Link to={createPageUrl("Home")} className="text-[#0067FD] hover:underline text-sm mb-10 inline-block">
+        <Link to="/" className="text-[#0067FD] hover:underline text-sm mb-10 inline-block">
           ← Volver al inicio
         </Link>
 
