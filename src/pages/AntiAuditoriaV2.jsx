@@ -100,7 +100,7 @@ export default function AntiAuditoriaV2() {
               <Espacio />
               <p>{"Mi acompañamiento dura 3 meses y el precio es de 1.350€ en total, impuestos incluidos. Las formas de pago y el fraccionamiento te lo detallo más abajo."}</p>
               <Espacio />
-              <p><span style={{ color: ROJO }}>{"(Solo me queda una plaza para empezar en diciembre)"}</span></p>
+              <p><span style={{ color: ROJO }}>{"(Últimas 2 plazas para finales de enero)"}</span></p>
               <Espacio />
               <Espacio />
               <p><B>{"Dicho esto"}</B>{". Tu email marketing probablemente podría estar dando mucho más de sí. La pregunta es, ¿cómo se hace?"}</p>
@@ -292,7 +292,7 @@ export default function AntiAuditoriaV2() {
               <Espacio />
               <p>{"O a "}<M>{"Sheyla"}</M>{", que entendiendo muy bien a su público y haciendo un pequeño cambio en el formulario de registro y el estilo de comunicación, en pocas semanas pasó de no vender por campañas, a vender en cada campaña que manda. Lo mismo hicimos en los flujos, entendimos al cliente y pasamos de 7 a 22 automatizaciones, multiplicando por 10 los resultados."}</p>
               <Espacio />
-              <p><span style={{ color: ROJO }}>{"(Solo me queda una plaza para empezar en diciembre)"}</span></p>
+              <p><span style={{ color: ROJO }}>{"(Últimas 2 plazas para finales de enero)"}</span></p>
               <Espacio />
               <Espacio />
               <H2>{"Bien, ¿cómo voy a conseguir esto para ti?"}</H2>
@@ -402,7 +402,7 @@ export default function AntiAuditoriaV2() {
               <p><M>{"Otro cliente"}</M>{", factura el 70% de lo que vende por email, y le dedica menos de 20 minutos al día. Con la herramienta, consigue lo mismo también en menos de 5 minutos. "}</p>
               <Espacio />
               <Espacio />
-              <p><span style={{ color: ROJO }}>{"(Solo me queda una plaza para empezar en diciembre)"}</span></p>
+              <p><span style={{ color: ROJO }}>{"(Últimas 2 plazas para finales de enero)"}</span></p>
               <Espacio />
               <Espacio />
               <H2>PLAZOS</H2>
