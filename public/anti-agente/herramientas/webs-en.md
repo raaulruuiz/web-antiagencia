@@ -11,6 +11,12 @@ Change your website by talking to your bots. You see it inside the app, point at
 6. **Publish** sends the changes to your live website. You always get a card first, and you decide.
 7. If you don't like something afterwards, **«Go back to the previous version»** undoes the last publish, also with a card.
 
+## Files on each change
+Each change in the list has its own **paperclip**: add images, PDFs, documents or videos, or drop them on it. You can also attach them in the chat and tell your bot which change they belong to. When you press «Make the changes», your bot gets each change with its files. It can upload the images to your website; videos are for reference only and are never uploaded on their own. Files don't expire, and removing one from a change doesn't delete yours.
+
+## Help
+The first time you open Anti-Web, a 5-step tour appears.
+
 ## New pages
 In the page list, **«+ New page»**: give it a name, it's created in the draft and you see it straight away. Then type in the chat what it should have and your bot builds it. On WordPress and Shopify it's shown approximately and created on your site when you publish. Not available on GoHighLevel.
 

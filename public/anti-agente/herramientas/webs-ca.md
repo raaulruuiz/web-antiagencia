@@ -11,6 +11,12 @@ Canvia el teu web parlant amb els teus bots. El veus dins l'app, assenyales el q
 6. **Publicar** puja els canvis al teu web real. Sempre et surt una targeta abans i decideixes tu.
 7. Si després alguna cosa no t'agrada, **«Tornar a la versió anterior»** desfà l'última publicació, també amb targeta.
 
+## Fitxers a cada canvi
+Cada canvi de la llista té el seu **clip**: afegeix-hi imatges, PDF, documents o vídeos, o deixa'ls anar a sobre. També els pots adjuntar al xat i dir al teu bot a quin canvi van. En prémer «Fer els canvis», el teu bot rep cada canvi amb els seus fitxers. Les imatges les pot pujar al teu web; els vídeos són només de referència i mai es pugen sols. Els fitxers no caduquen, i treure'n un del canvi no esborra el teu.
+
+## Ajuda
+La primera vegada que obres Anti-Web surt un recorregut de 5 passos.
+
 ## Pàgines noves
 A la llista de pàgines, **«+ Pàgina nova»**: li poses nom, es crea a l'esborrany i la veus al moment. Després escriu al xat què ha de portar i el teu bot la munta. A WordPress i Shopify es veu aproximada i es crea al teu web en publicar. A GoHighLevel no es pot.
 

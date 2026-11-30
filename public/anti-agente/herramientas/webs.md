@@ -11,6 +11,12 @@ Cambia tu web hablando con tus bots. La ves dentro de la app, señalas lo que qu
 6. **Publicar** sube los cambios a tu web real. Siempre te sale una tarjeta antes y decides tú.
 7. Si algo no te gusta después, **«Volver a la versión anterior»** deshace la última publicación, también con tarjeta.
 
+## Archivos en cada cambio
+Cada cambio de la lista tiene su **clip**: añádele imágenes, PDF, documentos o vídeos, o suéltalos encima. También puedes adjuntarlos en el chat y decirle a tu bot a qué cambio van. Al pulsar «Hacer los cambios», tu bot recibe cada cambio con sus archivos. Las imágenes las puede subir a tu web; los vídeos son solo de referencia y nunca se suben solos. Los archivos no caducan, y quitar uno del cambio no borra el tuyo.
+
+## Ayuda
+La primera vez que abres Anti-Web sale un recorrido de 5 pasos.
+
 ## Páginas nuevas
 En la lista de páginas, **«+ Nueva página»**: le pones nombre, se crea en el borrador y la ves al momento. Luego escribe en el chat qué tiene que llevar y tu bot la monta. En WordPress y Shopify se ve aproximada y se crea en tu web al publicar. En GoHighLevel no se puede.
 
