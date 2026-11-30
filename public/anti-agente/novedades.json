@@ -1,8 +1,138 @@
 {
-  "ultima": { "version": "0.2.17", "fecha": "2026-11-27" },
+  "ultima": { "version": "0.2.18", "fecha": "2026-11-30" },
   "descargas": { "mac": "" },
   "usoDiario": true,
   "versiones": [
+    {
+      "version": "0.2.18",
+      "fecha": "2026-11-30",
+      "resumen": "Departamentos con responsable y una memoria compartida por departamento, cada bot lee solo lo que le toca y lo que se borra por error se recupera durante 30 días. Además, música libre para las herramientas, HeyGen, ElevenLabs y Obsidian, y la app nueva se instala al salir.",
+      "ca": {
+        "resumen": "Departaments amb responsable i una memòria compartida per departament, cada bot llegeix només el que li toca i el que s'esborra per error es recupera durant 30 dies. A més, música lliure per a les eines, HeyGen, ElevenLabs i Obsidian, i l'app nova s'instal·la en sortir."
+      },
+      "en": {
+        "resumen": "Departments with a lead and a shared memory per department, each bot reads only what it should, and anything deleted by mistake can be recovered for 30 days. Also, free music for tools, HeyGen, ElevenLabs and Obsidian, and the new app installs when you quit."
+      },
+      "entradas": [
+        {
+          "id": "departamentos",
+          "titulo": "Departamentos con responsable",
+          "texto": "Las secciones pasan a llamarse departamentos. Cada uno puede tener un responsable, con su insignia, que coordina los encargos de su equipo. Sigues hablando con cada bot en su chat.",
+          "ca": {
+            "titulo": "Departaments amb responsable",
+            "texto": "Les seccions passen a dir-se departaments. Cadascun pot tenir un responsable, amb la seva insígnia, que coordina els encàrrecs del seu equip. Continues parlant amb cada bot al seu xat."
+          },
+          "en": {
+            "titulo": "Departments with a lead",
+            "texto": "Sections are now called departments. Each one can have a lead, with a badge, who coordinates their team's tasks. You still talk to each bot in its own chat."
+          }
+        },
+        {
+          "id": "memoria-departamento",
+          "titulo": "Memoria del departamento",
+          "texto": "Cada departamento tiene una memoria compartida, con texto y archivos, que sus bots tienen presente. Con responsable, los demás bots proponen y él la incorpora.",
+          "ca": {
+            "titulo": "Memòria del departament",
+            "texto": "Cada departament té una memòria compartida, amb text i fitxers, que els seus bots tenen present. Amb responsable, els altres bots proposen i ell la incorpora."
+          },
+          "en": {
+            "titulo": "Department memory",
+            "texto": "Each department has a shared memory, with text and files, that its bots keep in mind. With a lead, the other bots suggest and the lead adds it."
+          }
+        },
+        {
+          "id": "lectura",
+          "titulo": "Cada bot lee lo que le toca",
+          "texto": "El coordinador lee el trabajo de todos y cada responsable el de su departamento, sin memorias ni conversaciones ajenas. Ningún bot lee conexiones, claves ni sesiones. Con ChatGPT en Windows la lectura todavía no está aislada: solo la escritura.",
+          "ca": {
+            "titulo": "Cada bot llegeix el que li toca",
+            "texto": "El coordinador llegeix la feina de tots i cada responsable la del seu departament, sense memòries ni converses d'altres. Cap bot no llegeix connexions, claus ni sessions. Amb ChatGPT a Windows la lectura encara no està aïllada: només l'escriptura."
+          },
+          "en": {
+            "titulo": "Each bot reads what it should",
+            "texto": "The coordinator reads everyone's work and each lead reads their department's, without other bots' memories or conversations. No bot reads connections, keys or sessions. With ChatGPT on Windows, reading isn't isolated yet: only writing is."
+          }
+        },
+        {
+          "id": "recuperar",
+          "titulo": "Recuperar lo que se borra por error",
+          "texto": "Si un bot borra o pisa por error su memoria, sus skills, sus planes o sus documentos, o algo de la carpeta compartida, durante 30 días le puedes pedir que lo recupere.",
+          "ca": {
+            "titulo": "Recuperar el que s'esborra per error",
+            "texto": "Si un bot esborra o trepitja per error la seva memòria, les seves skills, els seus plans o els seus documents, o alguna cosa de la carpeta compartida, durant 30 dies li pots demanar que ho recuperi."
+          },
+          "en": {
+            "titulo": "Recover what gets deleted by mistake",
+            "texto": "If a bot deletes or overwrites its memory, skills, plans or documents by mistake, or something in the shared folder, you can ask it to recover it for 30 days."
+          }
+        },
+        {
+          "id": "musica",
+          "titulo": "Música libre para las herramientas",
+          "texto": "Las herramientas, como Anti-Editor, pueden poner música de fondo de un catálogo de pistas libres, sin que tengas que bajar nada.",
+          "ca": {
+            "titulo": "Música lliure per a les eines",
+            "texto": "Les eines, com Anti-Editor, poden posar música de fons d'un catàleg de pistes lliures, sense que hagis de baixar res."
+          },
+          "en": {
+            "titulo": "Free music for tools",
+            "texto": "Tools such as Anti-Editor can add background music from a catalogue of free tracks, without you downloading anything."
+          }
+        },
+        {
+          "id": "conexiones-nuevas",
+          "titulo": "HeyGen, ElevenLabs y Obsidian",
+          "texto": "En Apps conectadas: HeyGen y ElevenLabs con tu clave, y Obsidian, donde eliges la bóveda y qué bots consultan, crean o modifican notas. Lo que escribe o gasta créditos pide tarjeta.",
+          "ca": {
+            "titulo": "HeyGen, ElevenLabs i Obsidian",
+            "texto": "A Apps connectades: HeyGen i ElevenLabs amb la teva clau, i Obsidian, on tries la volta i quins bots consulten, creen o modifiquen notes. El que escriu o gasta crèdits demana targeta."
+          },
+          "en": {
+            "titulo": "HeyGen, ElevenLabs and Obsidian",
+            "texto": "In Connected apps: HeyGen and ElevenLabs with your key, and Obsidian, where you choose the vault and which bots can read, create or edit notes. Anything that writes or spends credits asks for a card."
+          }
+        },
+        {
+          "id": "adjuntos-herramienta",
+          "titulo": "Archivos para la herramienta seleccionada",
+          "texto": "Con una herramienta seleccionada encima de la caja, los archivos que adjuntas le llegan a ella junto con lo que escribes.",
+          "ca": {
+            "titulo": "Fitxers per a l'eina seleccionada",
+            "texto": "Amb una eina seleccionada damunt de la caixa, els fitxers que adjuntes li arriben a ella juntament amb el que escrius."
+          },
+          "en": {
+            "titulo": "Files for the selected tool",
+            "texto": "With a tool selected above the box, the files you attach go to it together with what you write."
+          }
+        },
+        {
+          "id": "actualizaciones",
+          "titulo": "Actualizaciones",
+          "texto": "Las versiones nuevas de las herramientas aparecen en una hora como mucho. Si no pulsas «Instalar actualización», la app nueva se instala al salir del todo (menú Salir).",
+          "ca": {
+            "titulo": "Actualitzacions",
+            "texto": "Les versions noves de les eines apareixen en una hora com a màxim. Si no prems «Instal·la l'actualització», l'app nova s'instal·la en sortir del tot (menú Sortir)."
+          },
+          "en": {
+            "titulo": "Updates",
+            "texto": "New tool versions show up within an hour. If you don't press \"Install update\", the new app installs when you fully quit (Quit menu)."
+          }
+        },
+        {
+          "id": "mas-claro",
+          "titulo": "Más claro al usarlas",
+          "texto": "Las herramientas que lo traen te enseñan un recorrido corto la primera vez. Las tarjetas que ejecutan algo dicen dónde y el botón es «Ejecutar ahora». Y si una herramienta tarda, el bot espera en vez de repetirlo.",
+          "ca": {
+            "titulo": "Més clar en fer-les servir",
+            "texto": "Les eines que el porten t'ensenyen un recorregut curt la primera vegada. Les targetes que executen alguna cosa diuen on i el botó és «Executa ara». I si una eina triga, el bot espera en lloc de repetir-ho."
+          },
+          "en": {
+            "titulo": "Clearer to use",
+            "texto": "Tools that include one show you a short tour the first time. Cards that run something say where, and the button reads \"Run now\". And if a tool takes a while, the bot waits instead of repeating it."
+          }
+        }
+      ]
+    },
     {
       "version": "0.2.17",
       "fecha": "2026-11-27",
