@@ -1,8 +1,60 @@
 {
-  "ultima": { "version": "0.2.18", "fecha": "2026-11-30" },
+  "ultima": { "version": "0.2.19", "fecha": "2026-11-30" },
   "descargas": { "mac": "" },
   "usoDiario": true,
   "versiones": [
+    {
+      "version": "0.2.19",
+      "fecha": "2026-11-30",
+      "resumen": "Menos bloqueos: los bots leen con comandos lo mismo que ya podían leer con sus otras herramientas. Cuando uno necesita el trabajo de otro bot, te sale una tarjeta de un clic, y los avisos dicen quién puede hacerlo.",
+      "ca": {
+        "resumen": "Menys bloquejos: els bots llegeixen amb ordres el mateix que ja podien llegir amb les altres eines. Quan un necessita la feina d'un altre bot, et surt una targeta d'un clic, i els avisos diuen qui ho pot fer."
+      },
+      "en": {
+        "resumen": "Fewer blocks: bots can read with commands the same things they could already read with their other tools. When one needs another bot's work, you get a one-click card, and notices say who can do it."
+      },
+      "entradas": [
+        {
+          "id": "lectura-comandos",
+          "titulo": "Menos bloqueos al leer",
+          "texto": "Un comando que solo lee sigue la misma regla que las demás formas de leer, así que los bots ya no se paran por leer lo que les toca. Las memorias y conversaciones de otros bots, las conexiones, las claves y las sesiones siguen cerradas. Con ChatGPT en Windows la lectura todavía no está aislada.",
+          "ca": {
+            "titulo": "Menys bloquejos en llegir",
+            "texto": "Una ordre que només llegeix segueix la mateixa regla que les altres maneres de llegir, així que els bots ja no s'aturen per llegir el que els toca. Les memòries i converses d'altres bots, les connexions, les claus i les sessions continuen tancades. Amb ChatGPT a Windows la lectura encara no està aïllada."
+          },
+          "en": {
+            "titulo": "Fewer blocks when reading",
+            "texto": "A command that only reads follows the same rule as the other ways of reading, so bots no longer stop when reading what they should. Other bots' memories and conversations, connections, keys and sessions stay closed. With ChatGPT on Windows, reading is not isolated yet."
+          }
+        },
+        {
+          "id": "tarjeta-lectura",
+          "titulo": "Una tarjeta para leer el trabajo de otro bot",
+          "texto": "Si un bot necesita leer el trabajo de otro, te sale una tarjeta de un clic, solo para esa vez. La memoria y la conversación de otro bot nunca se pueden pedir. Con ChatGPT en Mac no sale tarjeta: el bot se lo pide al otro bot.",
+          "ca": {
+            "titulo": "Una targeta per llegir la feina d'un altre bot",
+            "texto": "Si un bot necessita llegir la feina d'un altre, et surt una targeta d'un clic, només per a aquella vegada. La memòria i la conversa d'un altre bot no es poden demanar mai. Amb ChatGPT a Mac no surt targeta: el bot ho demana a l'altre bot."
+          },
+          "en": {
+            "titulo": "A card to read another bot's work",
+            "texto": "If a bot needs to read another bot's work, you get a one-click card, just for that time. Another bot's memory and conversation can never be requested. With ChatGPT on Mac there is no card: the bot asks the other bot."
+          }
+        },
+        {
+          "id": "avisos-salida",
+          "titulo": "Avisos que dicen qué hacer",
+          "texto": "Cuando algo sigue cerrado, el aviso dice de quién es y cuál es la forma permitida de conseguirlo, en vez de pararse sin más.",
+          "ca": {
+            "titulo": "Avisos que diuen què fer",
+            "texto": "Quan alguna cosa continua tancada, l'avís diu de qui és i quina és la manera permesa d'aconseguir-ho, en lloc d'aturar-se sense més."
+          },
+          "en": {
+            "titulo": "Notices that say what to do",
+            "texto": "When something stays closed, the notice says whose it is and what the allowed way to get it is, instead of just stopping."
+          }
+        }
+      ]
+    },
     {
       "version": "0.2.18",
       "fecha": "2026-11-30",
