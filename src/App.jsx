@@ -29,6 +29,7 @@ const GestionarReserva = lazy(() => import('./pages/GestionarReserva'));
 const PoliticaPrivacidad = lazy(() => import('./pages/PoliticaPrivacidad'));
 const PoliticaPrivacidadAntiAgente = lazy(() => import('./pages/PoliticaPrivacidadAntiAgente'));
 const SubvencionDiputacion = lazy(() => import('./pages/SubvencionDiputacion'));
+const CalculadoraAhorro = lazy(() => import('./pages/CalculadoraAhorro'));
 const CuentaAntiAgente = lazy(() => import('./pages/CuentaAntiAgente'));
 const PagoAntiAgente = lazy(() => import('./pages/PagoAntiAgente'));
 const AntiAgente = lazy(() => import('./pages/AntiAgente'));
@@ -231,6 +232,7 @@ const AuthenticatedApp = () => {
       <Route path="/politica-privacidad" element={<SmartPage path="/politica-privacidad"><PoliticaPrivacidad /></SmartPage>} />
       {/* Anexo IV de la subvención de la Diputación de Granada: obligatorio tenerlo publicado. */}
       <Route path="/subvencion" element={<SubvencionDiputacion />} />
+      <Route path="/calculadora-ahorro" element={<CalculadoraAhorro />} />
       {/* Lista prioritaria de Anti-Agente: la versión B es la oficial (17-11-2026). */}
       <Route path="/anti-agente" element={<AntiAgenteB />} />
       {/* Borrador de la nueva portada (noindex). Cuando esté lista, pasa a «/». */}
