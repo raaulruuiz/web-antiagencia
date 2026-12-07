@@ -4,6 +4,149 @@
   "usoDiario": true,
   "versiones": [
     {
+      "version": "0.2.20",
+      "fecha": "2026-12-07",
+      "resumen": "La app va más fluida mientras los bots escriben. Los encargos entre bots van a la vez y en su hilo, y si un turno se corta ves qué llegó a hacer. Google Docs y Sheets funcionan, y un Excel o un Word de Drive se actualiza sin crear copias.",
+      "ca": {
+        "resumen": "L'app va més fluida mentre els bots escriuen. Els encàrrecs entre bots van alhora i al seu fil, i si un torn es talla veus què va arribar a fer. Google Docs i Sheets funcionen, i un Excel o un Word de Drive s'actualitza sense crear còpies."
+      },
+      "en": {
+        "resumen": "The app runs smoother while bots write. Tasks between bots run at the same time and in their own thread, and if a turn is cut off you see what it got done. Google Docs and Sheets work, and an Excel or Word file in Drive updates without creating copies."
+      },
+      "entradas": [
+        {
+          "id": "app-fluida",
+          "titulo": "La app ya no va lenta mientras un bot escribe",
+          "texto": "Con un bot trabajando, la ventana gasta mucha menos memoria y procesador, también en chats largos. Lo que ves no cambia: el texto en directo, los pasos y los hilos salen igual.",
+          "ca": {
+            "titulo": "L'app ja no va lenta mentre un bot escriu",
+            "texto": "Amb un bot treballant, la finestra gasta molta menys memòria i processador, també en xats llargs. El que veus no canvia: el text en directe, els passos i els fils surten igual."
+          },
+          "en": {
+            "titulo": "The app no longer slows down while a bot writes",
+            "texto": "With a bot working, the window uses much less memory and processor, even in long chats. What you see doesn't change: live text, steps and threads look the same."
+          }
+        },
+        {
+          "id": "encargos-hilos",
+          "titulo": "Encargos a la vez y cada uno en su hilo",
+          "texto": "Si un bot con «Hilos: un hilo por asunto» reparte varios encargos, cada uno abre su propio hilo, los bots trabajan a la vez y la respuesta de cada uno llega como mensaje en su hilo. Antes solo lo hacía el bot principal.",
+          "ca": {
+            "titulo": "Encàrrecs alhora i cadascun al seu fil",
+            "texto": "Si un bot amb «Fils: un fil per assumpte» reparteix diversos encàrrecs, cadascun obre el seu propi fil, els bots treballen alhora i la resposta de cadascun arriba com a missatge al seu fil. Abans només ho feia el bot principal."
+          },
+          "en": {
+            "titulo": "Tasks at the same time, each in its own thread",
+            "texto": "If a bot with “Threads: one thread per topic” hands out several tasks, each one opens its own thread, the bots work at the same time and each answer arrives as a message in its thread. Before, only the main bot did this."
+          }
+        },
+        {
+          "id": "esperas-no-cortan",
+          "titulo": "Esperar a otros bots ya no corta el turno",
+          "texto": "El tiempo que un bot pasa esperando a otros bots o a tus tarjetas ya no cuenta para el límite de 60 minutos de trabajo. Si la app para un turno, lo dice claro («Lo ha parado la app…») en Mac y en Windows, y las respuestas de los encargos en marcha llegan después como mensaje en vez de perderse.",
+          "ca": {
+            "titulo": "Esperar altres bots ja no talla el torn",
+            "texto": "El temps que un bot passa esperant altres bots o les teves targetes ja no compta per al límit de 60 minuts de feina. Si l'app atura un torn, ho diu clarament («L'ha aturat l'app…») a Mac i a Windows, i les respostes dels encàrrecs en marxa arriben després com a missatge en lloc de perdre's."
+          },
+          "en": {
+            "titulo": "Waiting for other bots no longer cuts the turn",
+            "texto": "The time a bot spends waiting for other bots or for your cards no longer counts towards the 60-minute work limit. If the app stops a turn, it says so clearly (“Stopped by the app…”) on Mac and Windows, and answers from tasks in progress arrive later as a message instead of getting lost."
+          }
+        },
+        {
+          "id": "turno-cortado",
+          "titulo": "Si un turno se corta, ves qué llegó a hacer",
+          "texto": "Cuando un turno acaba sin respuesta, debajo del error sale lo que el bot llegó a hacer (acciones, tarjetas y encargos) con un aviso para comprobar antes de repetir. Si era un encargo, el bot que lo pidió recibe lo mismo.",
+          "ca": {
+            "titulo": "Si un torn es talla, veus què va arribar a fer",
+            "texto": "Quan un torn acaba sense resposta, sota l'error surt el que el bot va arribar a fer (accions, targetes i encàrrecs) amb un avís per comprovar-ho abans de repetir. Si era un encàrrec, el bot que el va demanar rep el mateix."
+          },
+          "en": {
+            "titulo": "If a turn is cut off, you see what it got done",
+            "texto": "When a turn ends without an answer, below the error you see what the bot got done (actions, cards and tasks), with a reminder to check before repeating. If it was a task, the bot that asked for it gets the same."
+          }
+        },
+        {
+          "id": "google-docs-sheets",
+          "titulo": "Google Docs y Sheets sin el error 400",
+          "texto": "Los bots leen, crean y editan documentos de Google Docs y hojas de Google Sheets sin el error 400. Si escriben mal la dirección, la app la corrige o les explica cómo escribirla.",
+          "ca": {
+            "titulo": "Google Docs i Sheets sense l'error 400",
+            "texto": "Els bots llegeixen, creen i editen documents de Google Docs i fulls de Google Sheets sense l'error 400. Si escriuen malament l'adreça, l'app la corregeix o els explica com escriure-la."
+          },
+          "en": {
+            "titulo": "Google Docs and Sheets without the 400 error",
+            "texto": "Bots read, create and edit Google Docs documents and Google Sheets spreadsheets without the 400 error. If they write the address wrong, the app fixes it or explains how to write it."
+          }
+        },
+        {
+          "id": "drive-sustituir",
+          "titulo": "Actualizar un Excel o un Word de Drive sin copias",
+          "texto": "Un bot puede dejar al día un Excel o un Word que ya está en Drive: con tu aprobación en una tarjeta, se sustituye su contenido y sigue siendo el mismo archivo, con el mismo enlace, carpeta y permisos. Drive guarda la versión anterior en su historial.",
+          "ca": {
+            "titulo": "Actualitzar un Excel o un Word de Drive sense còpies",
+            "texto": "Un bot pot posar al dia un Excel o un Word que ja és a Drive: amb la teva aprovació en una targeta, se'n substitueix el contingut i continua sent el mateix fitxer, amb el mateix enllaç, carpeta i permisos. Drive guarda la versió anterior al seu historial."
+          },
+          "en": {
+            "titulo": "Update an Excel or Word file in Drive without copies",
+            "texto": "A bot can update an Excel or Word file that is already in Drive: with your approval on a card, its content is replaced and it stays the same file, with the same link, folder and permissions. Drive keeps the previous version in its history."
+          }
+        },
+        {
+          "id": "drive-descargas",
+          "titulo": "Lo que se baja de Drive llega entero",
+          "texto": "Vídeos, imágenes, PDF, Excel o Word que un bot baja de Drive se guardan tal cual, con su nombre y su extensión, en vez de estropearse como texto.",
+          "ca": {
+            "titulo": "El que es baixa de Drive arriba sencer",
+            "texto": "Vídeos, imatges, PDF, Excel o Word que un bot baixa de Drive es desen tal qual, amb el seu nom i la seva extensió, en lloc d'espatllar-se com a text."
+          },
+          "en": {
+            "titulo": "What is downloaded from Drive arrives intact",
+            "texto": "Videos, images, PDFs, Excel or Word files that a bot downloads from Drive are saved as they are, with their name and extension, instead of getting corrupted as text."
+          }
+        },
+        {
+          "id": "mas-proteccion",
+          "titulo": "Más protección en lo de cada bot",
+          "texto": "Un bot ya no puede leer con comandos su sesión ni las claves de su carpeta, ni crearse ajustes propios de Claude para saltarse las tarjetas. Sin «Más libertad», algunos comandos que cambian archivos en su carpeta pueden sacar una tarjeta.",
+          "ca": {
+            "titulo": "Més protecció en el que és de cada bot",
+            "texto": "Un bot ja no pot llegir amb ordres la seva sessió ni les claus de la seva carpeta, ni crear-se ajustos propis de Claude per saltar-se les targetes. Sense «Més llibertat», algunes ordres que canvien fitxers a la seva carpeta poden treure una targeta."
+          },
+          "en": {
+            "titulo": "More protection for each bot's things",
+            "texto": "A bot can no longer read its session or the keys in its folder with commands, nor create its own Claude settings to skip cards. Without “More freedom”, some commands that change files in its folder may bring up a card."
+          }
+        },
+        {
+          "id": "windows-imagen",
+          "titulo": "En Windows, las imágenes se guardan con su extensión",
+          "texto": "Al descargar una imagen del chat en Windows, el cuadro de guardar ofrece su tipo y, si escribes un nombre sin extensión, se añade sola (.png, .jpg…), así se abre con doble clic.",
+          "ca": {
+            "titulo": "A Windows, les imatges es desen amb la seva extensió",
+            "texto": "En baixar una imatge del xat a Windows, el quadre de desar n'ofereix el tipus i, si escrius un nom sense extensió, s'afegeix sola (.png, .jpg…), així s'obre amb doble clic."
+          },
+          "en": {
+            "titulo": "On Windows, images are saved with their extension",
+            "texto": "When you download an image from the chat on Windows, the save dialog offers its type and, if you type a name without an extension, it's added automatically (.png, .jpg…), so it opens with a double click."
+          }
+        },
+        {
+          "id": "vista-previa",
+          "titulo": "La vista previa no se reinicia sin motivo",
+          "texto": "Si una web en vista previa tarda en dar la página, la app ya no reinicia su servidor mientras siga funcionando.",
+          "ca": {
+            "titulo": "La vista prèvia no es reinicia sense motiu",
+            "texto": "Si una web en vista prèvia triga a donar la pàgina, l'app ja no en reinicia el servidor mentre continuï funcionant."
+          },
+          "en": {
+            "titulo": "The preview no longer restarts for no reason",
+            "texto": "If a website in preview is slow to load the page, the app no longer restarts its server as long as it's still running."
+          }
+        }
+      ]
+    },
+    {
       "version": "0.2.19",
       "fecha": "2026-11-30",
       "resumen": "Menos bloqueos: los bots leen con comandos lo mismo que ya podían leer con sus otras herramientas. Cuando uno necesita el trabajo de otro bot, te sale una tarjeta de un clic, y los avisos dicen quién puede hacerlo.",
