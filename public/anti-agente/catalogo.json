@@ -80,9 +80,9 @@
     {
       "id": "anti-email",
       "nombre": "Anti-Email",
-      "version": "0.11.0",
+      "version": "0.11.1",
       "descripcion": "Escribe emails y flujos con tu IA a partir de lo que tengas y lleva los emails como borrador a Klaviyo, MailerLite o ActiveCampaign. Nada se envía sin tu sí.",
-      "cambios": "Lo que pides tal cual se respeta aunque no vaya entre comillas, y se comprueba hasta el final. Lo que adjuntas en el chat entra entero en Recursos y sin duplicar. Puedes traer un email o plantilla de Klaviyo, MailerLite o ActiveCampaign para replicarlo o inspirarte, sin tocar el original. La cuenta elegida se recuerda en cada proyecto. «Añadir» abre directamente tus archivos. Las preguntas salen juntas en un aviso y el email ocupa toda la vista; sus versiones se ven con botones v1, v2… Lo que compartes para mejorar va sin datos de tu marca ni de tus clientes.",
+      "cambios": "Lo que mandas con «Enviar cambios» ya no se pierde: se ve en «Cambios» y, si la IA falla, la paras o cierras Anti-Email, vuelve a la lista como «No se aplicó» para reenviarlo cuando quieras. Al pedir más cambios, tu IA tiene delante lo que ya pediste, también lo que quitaste, para no volver a ponerlo. Tu bot ve si tu IA está trabajando y cómo quedó lo que enviaste, y si hay que rehacerlo manda tus cambios tal cual.",
       "precio": null,
       "icono": "https://antiagencia.es/anti-agente/herramientas/anti-email.png",
       "masInfo": "https://antiagencia.es/anti-agente/herramientas/anti-email.md",
@@ -132,20 +132,20 @@
         "proyectos",
         "seleccion"
       ],
-      "paquete": "https://antiagencia.es/anti-agente/herramientas/anti-email-0.11.0.herramienta",
-      "sha256": "a908b4b4920b14c0830baa725d54437be5ad7b7da641d7ba0ff0868aa1ac2201",
-      "peso": 20206298,
+      "paquete": "https://antiagencia.es/anti-agente/herramientas/anti-email-0.11.1.herramienta",
+      "sha256": "a9b1a59e0f64bde04d9a1d13b53546827fb3a037f9affc6e3f27288cbcc6dbec",
+      "peso": 20218722,
       "ca": {
         "nombre": "Anti-Email",
         "descripcion": "Escriu emails i fluxos amb la teva IA i el que tinguis, i porta els emails en esborrany a Klaviyo, MailerLite o ActiveCampaign. Res no s'envia sense el teu sí.",
         "masInfo": "https://antiagencia.es/anti-agente/herramientas/anti-email-ca.md",
-        "cambios": "El que demanes tal qual es respecta encara que no vagi entre cometes, i es comprova fins al final. El que adjuntes al xat entra sencer a Recursos i sense duplicar. Pots portar un email o plantilla de Klaviyo, MailerLite o ActiveCampaign per replicar-lo o inspirar-te, sense tocar l'original. El compte triat es recorda a cada projecte. «Afegir» obre directament els teus arxius. Les preguntes surten juntes en un avís i l'email ocupa tota la vista; les versions es veuen amb botons v1, v2… El que comparteixes per millorar va sense dades de la teva marca ni dels teus clients."
+        "cambios": "El que envies amb «Enviar canvis» ja no es perd: es veu a «Canvis» i, si la IA falla, l’atures o tanques Anti-Email, torna a la llista com a «No s’ha aplicat» per reenviar-ho quan vulguis. En demanar més canvis, la teva IA té davant el que ja vas demanar, també el que vas treure, per no tornar-ho a posar. El teu bot veu si la teva IA treballa i com ha quedat el que vas enviar, i si cal refer-ho envia els teus canvis tal qual."
       },
       "en": {
         "nombre": "Anti-Email",
         "descripcion": "Write emails and flows with your AI from what you have and take the emails to Klaviyo, MailerLite or ActiveCampaign as drafts. Nothing is sent without your OK.",
         "masInfo": "https://antiagencia.es/anti-agente/herramientas/anti-email-en.md",
-        "cambios": "What you ask for word for word is kept even without quotes, and checked to the end. What you attach in the chat goes into Resources whole and without duplicates. You can bring an email or template from Klaviyo, MailerLite or ActiveCampaign to replicate it or take inspiration, without touching the original. The chosen account is remembered in each project. “Add” opens your files directly. Questions come together in one notice and the email fills the view; its versions open with v1, v2… buttons. What you share to help improve goes without data from your brand or your customers."
+        "cambios": "What you send with “Send changes” is no longer lost: it shows in “Changes” and, if the AI fails, you stop it or close Anti-Email, it goes back to the list as “Not applied” so you can resend it whenever you want. When you ask for more changes, your AI has in front of it what you already asked for, including what you removed, so it doesn’t put it back. Your bot sees whether your AI is working and how what you sent turned out, and if it needs redoing it sends your changes word for word."
       }
     },
     {
