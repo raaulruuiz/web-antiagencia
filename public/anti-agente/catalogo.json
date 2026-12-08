@@ -4,9 +4,9 @@
     {
       "id": "webs",
       "nombre": "Anti-Web",
-      "version": "0.1.24",
+      "version": "0.1.25",
       "descripcion": "Edita tu web hablando con tus bots: señalas lo que quieres cambiar, se prepara en un borrador y solo se publica cuando lo apruebas.",
-      "cambios": "Nuevo: cada cambio de la lista puede llevar sus archivos (imágenes, PDF, documentos o vídeos de referencia) con el clip o soltándolos encima, y tu bot los recibe con el cambio. Los vídeos no se suben solos a la web. Y la primera vez que la abres sale un recorrido corto que explica cómo se usa. Arreglado: al descartar un borrador de Shopify ya no se quedan sus imágenes para la próxima publicación.",
+      "cambios": "Arreglado: tu bot espera a que la web termine de cargar antes de decirte en qué página está; al poner o quitar la pantalla completa, sabe cómo ha quedado; y al descartar un borrador de Shopify te dice qué archivos se han quitado.",
       "precio": {
         "texto": "19 €/mes",
         "detalle": "o 190 €/año · IVA incluido"
@@ -54,13 +54,13 @@
         "web",
         "seleccion"
       ],
-      "sha256": "d520859daabbe56cc6d608577f972f71ced2e823ed2bc176f3758818c3be295d",
-      "peso": 266738,
+      "sha256": "ca0000844bd3074c47ba97729a4ad791150e24fa2a211fcf70f00d4fa5a1f5eb",
+      "peso": 268350,
       "ca": {
         "nombre": "Anti-Web",
         "descripcion": "Edita el teu web parlant amb els teus bots: assenyales el que vols canviar, es prepara en un esborrany i només es publica quan ho aproves.",
         "masInfo": "https://antiagencia.es/anti-agente/herramientas/webs-ca.md",
-        "cambios": "Nou: cada canvi de la llista pot portar els seus fitxers (imatges, PDF, documents o vídeos de referència) amb el clip o deixant-los anar a sobre, i el teu bot els rep amb el canvi. Els vídeos no es pugen sols al web. I la primera vegada que l’obres surt un recorregut curt que explica com es fa servir. Arreglat: en descartar un esborrany de Shopify ja no s’hi queden les seves imatges per a la propera publicació.",
+        "cambios": "Arreglat: el teu bot espera que el web acabi de carregar abans de dir-te en quina pàgina és; en posar o treure la pantalla completa, sap com ha quedat; i en descartar un esborrany de Shopify et diu quins fitxers s’han tret.",
         "precio": {
           "texto": "19 €/mes",
           "detalle": "o 190 €/any · IVA inclòs"
@@ -70,7 +70,7 @@
         "nombre": "Anti-Web",
         "descripcion": "Edit your website by talking to your bots: point at what to change, it's prepared as a draft and only goes live when you approve it.",
         "masInfo": "https://antiagencia.es/anti-agente/herramientas/webs-en.md",
-        "cambios": "New: each change in the list can carry its own files (images, PDFs, documents or reference videos) with the paperclip or by dropping them on it, and your bot gets them with the change. Videos are never uploaded to the website on their own. And the first time you open it, a short tour explains how it works. Fixed: discarding a Shopify draft no longer leaves its images behind for the next publish.",
+        "cambios": "Fixed: your bot waits for the website to finish loading before telling you which page it’s on; when turning full screen on or off, it knows how it ended up; and discarding a Shopify draft now tells you which files were removed.",
         "precio": {
           "texto": "€19/month",
           "detalle": "or €190/year · VAT included"
