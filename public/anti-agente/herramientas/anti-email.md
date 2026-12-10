@@ -12,7 +12,7 @@ Escribe los emails de tu marca con tu propia IA, en proyectos donde cabe todo: t
 
 ## Funciona con (todo opcional)
 
-- **Klaviyo, MailerLite y ActiveCampaign**: lee tus campañas como contexto, trae un email o plantilla tuya para replicar su diseño o inspirarte (sin tocar el original) y sube los emails como borrador o plantilla. Programar un envío siempre te lo pregunta antes. La cuenta que elige tu bot se confirma en cada proyecto la primera vez y se recuerda: solo se vuelve a preguntar si cambia o la desconectas. Los flujos, de momento, no se llevan enteros: se llevan sus emails uno a uno.
+- **Klaviyo, MailerLite y ActiveCampaign**: lee tus campañas como contexto, trae un email o plantilla tuya para replicar su diseño o inspirarte (sin tocar el original) y sube los emails como borrador o plantilla. Programar un envío siempre te lo pregunta antes. Cada cuenta se confirma una vez por bot y vale para todos sus proyectos con esa cuenta: solo se vuelve a preguntar con una cuenta nueva, si la desconectas o si el bot deja de tener permiso para usarla o si la quitas con «Quitar» en el proyecto. Los flujos, de momento, no se llevan enteros: se llevan sus emails uno a uno.
 - **Shopify y WooCommerce**: pone tus productos reales en los emails.
 - **Gmail**: trae a Recursos los correos que le pidas, para usarlos de referencia.
 

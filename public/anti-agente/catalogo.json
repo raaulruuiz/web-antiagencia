@@ -80,9 +80,9 @@
     {
       "id": "anti-email",
       "nombre": "Anti-Email",
-      "version": "0.11.1",
+      "version": "0.11.2",
       "descripcion": "Escribe emails y flujos con tu IA a partir de lo que tengas y lleva los emails como borrador a Klaviyo, MailerLite o ActiveCampaign. Nada se envía sin tu sí.",
-      "cambios": "Lo que mandas con «Enviar cambios» ya no se pierde: se ve en «Cambios» y, si la IA falla, la paras o cierras Anti-Email, vuelve a la lista como «No se aplicó» para reenviarlo cuando quieras. Al pedir más cambios, tu IA tiene delante lo que ya pediste, también lo que quitaste, para no volver a ponerlo. Tu bot ve si tu IA está trabajando y cómo quedó lo que enviaste, y si hay que rehacerlo manda tus cambios tal cual.",
+      "cambios": "Tu bot te pide con una tarjeta tu sí para usar una cuenta conectada, válido para sus proyectos con ella. Si al montar un email falta el diseño, te dice qué falta y, si no sale, te avisa. Tu IA recibe el texto de Recursos y el diseño a copiar entero si no pasa de 60.000 caracteres. En «Cambios» ves qué se ha hecho con cada uno y se pide a tu IA que respete tus ediciones a mano. En la vista previa, el pie sale en el idioma del email. Al subir a Klaviyo un email cambiado, te avisa de su borrador anterior y puedes actualizarlo si es de esta versión, sigue en borrador y ninguno lleva test A/B.",
       "precio": null,
       "icono": "https://antiagencia.es/anti-agente/herramientas/anti-email.png",
       "masInfo": "https://antiagencia.es/anti-agente/herramientas/anti-email.md",
@@ -132,20 +132,20 @@
         "proyectos",
         "seleccion"
       ],
-      "paquete": "https://antiagencia.es/anti-agente/herramientas/anti-email-0.11.1.herramienta",
-      "sha256": "a9b1a59e0f64bde04d9a1d13b53546827fb3a037f9affc6e3f27288cbcc6dbec",
-      "peso": 20218722,
+      "paquete": "https://antiagencia.es/anti-agente/herramientas/anti-email-0.11.2.herramienta",
+      "sha256": "8bd60ac5ece2d124b15c453504c5131f45dc468ebf0100360bbad17377f22e1d",
+      "peso": 20258694,
       "ca": {
         "nombre": "Anti-Email",
         "descripcion": "Escriu emails i fluxos amb la teva IA i el que tinguis, i porta els emails en esborrany a Klaviyo, MailerLite o ActiveCampaign. Res no s'envia sense el teu sí.",
         "masInfo": "https://antiagencia.es/anti-agente/herramientas/anti-email-ca.md",
-        "cambios": "El que envies amb «Enviar canvis» ja no es perd: es veu a «Canvis» i, si la IA falla, l’atures o tanques Anti-Email, torna a la llista com a «No s’ha aplicat» per reenviar-ho quan vulguis. En demanar més canvis, la teva IA té davant el que ja vas demanar, també el que vas treure, per no tornar-ho a posar. El teu bot veu si la teva IA treballa i com ha quedat el que vas enviar, i si cal refer-ho envia els teus canvis tal qual."
+        "cambios": "El teu bot et demana amb una targeta el teu sí per usar un compte connectat, vàlid per als seus projectes amb ell. Si en muntar un email falta el disseny, et diu què falta i, si no surt, t’avisa. La teva IA rep el text de Recursos i el disseny a copiar sencer si no passa de 60.000 caràcters. A «Canvis» veus què s’ha fet amb cadascun i es demana a la IA que respecti el que edites a mà. A la vista prèvia, el peu va en l’idioma de l’email. En pujar a Klaviyo un email canviat, t’avisa de l’esborrany anterior i el pots actualitzar si és d’aquesta versió, encara és esborrany i cap no té test A/B."
       },
       "en": {
         "nombre": "Anti-Email",
         "descripcion": "Write emails and flows with your AI from what you have and take the emails to Klaviyo, MailerLite or ActiveCampaign as drafts. Nothing is sent without your OK.",
         "masInfo": "https://antiagencia.es/anti-agente/herramientas/anti-email-en.md",
-        "cambios": "What you send with “Send changes” is no longer lost: it shows in “Changes” and, if the AI fails, you stop it or close Anti-Email, it goes back to the list as “Not applied” so you can resend it whenever you want. When you ask for more changes, your AI has in front of it what you already asked for, including what you removed, so it doesn’t put it back. Your bot sees whether your AI is working and how what you sent turned out, and if it needs redoing it sends your changes word for word."
+        "cambios": "Your bot asks with a card for your OK to use a connected account, valid for its projects with it. If the design is missing when building an email, it says what’s missing and, if it fails, tells you. Your AI gets the Resources text and the full design to copy if at most 60,000 characters. “Changes” shows what was done with each and your AI is asked to respect your manual edits. In the preview, the footer is in the email’s language. Uploading a changed email to Klaviyo warns you of its earlier draft, which you can update if it’s from this version, still a draft and neither has an A/B test."
       }
     },
     {

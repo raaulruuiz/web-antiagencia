@@ -12,7 +12,7 @@ Write your brand's emails with your own AI, in projects that fit everything: tex
 
 ## Works with (all optional)
 
-- **Klaviyo, MailerLite and ActiveCampaign**: reads your campaigns as context, brings in one of your emails or templates to replicate its design or take inspiration (without touching the original) and uploads emails as drafts or templates. Scheduling a send always asks you first. The account your bot picks is confirmed in each project the first time and remembered: you're only asked again if it changes or you disconnect it. For now, flows aren't taken over whole: their emails go one by one.
+- **Klaviyo, MailerLite and ActiveCampaign**: reads your campaigns as context, brings in one of your emails or templates to replicate its design or take inspiration (without touching the original) and uploads emails as drafts or templates. Scheduling a send always asks you first. Each account is confirmed once per bot and applies to all its projects with that account: you're only asked again for a new account, if you disconnect it or if the bot loses permission to use it or if you remove it with “Remove” in the project. For now, flows aren't taken over whole: their emails go one by one.
 - **Shopify and WooCommerce**: puts your real products in the emails.
 - **Gmail**: brings into Resources the emails you ask for, to use as reference.
 
