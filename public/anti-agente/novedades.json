@@ -1,8 +1,34 @@
 {
-  "ultima": { "version": "0.2.21", "fecha": "2026-12-11" },
+  "ultima": { "version": "0.2.22", "fecha": "2026-12-11" },
   "descargas": { "mac": "" },
   "usoDiario": true,
   "versiones": [
+    {
+      "version": "0.2.22",
+      "fecha": "2026-12-11",
+      "resumen": "Arreglo rápido: con Claude, los bots vuelven a usar sus herramientas (comandos, rutinas y el resto) en la app instalada.",
+      "ca": {
+        "resumen": "Arranjament ràpid: amb Claude, els bots tornen a fer servir les seves eines (ordres, rutines i la resta) a l'app instal·lada."
+      },
+      "en": {
+        "resumen": "Quick fix: with Claude, bots can use their tools again (commands, routines and the rest) in the installed app."
+      },
+      "entradas": [
+        {
+          "id": "herramientas-claude",
+          "titulo": "Los bots con Claude vuelven a tener sus herramientas",
+          "texto": "En la 0.2.21 instalada, un bot con Claude podía quedarse sin ejecutar comandos ni usar herramientas como las rutinas. Ya funcionan otra vez, en Mac y en Windows.",
+          "ca": {
+            "titulo": "Els bots amb Claude tornen a tenir les seves eines",
+            "texto": "A la 0.2.21 instal·lada, un bot amb Claude podia quedar-se sense executar ordres ni fer servir eines com les rutines. Ja tornen a funcionar, a Mac i a Windows."
+          },
+          "en": {
+            "titulo": "Bots on Claude have their tools back",
+            "texto": "In the installed 0.2.21, a bot on Claude could be left unable to run commands or use tools such as routines. They work again, on Mac and Windows."
+          }
+        }
+      ]
+    },
     {
       "version": "0.2.21",
       "fecha": "2026-12-11",
