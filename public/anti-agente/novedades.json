@@ -1,8 +1,138 @@
 {
-  "ultima": { "version": "0.2.20", "fecha": "2026-12-07" },
+  "ultima": { "version": "0.2.21", "fecha": "2026-12-11" },
   "descargas": { "mac": "" },
   "usoDiario": true,
   "versiones": [
+    {
+      "version": "0.2.21",
+      "fecha": "2026-12-11",
+      "resumen": "Puedes elegir Fable u otro modelo de Claude, y ningún bot cambia de IA por su cuenta. Si caduca la sesión de Claude o ChatGPT, te lo dice tal cual. Los bots son más seguros entre ellos, las pruebas largas ya no los cortan y Máximo te dice qué versión tienes.",
+      "ca": {
+        "resumen": "Pots triar Fable o un altre model de Claude, i cap bot canvia d'IA pel seu compte. Si caduca la sessió de Claude o ChatGPT, t'ho diu tal qual. Els bots són més segurs entre ells, les proves llargues ja no els tallen i Máximo et diu quina versió tens."
+      },
+      "en": {
+        "resumen": "You can choose Fable or another Claude model, and no bot switches AI on its own. If your Claude or ChatGPT session expires, it tells you so. Bots are safer with each other, long tests no longer cut them off and Máximo tells you which version you have."
+      },
+      "entradas": [
+        {
+          "id": "fable-modelos",
+          "titulo": "Fable y cualquier modelo de Claude",
+          "texto": "En Configuración › IA y modelos puedes elegir Fable o escribir otro modelo de Claude con «Otro modelo…»: antes de guardarlo, la app comprueba que tu cuenta lo puede usar. Si un bot con Fable llega a un límite o tendría que gastar créditos de uso, se para y eliges tú: «Seguir con ChatGPT» o «Esperar».",
+          "ca": {
+            "titulo": "Fable i qualsevol model de Claude",
+            "texto": "A Configuració › IA i models pots triar Fable o escriure un altre model de Claude amb «Un altre model…»: abans de desar-lo, l'app comprova que el teu compte el pot fer servir. Si un bot amb Fable arriba a un límit o hauria de gastar crèdits d'ús, s'atura i tries tu: «Continua amb ChatGPT» o «Espera»."
+          },
+          "en": {
+            "titulo": "Fable and any Claude model",
+            "texto": "In Settings › AI and models you can choose Fable or type another Claude model with “Other model…”: before saving it, the app checks that your account can use it. If a bot on Fable hits a limit or would have to spend usage credits, it stops and you choose: “Continue with ChatGPT” or “Wait”."
+          }
+        },
+        {
+          "id": "sesion-caducada",
+          "titulo": "Si caduca la sesión, te lo dice claro",
+          "texto": "Cuando la sesión de Claude o de ChatGPT caduca, el bot te pide que vuelvas a entrar y te dice cómo, en vez de decir que has llegado al límite de tu plan. Y no pasa los bots a la otra IA por eso.",
+          "ca": {
+            "titulo": "Si caduca la sessió, t'ho diu clar",
+            "texto": "Quan la sessió de Claude o de ChatGPT caduca, el bot et demana que tornis a entrar i et diu com, en comptes de dir que has arribat al límit del teu pla. I no passa els bots a l'altra IA per això."
+          },
+          "en": {
+            "titulo": "If your session expires, it says so",
+            "texto": "When your Claude or ChatGPT session expires, the bot asks you to sign in again and tells you how, instead of saying you've reached your plan's limit. And it doesn't move bots to the other AI because of it."
+          }
+        },
+        {
+          "id": "comandos-largos",
+          "titulo": "Las pruebas largas ya no cortan a un bot",
+          "texto": "Mientras un bot espera a que acaben unas pruebas o una compilación, ese rato ya no cuenta en su hora de trabajo. Lo que piensa y escribe sigue contando, así que un bot que se queda dando vueltas se sigue parando.",
+          "ca": {
+            "titulo": "Les proves llargues ja no tallen un bot",
+            "texto": "Mentre un bot espera que acabin unes proves o una compilació, aquella estona ja no compta a la seva hora de feina. El que pensa i escriu continua comptant, així que un bot que es queda donant voltes continua aturant-se."
+          },
+          "en": {
+            "titulo": "Long tests no longer cut a bot off",
+            "texto": "While a bot waits for tests or a build to finish, that time no longer counts towards its hour of work. What it thinks and writes still counts, so a bot going round in circles still gets stopped."
+          }
+        },
+        {
+          "id": "seguridad-bots",
+          "titulo": "Más seguridad entre bots",
+          "texto": "Un bot ya no puede darse a sí mismo herramientas, carpetas ni instrucciones: darle carpetas pide tu OK. La llave con la que cada bot habla con la app caduca al acabar su turno. Y los bots vuelven a poder buscar en toda su carpeta.",
+          "ca": {
+            "titulo": "Més seguretat entre bots",
+            "texto": "Un bot ja no es pot donar a si mateix eines, carpetes ni instruccions: donar-li carpetes demana el teu OK. La clau amb què cada bot parla amb l'app caduca en acabar el seu torn. I els bots tornen a poder cercar a tota la seva carpeta."
+          },
+          "en": {
+            "titulo": "Safer bots",
+            "texto": "A bot can no longer give itself tools, folders or instructions: giving it folders asks for your OK. The key each bot uses to talk to the app expires when its turn ends. And bots can search their whole folder again."
+          }
+        },
+        {
+          "id": "mismas-cuentas",
+          "titulo": "El bot y la herramienta ven las mismas cuentas",
+          "texto": "Si una cuenta está conectada pero el bot no tiene acceso, te lo dice así y no te pide volver a pegar la clave. Una tarjeta de conectar que ya no hace falta se cierra sola con «Ya estaba conectada».",
+          "ca": {
+            "titulo": "El bot i l'eina veuen els mateixos comptes",
+            "texto": "Si un compte està connectat però el bot no hi té accés, t'ho diu així i no et demana tornar a enganxar la clau. Una targeta de connectar que ja no cal es tanca sola i avisa que ja estava connectat."
+          },
+          "en": {
+            "titulo": "The bot and the tool see the same accounts",
+            "texto": "If an account is connected but the bot has no access to it, it tells you so and doesn't ask you to paste the key again. A connect card that's no longer needed closes on its own and says it was already connected."
+          }
+        },
+        {
+          "id": "archivos-ia-herramienta",
+          "titulo": "Las herramientas pasan archivos a su IA",
+          "texto": "La IA de una herramienta puede leer los archivos que la herramienta le pasa en ese trabajo (por ejemplo, un diseño para replicarlo), y solo esos: nada más de tus datos ni del ordenador.",
+          "ca": {
+            "titulo": "Les eines passen fitxers a la seva IA",
+            "texto": "La IA d'una eina pot llegir els fitxers que l'eina li passa en aquella feina (per exemple, un disseny per replicar-lo), i només aquests: res més de les teves dades ni de l'ordinador."
+          },
+          "en": {
+            "titulo": "Tools can hand files to their AI",
+            "texto": "A tool's AI can read the files the tool hands it for that job (for example, a design to replicate), and only those: nothing else from your data or your computer."
+          }
+        },
+        {
+          "id": "maximo-version",
+          "titulo": "Máximo te dice qué versión tienes",
+          "texto": "En Máximo ves siempre qué versión de Anti-Agente tienes y, si la instalas a mano, te lo dice una vez. Si su historial se estropea, no lo borra: te explica qué pasa y decides tú.",
+          "ca": {
+            "titulo": "Máximo et diu quina versió tens",
+            "texto": "A Máximo veus sempre quina versió d'Anti-Agente tens i, si la instal·les a mà, t'ho diu una vegada. Si el seu historial s'espatlla, no l'esborra: t'explica què passa i decideixes tu."
+          },
+          "en": {
+            "titulo": "Máximo tells you which version you have",
+            "texto": "In Máximo you always see which version of Anti-Agente you have and, if you install it by hand, it tells you once. If its history gets damaged, it doesn't delete it: it explains what happened and you decide."
+          }
+        },
+        {
+          "id": "enlaces-archivos",
+          "titulo": "Enlaces a archivos más fiables",
+          "texto": "En el chat solo se pueden pulsar las rutas completas de archivos, así nunca se abre otro archivo que se llame igual. Un PDF escrito con ~/ se abre en su tarjeta.",
+          "ca": {
+            "titulo": "Enllaços a fitxers més fiables",
+            "texto": "Al xat només es poden prémer les rutes completes de fitxers, així mai s'obre un altre fitxer que es digui igual. Un PDF escrit amb ~/ s'obre a la seva targeta."
+          },
+          "en": {
+            "titulo": "More reliable file links",
+            "texto": "In the chat only full file paths can be clicked, so a different file with the same name never opens. A PDF written with ~/ opens in its card."
+          }
+        },
+        {
+          "id": "borrador-en-blanco",
+          "titulo": "La caja vacía vuelve a decir «Escríbele a…»",
+          "texto": "Si en la caja de un chat o de un hilo solo quedaban espacios o saltos de línea, ahora sale vacía y con su texto de siempre.",
+          "ca": {
+            "titulo": "La caixa buida torna a dir «Escriu-li a…»",
+            "texto": "Si a la caixa d'un xat o d'un fil només hi quedaven espais o salts de línia, ara surt buida i amb el seu text de sempre."
+          },
+          "en": {
+            "titulo": "The empty box says “Write to…” again",
+            "texto": "If a chat or thread box only had spaces or line breaks left, it now shows up empty with its usual text."
+          }
+        }
+      ]
+    },
     {
       "version": "0.2.20",
       "fecha": "2026-12-07",
