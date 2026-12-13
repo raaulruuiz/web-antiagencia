@@ -93,6 +93,20 @@ const CASOS = [
     etiquetaAhorro: "Ahorro por cada envío",
     notaAhorro: "Para 2.459 contactos en España: Klaviyo cobra unos 0,11 € por mensaje de marketing y Meta, directamente, unos 0,059 €. Si se envía una vez al mes, son unos 1.440 € al año.",
   },
+  {
+    id: "crm-publicidad",
+    nombre: "Web conectada a un CRM en hoja de cálculo",
+    sustituye: "Zapier",
+    cliente: true,
+    imagen: "/casos/crm-publicidad.webp",
+    alt: "Esquema: formularios de la web, Meta Ads y Google Ads pasan por un servidor propio y llegan a un CRM en Google Sheets con el coste por lead (datos de ejemplo)",
+    descripcion:
+      "Cada lead que entra por la web llega solo a un CRM en Google Sheets, junto con la campaña de la que viene y lo que se ha gastado en ella. Así se ve el coste por lead de cada campaña sin copiar nada a mano. Todo corre en un servidor propio, sin Zapier de por medio.",
+    antes: ["Zapier: unos 100 € al mes"],
+    despues: ["Un servidor propio de pocos euros al mes", "Leads y métricas de anuncios en la misma hoja"],
+    ahorroAnual: 1200,
+    notaAhorro: "La imagen es un ejemplo con datos inventados.",
+  },
 ];
 
 const AHORRO_TOTAL = CASOS.filter((c) => !c.cliente).reduce((s, c) => s + c.ahorroAnual, 0);
@@ -166,7 +180,7 @@ export default function Casos() {
             </h1>
             <p className="text-lg text-gray-800 leading-loose mb-8">
               Antes de ofrecértelo a ti, lo he probado conmigo y con mi equipo. Estas son cinco herramientas que he construido con IA para
-              sustituir programas por los que pagaba cada mes, y una que monté para un cliente. Hacen lo que de verdad se usa, se adaptan a cómo se trabaja y no suben de precio.
+              sustituir programas por los que pagaba cada mes, y dos que monté para clientes. Hacen lo que de verdad se usa, se adaptan a cómo se trabaja y no suben de precio.
             </p>
             <div className="rounded-sm p-[2px] bg-gradient-to-r from-[#0067FD] to-[#7000FF]">
               <div className="bg-white rounded-sm px-6 py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-2" style={rubik}>
