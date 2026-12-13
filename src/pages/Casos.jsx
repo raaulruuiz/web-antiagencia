@@ -38,7 +38,7 @@ const CASOS = [
     alt: "Anti-Agente: chat con el CEO del equipo de agentes y departamentos como Tecnología y Marketing",
     descripcion:
       "Convierte tu suscripción de Claude o ChatGPT en un equipo de agentes por departamentos. Se hablan entre ellos, les delegas tareas y se organizan para sacarlas. Se conectan a casi todas las apps que usas a diario y tienen herramientas como Anti-Editor para hacer todavía más cosas.",
-    antes: ["Grok Bot: 100 € al mes", "Un asistente suelto"],
+    antes: ["Grok Bot: 100 € al mes", "IA por chat que no trabaja por ti"],
     despues: ["Va con la suscripción que ya pagas", "45 agentes coordinados en mi caso"],
     ahorroAnual: 1200,
     notaAhorro: "Solo cuento la suscripción que dejé de pagar. El trabajo que hacen los 45 agentes valdría miles de euros al mes.",
@@ -89,11 +89,11 @@ const CASOS = [
     descripcion:
       "Una herramienta que envía plantillas de WhatsApp creadas en Meta a la lista de contactos que le conectas (en este caso, hojas de Google Sheets). Eliges las hojas, eliges la plantilla, con imagen o solo texto, y le das a enviar.",
     antes: ["Klaviyo: unos 265 € por envío a 2.459 contactos"],
-    despues: ["Unos 145 € por envío: solo lo que cobra Meta", "Sin plataforma intermedia ni cuota"],
+    despues: ["Solo se paga lo que cobra Meta por mensaje", "Sin plataforma intermedia ni cuota"],
     ahorro: 120,
     ahorroAnual: 1440, // para el total de clientes: un envío al mes
     etiquetaAhorro: "Ahorro por cada envío",
-    notaAhorro: "Para 2.459 contactos en España: Klaviyo cobra unos 0,11 € por mensaje de marketing y Meta, directamente, unos 0,059 €. Si se envía una vez al mes, son unos 1.440 € al año.",
+    notaAhorro: "Klaviyo cobra unos 0,11 € por mensaje de marketing en España: unos 265 € por cada envío a 2.459 contactos. Con un envío al mes, unos 1.440 € al año.",
   },
   {
     id: "crm-publicidad",
@@ -101,13 +101,12 @@ const CASOS = [
     sustituye: "Zapier",
     cliente: true,
     imagen: "/casos/crm-publicidad.webp",
-    alt: "Esquema: formularios de la web, Meta Ads y Google Ads pasan por un servidor propio y llegan a un CRM en Google Sheets con el coste por lead (datos de ejemplo)",
+    alt: "Esquema: formularios de la web, Meta Ads y Google Ads pasan por un servidor propio y llegan a un CRM en Google Sheets con el coste por lead",
     descripcion:
       "Cada lead que entra por la web llega solo a un CRM en Google Sheets, junto con la campaña de la que viene y lo que se ha gastado en ella. Así se ve el coste por lead de cada campaña sin copiar nada a mano. Todo corre en un servidor propio, sin Zapier de por medio.",
     antes: ["Zapier: unos 100 € al mes"],
     despues: ["Un servidor propio de pocos euros al mes", "Leads y métricas de anuncios en la misma hoja"],
     ahorroAnual: 1200,
-    notaAhorro: "La imagen es un ejemplo con datos inventados.",
   },
   {
     id: "apps-shopify",
@@ -122,7 +121,7 @@ const CASOS = [
     antes: ["14 apps de pago: unos 193 € al mes", "Cada app con su cuota, sus límites y su código en la tienda"],
     despues: ["Funciones a medida, hechas para esa tienda", "Sin cuotas por app"],
     ahorroAnual: 2300,
-    notaAhorro: "Sumando el plan de pago más barato de cada app: 224,70 $ al mes (unos 193 €). Cart2Cart no cuenta, porque se paga una sola vez por migración.",
+    notaAhorro: "Sumando el plan de pago más barato de cada app: 224,70 $ al mes (unos 193 €).",
   },
 ];
 
@@ -252,7 +251,7 @@ export default function Casos() {
           </Hoja>
 
           <Seccion titulo="Para mí y mi equipo" texto="Lo que uso cada día en Antiagencia." casos={PROPIOS} />
-          <Seccion titulo="Para clientes" texto="Algunos de los proyectos a medida que he hecho para tiendas y negocios. Sin nombres." casos={DE_CLIENTES} />
+          <Seccion titulo="Para clientes" texto="Algunos de los proyectos a medida que he hecho para tiendas y negocios." casos={DE_CLIENTES} />
 
           <section id="reservar" className="scroll-mt-6 mb-14">
             <Hoja>
