@@ -33,8 +33,11 @@ function normalizarWeb(valor) {
   }
 }
 
-export default function Reservar() {
-  const { slug } = useParams();
+// incrustado: solo la tarjeta de reserva, sin cabecera de página ni pie (p. ej. al final de /casos).
+export default function Reservar({ slug: slugFijo, incrustado = false } = {}) {
+  const params = useParams();
+  const slug = slugFijo || params.slug;
+  const Titulo = incrustado ? 'h2' : 'h1';
   const ajustes = FORM_POR_SLUG[slug] || {};
 
   const [loading, setLoading] = useState(true);
@@ -134,15 +137,7 @@ export default function Reservar() {
     }
   }
 
-  return (
-    <>
-      <Helmet>
-        <title>{tipo ? `Reservar · ${tipo.nombre}` : 'Reservar'} - Antiagencia</title>
-        <meta name="robots" content="noindex" />
-      </Helmet>
-      <div className="min-h-screen bg-gray-100 flex flex-col">
-        <div className="flex-1 flex justify-center px-4 py-12 md:py-20">
-          <div className="w-full max-w-2xl">
+  const tarjeta = (
             <div className="bg-white shadow-xl rounded-sm px-6 md:px-12 py-10 md:py-12" style={{ fontFamily: "'Georgia', serif" }}>
 
               {loading && (
@@ -151,14 +146,14 @@ export default function Reservar() {
 
               {!loading && notFound && (
                 <div className="text-center py-16">
-                  <h1 className="text-2xl text-gray-900 mb-4 font-bold">Página no encontrada</h1>
+                  <Titulo className="text-2xl text-gray-900 mb-4 font-bold">Página no encontrada</Titulo>
                   <p className="text-gray-600">Este enlace de reserva no existe o ya no está activo.</p>
                 </div>
               )}
 
               {!loading && !notFound && confirmado && (
                 <div className="text-center py-8">
-                  <h1 className="text-2xl md:text-3xl text-gray-900 mb-4 font-bold">¡Reserva confirmada!</h1>
+                  <Titulo className="text-2xl md:text-3xl text-gray-900 mb-4 font-bold">¡Reserva confirmada!</Titulo>
                   <p className="text-gray-700 mb-1">{fmtFechaHoraLarga(confirmado.inicio)}</p>
                   <p className="text-gray-500 text-sm mb-6">Te ha llegado la invitación por email, con la opción de modificar o cancelar.</p>
                   {confirmado.meet_link && (
@@ -176,7 +171,7 @@ export default function Reservar() {
 
               {!loading && !notFound && !confirmado && tipo && (
                 <div className="text-gray-800">
-                  <h1 className="text-2xl md:text-3xl text-gray-900 mb-2 font-bold">{tipo.nombre}</h1>
+                  <Titulo className="text-2xl md:text-3xl text-gray-900 mb-2 font-bold">{tipo.nombre}</Titulo>
                   {tipo.descripcion && <p className="text-gray-600 mb-2 leading-relaxed">{tipo.descripcion}</p>}
                   <p className="text-sm mb-8" style={{ color: BLUE, fontWeight: 700 }}>{tipo.duracion_minutos} minutos</p>
 
@@ -276,6 +271,20 @@ export default function Reservar() {
                 </div>
               )}
             </div>
+  );
+
+  if (incrustado) return tarjeta;
+
+  return (
+    <>
+      <Helmet>
+        <title>{tipo ? `Reservar · ${tipo.nombre}` : 'Reservar'} - Antiagencia</title>
+        <meta name="robots" content="noindex" />
+      </Helmet>
+      <div className="min-h-screen bg-gray-100 flex flex-col">
+        <div className="flex-1 flex justify-center px-4 py-12 md:py-20">
+          <div className="w-full max-w-2xl">
+            {tarjeta}
           </div>
         </div>
         <FooterMinimal />

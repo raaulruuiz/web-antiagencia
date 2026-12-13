@@ -1,7 +1,8 @@
 import React from "react";
 import { Helmet } from "react-helmet-async";
 import FooterMinimal from "@/components/landing/FooterMinimal";
-import { Hoja, Titulo, Boton, rubik } from "./antiStudioComun";
+import { Hoja, Titulo, rubik } from "./antiStudioComun";
+import Reservar from "./Reservar";
 
 // Página /casos: herramientas que Raúl se ha hecho a medida y lo que se ahorra con cada una.
 // Se manda a quien responde a los correos de prospección. Las cifras son las que da Raúl;
@@ -9,7 +10,7 @@ import { Hoja, Titulo, Boton, rubik } from "./antiStudioComun";
 const URL = "https://antiagencia.es/casos";
 const TITULO = "Casos: herramientas a medida y lo que ahorran | Antiagencia";
 const DESCRIPCION =
-  "Cinco herramientas que he construido con IA para mi equipo y lo que me ahorran: edición de vídeo, agentes, grabación de pantalla, calendarios y automatizaciones.";
+  "Herramientas a medida que he construido con IA para mi equipo y para clientes, y lo que ahorra cada una: vídeo, agentes, WhatsApp, CRM, apps de Shopify y más.";
 const IMAGEN = "https://antiagencia.es/og-image.jpg";
 
 const georgia = { fontFamily: "Georgia, 'Times New Roman', serif" };
@@ -90,6 +91,7 @@ const CASOS = [
     antes: ["Klaviyo: unos 265 € por envío a 2.459 contactos"],
     despues: ["Unos 145 € por envío: solo lo que cobra Meta", "Sin plataforma intermedia ni cuota"],
     ahorro: 120,
+    ahorroAnual: 1440, // para el total de clientes: un envío al mes
     etiquetaAhorro: "Ahorro por cada envío",
     notaAhorro: "Para 2.459 contactos en España: Klaviyo cobra unos 0,11 € por mensaje de marketing y Meta, directamente, unos 0,059 €. Si se envía una vez al mes, son unos 1.440 € al año.",
   },
@@ -124,7 +126,18 @@ const CASOS = [
   },
 ];
 
-const AHORRO_TOTAL = CASOS.filter((c) => !c.cliente).reduce((s, c) => s + c.ahorroAnual, 0);
+const SLUG_RESERVA = "revisar-mis-costes";
+const PROPIOS = CASOS.filter((c) => !c.cliente);
+const DE_CLIENTES = CASOS.filter((c) => c.cliente);
+const suma = (lista) => lista.reduce((s, c) => s + c.ahorroAnual, 0);
+
+// Los botones de cada caso bajan al calendario incrustado al final.
+function irAReservar(e) {
+  const destino = document.getElementById("reservar");
+  if (!destino) return;
+  e.preventDefault();
+  destino.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
 function Columna({ titulo, items, ahora }) {
   return (
@@ -142,16 +155,17 @@ function Columna({ titulo, items, ahora }) {
   );
 }
 
-function Caso({ caso }) {
+// ancho: la última tarjeta de una sección impar ocupa toda la fila, con la imagen a la izquierda.
+function Caso({ caso, ancho }) {
   return (
-    <article id={caso.id} className="bg-white shadow-xl rounded-sm overflow-hidden flex flex-col">
-      <div className="p-[2px] bg-gradient-to-r from-[#0067FD] to-[#7000FF]">
-        <img src={caso.imagen} alt={caso.alt} loading="lazy" className="w-full aspect-[16/10] object-cover object-top bg-gray-900" />
+    <article id={caso.id} className={`bg-white shadow-xl rounded-sm overflow-hidden flex flex-col ${ancho ? "md:col-span-2 md:flex-row" : ""}`}>
+      <div className={`p-[2px] bg-gradient-to-r from-[#0067FD] to-[#7000FF] ${ancho ? "md:w-1/2 md:flex-none" : ""}`}>
+        <img src={caso.imagen} alt={caso.alt} loading="lazy" className={`w-full aspect-[16/10] object-cover object-top bg-gray-900 ${ancho ? "md:aspect-auto md:h-full md:object-left-top" : ""}`} />
       </div>
       <div className="px-6 md:px-8 py-7 flex flex-col gap-5 flex-1">
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-[#7000FF] mb-1" style={rubik}>{caso.clientes ? "Para clientes · " : caso.cliente ? "Para un cliente · " : ""}Sustituye a {caso.sustituye}</p>
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900" style={rubik}>{caso.nombre}</h2>
+          <h3 className="text-2xl md:text-3xl font-bold text-gray-900" style={rubik}>{caso.nombre}</h3>
         </div>
         <p className="text-lg text-gray-800 leading-relaxed" style={georgia}>{caso.descripcion}</p>
         <div className="grid sm:grid-cols-2 gap-3">
@@ -162,9 +176,39 @@ function Caso({ caso }) {
           <p className="text-sm text-gray-500">{caso.etiquetaAhorro || "Ahorro al año"}</p>
           <p className="text-3xl font-bold text-gray-900 tabular-nums">{euros(caso.ahorro ?? caso.ahorroAnual)}</p>
           {caso.notaAhorro && <p className="text-sm text-gray-600 mt-1">{caso.notaAhorro}</p>}
+          <a href="#reservar" onClick={irAReservar}
+            className="mt-5 flex w-full items-center justify-center rounded-sm bg-[#7000FF] px-6 py-3.5 font-bold text-white transition-colors hover:bg-[#0067FD]">
+            Lo quiero para mi negocio
+          </a>
         </div>
       </div>
     </article>
+  );
+}
+
+function Total({ etiqueta, valor, nota }) {
+  return (
+    <div className="rounded-sm p-[2px] bg-gradient-to-r from-[#0067FD] to-[#7000FF]">
+      <div className="bg-white rounded-sm px-6 py-5 h-full" style={rubik}>
+        <p className="text-gray-700">{etiqueta}</p>
+        <p className="text-4xl md:text-5xl font-bold text-gray-900 tabular-nums mt-1">{euros(valor)}</p>
+        {nota && <p className="text-sm text-gray-500 mt-1">{nota}</p>}
+      </div>
+    </div>
+  );
+}
+
+function Seccion({ titulo, texto, casos }) {
+  return (
+    <section className="mb-12">
+      <div className="px-1 mb-6">
+        <h2 className="text-2xl md:text-3xl font-bold uppercase text-gray-900" style={rubik}>{titulo}</h2>
+        <p className="text-lg text-gray-700 mt-2" style={georgia}>{texto}</p>
+      </div>
+      <div className="grid md:grid-cols-2 gap-8">
+        {casos.map((c, i) => <Caso key={c.id} caso={c} ancho={casos.length % 2 === 1 && i === casos.length - 1} />)}
+      </div>
+    </section>
   );
 }
 
@@ -193,31 +237,35 @@ export default function Casos() {
             <h1 className="text-3xl md:text-5xl font-bold text-gray-900 leading-tight mb-6" style={rubik}>
               Lo que he dejado de pagar desde que me hago mis propias herramientas
             </h1>
-            <p className="text-lg text-gray-800 leading-loose mb-8">
-              Antes de ofrecértelo a ti, lo he probado conmigo y con mi equipo. Estas son cinco herramientas que he construido con IA para
-              sustituir programas por los que pagaba cada mes, y otras que he montado para clientes. Hacen lo que de verdad se usa, se adaptan a cómo se trabaja y no suben de precio.
+            <p className="text-lg text-gray-800 leading-loose mb-4">
+              Antes de ofrecértelo a ti, lo probé conmigo y con mi equipo: cinco herramientas hechas con IA que sustituyen programas por los
+              que pagaba cada mes.
             </p>
-            <div className="rounded-sm p-[2px] bg-gradient-to-r from-[#0067FD] to-[#7000FF]">
-              <div className="bg-white rounded-sm px-6 py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-2" style={rubik}>
-                <p className="text-gray-700 text-lg">Ahorro total al año entre mis cinco herramientas</p>
-                <p className="text-4xl md:text-5xl font-bold text-gray-900 tabular-nums">{euros(AHORRO_TOTAL)}</p>
-              </div>
+            <p className="text-lg text-gray-800 leading-loose mb-8">
+              Cuando vi que funcionaba, empecé a hacerlo para clientes: herramientas de WhatsApp, CRMs conectados a la web y apps de Shopify
+              que sustituyen las que ya pagaban. Hacen lo que de verdad se usa, se adaptan a cómo trabaja cada uno y no suben de precio.
+            </p>
+            <div className="grid md:grid-cols-2 gap-4">
+              <Total etiqueta="Lo que me ahorro yo al año" valor={suma(PROPIOS)} nota="Con mis cinco herramientas" />
+              <Total etiqueta="Lo que ahorran mis clientes al año" valor={suma(DE_CLIENTES)} nota="En los tres casos de abajo (WhatsApp, con un envío al mes)" />
             </div>
           </Hoja>
 
-          <div className="grid md:grid-cols-2 gap-8 mb-10">
-            {CASOS.map((c) => <Caso key={c.id} caso={c} />)}
-          </div>
+          <Seccion titulo="Para mí y mi equipo" texto="Lo que uso cada día en Antiagencia." casos={PROPIOS} />
+          <Seccion titulo="Para clientes" texto="Algunos de los proyectos a medida que he hecho para tiendas y negocios. Sin nombres." casos={DE_CLIENTES} />
 
-          <Hoja>
-            <Titulo>¿Y en tu negocio?</Titulo>
-            <p className="text-lg text-gray-800 leading-loose mb-6">
-              Seguro que pagas alguna herramienta que usas a medias, o haces a mano algo que podría hacerse solo. Agenda una llamada, repasamos
-              lo que pagas y vemos qué tiene sentido construir y qué no.
-            </p>
-            <Boton href="/reservar/revisar-mis-costes">Revisar mis costes</Boton>
-            <p className="text-sm text-gray-600 mt-3" style={rubik}>Una llamada de 30 minutos, gratis y sin compromiso.</p>
-          </Hoja>
+          <section id="reservar" className="scroll-mt-6 mb-14">
+            <Hoja>
+              <Titulo>¿Y en tu negocio?</Titulo>
+              <p className="text-lg text-gray-800 leading-loose">
+                Seguro que pagas alguna herramienta que usas a medias, o haces a mano algo que podría hacerse solo. Elige un hueco, repasamos
+                lo que pagas y vemos qué tiene sentido construir y qué no. Son 30 minutos, gratis y sin compromiso.
+              </p>
+            </Hoja>
+            <div className="max-w-2xl mx-auto -mt-4">
+              <Reservar slug={SLUG_RESERVA} incrustado />
+            </div>
+          </section>
         </main>
         <FooterMinimal />
       </div>
