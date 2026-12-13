@@ -107,6 +107,21 @@ const CASOS = [
     ahorroAnual: 1200,
     notaAhorro: "La imagen es un ejemplo con datos inventados.",
   },
+  {
+    id: "apps-shopify",
+    nombre: "Apps a medida para Shopify",
+    sustituye: "las apps de pago de la tienda",
+    cliente: true,
+    clientes: true,
+    imagen: "/casos/apps-shopify.webp",
+    alt: "Lista de 14 apps de Shopify desinstaladas en la tienda de un cliente: regalos, descuentos, muestras de color, carrito, colecciones y más",
+    descripcion:
+      "Desarrollo apps a medida para tiendas Shopify que sustituyen las apps que ya pagan cada mes: regalos con la compra, descuentos, muestras de color, carrito deslizante, colecciones automáticas… Lo he hecho para varias tiendas. En la imagen, las 14 apps que dejó de pagar una de ellas.",
+    antes: ["14 apps de pago: unos 193 € al mes", "Cada app con su cuota, sus límites y su código en la tienda"],
+    despues: ["Funciones a medida, hechas para esa tienda", "Sin cuotas por app"],
+    ahorroAnual: 2300,
+    notaAhorro: "Sumando el plan de pago más barato de cada app: 224,70 $ al mes (unos 193 €). Cart2Cart no cuenta, porque se paga una sola vez por migración.",
+  },
 ];
 
 const AHORRO_TOTAL = CASOS.filter((c) => !c.cliente).reduce((s, c) => s + c.ahorroAnual, 0);
@@ -135,7 +150,7 @@ function Caso({ caso }) {
       </div>
       <div className="px-6 md:px-8 py-7 flex flex-col gap-5 flex-1">
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-[#7000FF] mb-1" style={rubik}>{caso.cliente ? "Para un cliente · " : ""}Sustituye a {caso.sustituye}</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-[#7000FF] mb-1" style={rubik}>{caso.clientes ? "Para clientes · " : caso.cliente ? "Para un cliente · " : ""}Sustituye a {caso.sustituye}</p>
           <h2 className="text-2xl md:text-3xl font-bold text-gray-900" style={rubik}>{caso.nombre}</h2>
         </div>
         <p className="text-lg text-gray-800 leading-relaxed" style={georgia}>{caso.descripcion}</p>
@@ -180,7 +195,7 @@ export default function Casos() {
             </h1>
             <p className="text-lg text-gray-800 leading-loose mb-8">
               Antes de ofrecértelo a ti, lo he probado conmigo y con mi equipo. Estas son cinco herramientas que he construido con IA para
-              sustituir programas por los que pagaba cada mes, y dos que monté para clientes. Hacen lo que de verdad se usa, se adaptan a cómo se trabaja y no suben de precio.
+              sustituir programas por los que pagaba cada mes, y otras que he montado para clientes. Hacen lo que de verdad se usa, se adaptan a cómo se trabaja y no suben de precio.
             </p>
             <div className="rounded-sm p-[2px] bg-gradient-to-r from-[#0067FD] to-[#7000FF]">
               <div className="bg-white rounded-sm px-6 py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-2" style={rubik}>
