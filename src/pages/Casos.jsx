@@ -168,10 +168,11 @@ export default function Casos() {
           <Hoja>
             <Titulo>¿Y en tu negocio?</Titulo>
             <p className="text-lg text-gray-800 leading-loose mb-6">
-              Seguro que pagas alguna herramienta que usas a medias, o haces a mano algo que podría hacerse solo. Cuéntame qué usas y
-              vemos qué tiene sentido construir y qué no.
+              Seguro que pagas alguna herramienta que usas a medias, o haces a mano algo que podría hacerse solo. Agenda una llamada, repasamos
+              lo que pagas y vemos qué tiene sentido construir y qué no.
             </p>
-            <Boton href="/anti-agente">Quiero verlo</Boton>
+            <Boton href="/reservar/revisar-mis-costes">Revisar mis costes</Boton>
+            <p className="text-sm text-gray-600 mt-3" style={rubik}>Una llamada de 30 minutos, gratis y sin compromiso.</p>
           </Hoja>
         </main>
         <FooterMinimal />
