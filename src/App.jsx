@@ -81,6 +81,7 @@ const BibliotecaPublica = lazy(() => import('./pages/BibliotecaPublica'));
 const BibliotecaItemPublica = lazy(() => import('./pages/BibliotecaItemPublica'));
 const CV = lazy(() => import('./pages/CV'));
 const CVEn = lazy(() => import('./pages/CVEn'));
+const Casos = lazy(() => import('./pages/Casos'));
 import { supabase } from '@/lib/supabaseClient';
 
 import { trackPageView } from './lib/pageTracker';
@@ -262,6 +263,7 @@ const AuthenticatedApp = () => {
       <Route path="/blog/*" element={<Navigate to="/blog-email-marketing" replace />} />
       <Route path="/cv" element={<CV />} />
       <Route path="/cv-en" element={<CVEn />} />
+      <Route path="/casos" element={<Casos />} />
       <Route path="/podcasts" element={<Podcasts />} />
       <Route path="/podcasts/page/:page" element={<Podcasts />} />
       <Route path="/podcasts/:slug" element={<PodcastPostPage />} />
