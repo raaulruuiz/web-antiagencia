@@ -78,9 +78,24 @@ const CASOS = [
     despues: ["5 € al mes (lo que cuesta el servidor)"],
     ahorroAnual: 1380,
   },
+  {
+    id: "envio-whatsapp",
+    nombre: "Envío masivo de WhatsApp",
+    sustituye: "WhatsApp de Klaviyo",
+    cliente: true,
+    imagen: "/casos/envio-whatsapp.webp",
+    alt: "Herramienta de envío de WhatsApp: hojas de contactos seleccionadas, plantilla elegida y botón de enviar mensajes",
+    descripcion:
+      "Una herramienta que envía plantillas de WhatsApp creadas en Meta a la lista de contactos que le conectas (en este caso, hojas de Google Sheets). Eliges las hojas, eliges la plantilla, con imagen o solo texto, y le das a enviar.",
+    antes: ["Klaviyo: unos 265 € por envío a 2.459 contactos"],
+    despues: ["Unos 145 € por envío: solo lo que cobra Meta", "Sin plataforma intermedia ni cuota"],
+    ahorro: 120,
+    etiquetaAhorro: "Ahorro por cada envío",
+    notaAhorro: "Para 2.459 contactos en España: Klaviyo cobra unos 0,11 € por mensaje de marketing y Meta, directamente, unos 0,059 €. Si se envía una vez al mes, son unos 1.440 € al año.",
+  },
 ];
 
-const AHORRO_TOTAL = CASOS.reduce((s, c) => s + c.ahorroAnual, 0);
+const AHORRO_TOTAL = CASOS.filter((c) => !c.cliente).reduce((s, c) => s + c.ahorroAnual, 0);
 
 function Columna({ titulo, items, ahora }) {
   return (
@@ -106,7 +121,7 @@ function Caso({ caso }) {
       </div>
       <div className="px-6 md:px-8 py-7 flex flex-col gap-5 flex-1">
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-[#7000FF] mb-1" style={rubik}>Sustituye a {caso.sustituye}</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-[#7000FF] mb-1" style={rubik}>{caso.cliente ? "Para un cliente · " : ""}Sustituye a {caso.sustituye}</p>
           <h2 className="text-2xl md:text-3xl font-bold text-gray-900" style={rubik}>{caso.nombre}</h2>
         </div>
         <p className="text-lg text-gray-800 leading-relaxed" style={georgia}>{caso.descripcion}</p>
@@ -115,8 +130,8 @@ function Caso({ caso }) {
           <Columna titulo="Ahora" items={caso.despues} ahora />
         </div>
         <div className="mt-auto pt-4 border-t border-gray-200" style={rubik}>
-          <p className="text-sm text-gray-500">Ahorro al año</p>
-          <p className="text-3xl font-bold text-gray-900 tabular-nums">{euros(caso.ahorroAnual)}</p>
+          <p className="text-sm text-gray-500">{caso.etiquetaAhorro || "Ahorro al año"}</p>
+          <p className="text-3xl font-bold text-gray-900 tabular-nums">{euros(caso.ahorro ?? caso.ahorroAnual)}</p>
           {caso.notaAhorro && <p className="text-sm text-gray-600 mt-1">{caso.notaAhorro}</p>}
         </div>
       </div>
@@ -151,11 +166,11 @@ export default function Casos() {
             </h1>
             <p className="text-lg text-gray-800 leading-loose mb-8">
               Antes de ofrecértelo a ti, lo he probado conmigo y con mi equipo. Estas son cinco herramientas que he construido con IA para
-              sustituir programas por los que pagaba cada mes. Hacen lo que de verdad usaba, se adaptan a cómo trabajo y no me suben el precio.
+              sustituir programas por los que pagaba cada mes, y una que monté para un cliente. Hacen lo que de verdad se usa, se adaptan a cómo se trabaja y no suben de precio.
             </p>
             <div className="rounded-sm p-[2px] bg-gradient-to-r from-[#0067FD] to-[#7000FF]">
               <div className="bg-white rounded-sm px-6 py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-2" style={rubik}>
-                <p className="text-gray-700 text-lg">Ahorro total al año entre las cinco</p>
+                <p className="text-gray-700 text-lg">Ahorro total al año entre mis cinco herramientas</p>
                 <p className="text-4xl md:text-5xl font-bold text-gray-900 tabular-nums">{euros(AHORRO_TOTAL)}</p>
               </div>
             </div>
