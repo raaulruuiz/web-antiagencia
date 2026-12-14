@@ -1,8 +1,60 @@
 {
-  "ultima": { "version": "0.2.22", "fecha": "2026-12-11" },
+  "ultima": { "version": "0.2.23", "fecha": "2026-12-14" },
   "descargas": { "mac": "" },
   "usoDiario": true,
   "versiones": [
+    {
+      "version": "0.2.23",
+      "fecha": "2026-12-14",
+      "resumen": "Los bots pueden preparar publicaciones para Instagram (también reels de prueba), TikTok y LinkedIn. Tú las apruebas en una tarjeta y la app las publica al momento o a la hora que elijas. TikTok y LinkedIn se conectan en Apps conectadas.",
+      "ca": {
+        "resumen": "Els bots poden preparar publicacions per a Instagram (també reels de prova), TikTok i LinkedIn. Tu les aproves en una targeta i l'app les publica al moment o a l'hora que triïs. TikTok i LinkedIn es connecten a Apps connectades."
+      },
+      "en": {
+        "resumen": "Bots can prepare posts for Instagram (including trial reels), TikTok and LinkedIn. You approve them on a card and the app publishes them right away or at the time you choose. TikTok and LinkedIn connect in Connected apps."
+      },
+      "entradas": [
+        {
+          "id": "reels-instagram",
+          "titulo": "Reels de Instagram, también de prueba",
+          "texto": "Un bot con Meta conectado prepara el reel con el vídeo de tu ordenador y su texto. En la tarjeta eliges si es de prueba, que primero lo ve gente que no te sigue, y la hora. La app lo sube y lo publica.",
+          "ca": {
+            "titulo": "Reels d'Instagram, també de prova",
+            "texto": "Un bot amb Meta connectat prepara el reel amb el vídeo del teu ordinador i el seu text. A la targeta tries si és de prova, que primer el veu gent que no et segueix, i l'hora. L'app el puja i el publica."
+          },
+          "en": {
+            "titulo": "Instagram reels, including trial reels",
+            "texto": "A bot with Meta connected prepares the reel with the video from your computer and its text. On the card you choose whether it's a trial, shown first to people who don't follow you, and the time. The app uploads and publishes it."
+          }
+        },
+        {
+          "id": "tiktok-linkedin",
+          "titulo": "Publicar en TikTok y LinkedIn",
+          "texto": "Nuevas conexiones de TikTok y LinkedIn con tu propia app de desarrollador. Los bots preparan el vídeo o el texto y tú lo apruebas. En TikTok también puedes mandarlo a la bandeja para ponerle un sonido y publicarlo tú.",
+          "ca": {
+            "titulo": "Publicar a TikTok i LinkedIn",
+            "texto": "Noves connexions de TikTok i LinkedIn amb la teva pròpia app de desenvolupador. Els bots preparen el vídeo o el text i tu l'aproves. A TikTok també el pots enviar a la safata per posar-hi un so i publicar-lo tu."
+          },
+          "en": {
+            "titulo": "Post to TikTok and LinkedIn",
+            "texto": "New TikTok and LinkedIn connections with your own developer app. Bots prepare the video or text and you approve it. On TikTok you can also send it to your inbox to add a sound and post it yourself."
+          }
+        },
+        {
+          "id": "publicar-a-una-hora",
+          "titulo": "Publicar a una hora",
+          "texto": "Con una hora en la tarjeta, la app publica sola en ese momento si está abierta. Si estaba cerrada, lo publica al abrirla con hasta 12 horas de retraso; con más, te lo pregunta.",
+          "ca": {
+            "titulo": "Publicar a una hora",
+            "texto": "Amb una hora a la targeta, l'app publica sola en aquell moment si està oberta. Si estava tancada, ho publica en obrir-la amb fins a 12 hores de retard; amb més, t'ho pregunta."
+          },
+          "en": {
+            "titulo": "Publish at a set time",
+            "texto": "With a time on the card, the app publishes on its own at that moment if it's open. If it was closed, it publishes when you open it up to 12 hours late; beyond that, it asks you."
+          }
+        }
+      ]
+    },
     {
       "version": "0.2.22",
       "fecha": "2026-12-11",
