@@ -80,6 +80,21 @@ const CASOS = [
     ahorroAnual: 1380,
   },
   {
+    id: "apps-shopify",
+    nombre: "Apps a medida para Shopify",
+    sustituye: "las apps de pago de la tienda",
+    cliente: true,
+    clientes: true,
+    imagen: "/casos/apps-shopify.webp",
+    alt: "Lista de 14 apps de Shopify desinstaladas en la tienda de un cliente: regalos, descuentos, muestras de color, carrito, colecciones y más",
+    descripcion:
+      "Desarrollo apps a medida para tiendas Shopify que sustituyen las apps que ya pagan cada mes: regalos con la compra, descuentos, muestras de color, carrito deslizante, colecciones automáticas… Lo he hecho para varias tiendas. En la imagen, las 14 apps que dejó de pagar una de ellas.",
+    antes: ["14 apps de pago: unos 193 € al mes", "Cada app con su cuota, sus límites y su código en la tienda"],
+    despues: ["Funciones a medida, hechas para esa tienda", "Sin cuotas por app"],
+    ahorroAnual: 2300,
+    notaAhorro: "Sumando el plan de pago más barato de cada app: 224,70 $ al mes (unos 193 €).",
+  },
+  {
     id: "envio-whatsapp",
     nombre: "Envío masivo de WhatsApp",
     sustituye: "WhatsApp de Klaviyo",
@@ -109,21 +124,6 @@ const CASOS = [
     ahorroAnual: 1200,
   },
   {
-    id: "apps-shopify",
-    nombre: "Apps a medida para Shopify",
-    sustituye: "las apps de pago de la tienda",
-    cliente: true,
-    clientes: true,
-    imagen: "/casos/apps-shopify.webp",
-    alt: "Lista de 14 apps de Shopify desinstaladas en la tienda de un cliente: regalos, descuentos, muestras de color, carrito, colecciones y más",
-    descripcion:
-      "Desarrollo apps a medida para tiendas Shopify que sustituyen las apps que ya pagan cada mes: regalos con la compra, descuentos, muestras de color, carrito deslizante, colecciones automáticas… Lo he hecho para varias tiendas. En la imagen, las 14 apps que dejó de pagar una de ellas.",
-    antes: ["14 apps de pago: unos 193 € al mes", "Cada app con su cuota, sus límites y su código en la tienda"],
-    despues: ["Funciones a medida, hechas para esa tienda", "Sin cuotas por app"],
-    ahorroAnual: 2300,
-    notaAhorro: "Sumando el plan de pago más barato de cada app: 224,70 $ al mes (unos 193 €).",
-  },
-  {
     id: "comprados-juntos",
     nombre: "«Comprados juntos» a medida en Shopify",
     sustituye: "Fether",
@@ -131,7 +131,7 @@ const CASOS = [
     imagen: "/casos/comprados-juntos.webp",
     alt: "Ficha de producto de una zapatilla con el bloque «Complétalo con…»: la plantilla extraíble ya marcada y en la misma talla que la zapatilla",
     descripcion:
-      "Una app para una tienda de calzado que muestra en la ficha lo que se compra junto (la zapatilla y su plantilla extraíble) y lo añade al carrito a la vez. Si eliges la 38, la plantilla se pone en la 38; si esa talla está agotada, avisa. Bundles ilimitados, descuento opcional con cuenta atrás, y se maneja también con agentes de IA: los 6 bundles que había se pasaron a la app desde un vídeo de pantalla de 2 minutos. Hecha y en marcha en dos días.",
+      "Muestra en la ficha de producto lo que se suele comprar junto, como la zapatilla y su plantilla, y lo añade al carrito con un solo clic. La talla se sincroniza sola y avisa si está agotada. Bundles ilimitados, descuentos opcionales con cuenta atrás, textos y estilos de la marca, y se puede manejar con agentes de IA.",
     antes: ["Fether: unos 13 € al mes", "El plan gratis solo deja 3 bundles"],
     despues: ["Sin cuota de app", "Bundles ilimitados y la talla sincronizada"],
     ahorroAnual: 155,
