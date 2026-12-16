@@ -123,6 +123,19 @@ const CASOS = [
     ahorroAnual: 2300,
     notaAhorro: "Sumando el plan de pago más barato de cada app: 224,70 $ al mes (unos 193 €).",
   },
+  {
+    id: "comprados-juntos",
+    nombre: "«Comprados juntos» a medida en Shopify",
+    sustituye: "Fether",
+    cliente: true,
+    imagen: "/casos/comprados-juntos.webp",
+    alt: "Ficha de producto de una zapatilla con el bloque «Complétalo con…»: la plantilla extraíble ya marcada y en la misma talla que la zapatilla",
+    descripcion:
+      "Una app para una tienda de calzado que muestra en la ficha lo que se compra junto (la zapatilla y su plantilla extraíble) y lo añade al carrito a la vez. Si eliges la 38, la plantilla se pone en la 38; si esa talla está agotada, avisa. Bundles ilimitados, descuento opcional con cuenta atrás, y se maneja también con agentes de IA: los 6 bundles que había se pasaron a la app desde un vídeo de pantalla de 2 minutos. Hecha y en marcha en dos días.",
+    antes: ["Fether: unos 13 € al mes", "El plan gratis solo deja 3 bundles"],
+    despues: ["Sin cuota de app", "Bundles ilimitados y la talla sincronizada"],
+    ahorroAnual: 155,
+  },
 ];
 
 const SLUG_RESERVA = "revisar-mis-costes";
@@ -246,7 +259,7 @@ export default function Casos() {
             </p>
             <div className="grid md:grid-cols-2 gap-4">
               <Total etiqueta="Lo que me ahorro yo al año" valor={suma(PROPIOS)} nota="Con mis cinco herramientas" />
-              <Total etiqueta="Lo que ahorran mis clientes al año" valor={suma(DE_CLIENTES)} nota="En los tres casos de abajo (WhatsApp, con un envío al mes)" />
+              <Total etiqueta="Lo que ahorran mis clientes al año" valor={suma(DE_CLIENTES)} nota="En los cuatro casos de abajo (WhatsApp, con un envío al mes)" />
             </div>
           </Hoja>
 
