@@ -10,9 +10,9 @@ import HerramientaRevision from "@/components/revision/HerramientaRevision";
 import { LOGOS_HERRAMIENTAS } from "@/components/revision/logos";
 import { Antetitulo, Check, ESTILOS, Marco, claseBoton, desplazarA, rubik, sinMovimiento } from "@/components/revision/comun";
 
-// Landing /revision: revisión de cuotas y horas (candidata a portada, noindex mientras sea borrador).
+// Landing /revision: revisión de cuotas y horas (portada «/»; /revision sigue funcionando con canonical a «/»).
 // Flujo: textos → formulario en 4 pasos (el último pide el email) → /revision/gracias con el resultado.
-const URL = "https://antiagencia.es/revision";
+const URL = "https://antiagencia.es/";
 const C = T.casos;
 
 const aparecer = (retraso = 0) =>
@@ -106,7 +106,6 @@ export default function RevisionCostes() {
         <title>{T.meta.titulo}</title>
         <meta name="description" content={T.meta.descripcion} />
         <link rel="canonical" href={URL} />
-        <meta name="robots" content="noindex,nofollow" />
         <meta name="theme-color" content="#121212" />
       </Helmet>
       <style>{ESTILOS}</style>

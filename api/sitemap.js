@@ -5,6 +5,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_cB3mpag9moVvhekQG6GBWw_ogz_nb9M';
 
 const STATIC_URLS = [
   { loc: 'https://antiagencia.es/', changefreq: 'weekly', priority: '1.0' },
+  { loc: 'https://antiagencia.es/anti-agente', changefreq: 'weekly', priority: '0.9' },
   { loc: 'https://antiagencia.es/blog-email-marketing', changefreq: 'weekly', priority: '0.9' },
   { loc: 'https://antiagencia.es/podcasts', changefreq: 'weekly', priority: '0.9' },
   { loc: 'https://antiagencia.es/agencia-shopify-granada', changefreq: 'monthly', priority: '0.8' },

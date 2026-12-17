@@ -324,7 +324,7 @@ export default function RevisionGracias() {
                   <span className="rv-degradado">{G.titulo}</span>
                 </h1>
                 <p className="text-white/80 text-lg leading-relaxed mb-6">{G.sinDatos}</p>
-                <Link to="/revision#form" className={claseBotonSec}>
+                <Link to="/#form" className={claseBotonSec}>
                   <ArrowLeft aria-hidden="true" className="w-4 h-4" />
                   {G.volver}
                 </Link>

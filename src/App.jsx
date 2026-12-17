@@ -211,7 +211,7 @@ const AuthenticatedApp = () => {
     <>
     <Routes>
       {/* Portada: Anti-Agente (antes HomeV2, que sigue en /homev2) */}
-      <Route path="/" element={<PixelLayout><InicioAntiAgente /></PixelLayout>} />
+      <Route path="/" element={<PixelLayout><RevisionCostes /></PixelLayout>} />
       <Route path="/homev2" element={<PixelLayout><HomeV2 /></PixelLayout>} />
       <Route path="/webtipica" element={<LayoutWrapper currentPageName="Home"><Home /></LayoutWrapper>} />
       {Object.entries(Pages).map(([path, Page]) => (
@@ -236,7 +236,8 @@ const AuthenticatedApp = () => {
       <Route path="/subvencion" element={<SubvencionDiputacion />} />
       <Route path="/calculadora-ahorro" element={<CalculadoraAhorro />} />
       {/* Lista prioritaria de Anti-Agente: la versión B es la oficial (17-11-2026). */}
-      <Route path="/anti-agente" element={<AntiAgenteB />} />
+      <Route path="/anti-agente" element={<PixelLayout><InicioAntiAgente /></PixelLayout>} />
+      <Route path="/anti-agente-b" element={<AntiAgenteB />} />
       {/* Borrador de la nueva portada (noindex). Cuando esté lista, pasa a «/». */}
       <Route path="/inicio-nuevo" element={<InicioAntiAgente />} />
       <Route path="/anti-agente/gracias" element={<AntiAgenteGracias />} />
@@ -248,7 +249,6 @@ const AuthenticatedApp = () => {
       {/* Versión A, solo como respaldo oculto (noindex, sin enlaces) */}
       <Route path="/anti-agente-a" element={<AntiAgente />} />
       {/* La dirección de comparación lleva a la oficial (también redirige vercel.json) */}
-      <Route path="/anti-agente-b" element={<Navigate to="/anti-agente" replace />} />
       <Route path="/q3" element={<PlanningQ3 />} />
       <Route path="/q4" element={<PlanningQ4 />} />
       <Route path="/reservar/gestionar/:token" element={<GestionarReserva />} />

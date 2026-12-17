@@ -263,7 +263,7 @@ const Check = () => (
 
 export default function InicioAntiAgente() {
   const { search, pathname } = useLocation();
-  const enPortada = pathname === "/";
+  const enPortada = pathname === "/anti-agente";
   const utm = useMemo(() => leerUtm(search), [search]);
   const navigate = useNavigate();
   // Tras desbloquear la plaza, directo a la descarga (detecta Mac o Windows)
@@ -285,7 +285,7 @@ export default function InicioAntiAgente() {
         <title>Anti-Agente — Un equipo de agentes de IA que hace tus tareas digitales. Gratis.</title>
         <meta name="description" content="Un equipo de agentes de IA para tu tienda online: correo, emails, contenido, anuncios y web. Gratis, en tu ordenador y con tu Claude o tu ChatGPT." />
         {/* En «/» es la portada (se indexa); en /inicio-nuevo, copia sin indexar */}
-        {enPortada ? <link rel="canonical" href="https://antiagencia.es/" /> : <meta name="robots" content="noindex" />}
+        {enPortada ? <link rel="canonical" href="https://antiagencia.es/anti-agente" /> : <meta name="robots" content="noindex" />}
       </Helmet>
       <div className="min-h-screen flex flex-col bg-white selection:bg-[#7000FF] selection:text-white" style={rubik}>
         <main className="flex-1">

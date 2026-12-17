@@ -140,6 +140,8 @@ export function valoresMarcadores(resumen) {
     ahorroMax: siHay(resumen.ahorroAnualMax, euros),
     horasAnuales: siHay(resumen.horasAnuales, formatoNumero),
     valorHoras: siHay(resumen.valorHorasAnual, euros),
+    // Solo si hay cuotas y horas: si falta una, el total repetiría la otra cifra.
+    totalAnual: resumen.gastoAnual > 0 && resumen.valorHorasAnual > 0 ? euros(resumen.gastoAnual + resumen.valorHorasAnual) : '',
     nombreTareaTop: tareaTop(resumen),
   };
 }

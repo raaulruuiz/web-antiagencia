@@ -11,8 +11,6 @@
     { "source": "/PoliticaPrivacidad", "destination": "/politica-privacidad", "permanent": true },
     { "source": "/r", "destination": "/", "permanent": true },
     { "source": "/r/", "destination": "/", "permanent": true },
-    { "source": "/anti-agente-b", "destination": "/anti-agente", "permanent": false },
-    { "source": "/anti-agente-b/", "destination": "/anti-agente", "permanent": false },
     { "source": "/anti-studio", "destination": "/anti-agente", "permanent": true },
     { "source": "/anti-studio/:ruta*", "destination": "/anti-agente", "permanent": true }
   ],

@@ -115,6 +115,11 @@ describe('plantilla', () => {
     assert.equal(valoresMarcadores(normalizarResumen({ tareaQueMasOdia: 'Nóminas' })).nombreTareaTop, 'Nóminas');
   });
 
+  test('total = cuotas + horas, solo si hay las dos', () => {
+    assert.equal(valoresMarcadores(normalizarResumen(RESUMEN)).totalAnual, euros(12345.6 + 9600));
+    assert.equal(valoresMarcadores(normalizarResumen({ ...RESUMEN, valorHorasAnual: 0 })).totalAnual, '');
+  });
+
   const TEXTOS = {
     asunto: 'Pagas {gastoAnual} al año',
     parrafos: ['Hola.', 'Pagas {gastoAnual}. Podrías ahorrar entre {ahorroMin} y {ahorroMax}.', 'Haces {horasAnuales} horas ({valorHoras}). Sobre todo {nombreTareaTop}.', 'Solo {valorHoras}.'],
