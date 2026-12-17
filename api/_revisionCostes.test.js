@@ -70,6 +70,10 @@ describe('validación', () => {
     assert.equal(validarPeticion({ fase: 'revision', email: 'a@b.es', acepta: true }).error, 'resumen');
     const { datos } = validarPeticion({ fase: 'alta', email: 'a@b.es', acepta: true, origen: 'home\n', utm: { source: 'ig', otra: 'x' } });
     assert.deepEqual(datos, { fase: 'alta', email: 'a@b.es', origen: 'home', utm: { source: 'ig' } });
+    const rev = validarPeticion({ fase: 'revision', email: 'a@b.es', acepta: true, ref: 'r1', origen: 'portada', utm: { campaign: 'x' }, resumen: {} }).datos;
+    assert.equal(rev.origen, 'portada');
+    assert.deepEqual(rev.utm, { campaign: 'x' });
+    assert.equal(validarPeticion({ fase: 'revision', email: 'a@b.es', acepta: true, resumen: {} }).datos.origen, 'revision');
   });
 });
 
@@ -82,7 +86,7 @@ describe('MailerLite', () => {
   test('campos de revisión redondeados y sin vacíos', () => {
     const { datos } = validarPeticion({ fase: 'revision', email: 'a@b.es', acepta: true, ref: 'r1', resumen: { ...RESUMEN, tamano: '', horasAnuales: 'x' } });
     assert.deepEqual(camposMailerLite(datos), {
-      revision_completada: 'si', revision_ref: 'r1', revision_gasto_anual: 12346, revision_ahorro_min: 3000,
+      revision_completada: 'si', revision_origen: 'revision', revision_ref: 'r1', revision_gasto_anual: 12346, revision_ahorro_min: 3000,
       revision_ahorro_max: 6000, revision_sector: 'Clínica dental',
     });
   });

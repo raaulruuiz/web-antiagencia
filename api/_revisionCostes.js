@@ -92,7 +92,8 @@ export function validarPeticion(cuerpo) {
   if (fase === 'alta') return { datos: { fase, email, origen: texto(cuerpo.origen) || 'revision', utm: limpiarUtm(cuerpo.utm) } };
   const resumen = normalizarResumen(cuerpo.resumen);
   if (!resumen) return { error: 'resumen' };
-  return { datos: { fase, email, ref: limpiarRef(cuerpo.ref), resumen } };
+  // Desde dic-2026 la landing manda todo de una vez (fase «revision»): el origen viene aquí. «alta» se mantiene por compatibilidad.
+  return { datos: { fase, email, ref: limpiarRef(cuerpo.ref), origen: texto(cuerpo.origen) || 'revision', utm: limpiarUtm(cuerpo.utm), resumen } };
 }
 
 const redondear = (n) => (n == null ? null : Math.round(n));
@@ -102,6 +103,7 @@ export function camposMailerLite(datos) {
   const r = datos.resumen;
   const campos = {
     revision_completada: 'si',
+    revision_origen: datos.origen,
     revision_ref: datos.ref,
     revision_gasto_anual: redondear(r.gastoAnual),
     revision_ahorro_min: redondear(r.ahorroAnualMin),

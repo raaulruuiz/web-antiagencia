@@ -1,7 +1,10 @@
 # Revisión de cuotas y horas (`/revision`): backend
 
-Lead magnet de la landing `/revision`. El usuario deja su email (fase `alta`), mete sus cuotas y horas, y al terminar
-(fase `revision`) se actualiza en MailerLite, recibe el informe por email y a Raúl le llega una copia con el resumen.
+Lead magnet de la landing `/revision`. El usuario rellena el form en 4 pasos (cuotas, horas, negocio y email). Al
+enviar el último paso, una sola llamada (fase `revision`) lo da de alta en MailerLite con el grupo, le manda el informe
+por email y a Raúl le llega una copia con el resumen. Después la página salta a `/revision/gracias`, que enseña el
+resultado (llega por el estado del router o, si recarga, por `sessionStorage` `rv-resultado`) y el botón para agendar
+la llamada.
 
 **Nada sale hasta que Raúl configure las variables en Vercel y publique.** Sin las de MailerLite la API responde 503.
 
@@ -40,12 +43,12 @@ Copia la última línea (`MAILERLITE_GRUPO_REVISION=…`) a Vercel.
 `POST /api/revision-costes`, JSON, máximo 20 KB. Campo trampa `web`: si viene relleno, responde `{ ok: true }` y no hace nada.
 
 ```js
-// Fase 1, al dejar el email
-{ fase: "alta", email, acepta: true, origen?: "texto", utm?: { source, medium, campaign, content, term }, web: "" }
-// Fase 2, al ver el resultado
-{ fase: "revision", email, acepta: true, ref, web: "",
+// Lo que manda la landing: todo de una vez, al final del form
+{ fase: "revision", email, acepta: true, ref, origen?: "texto", utm?: { source, medium, campaign, content, term }, web: "",
   resumen: { gastoAnual, gastoMensual, ahorroAnualMin, ahorroAnualMax, horasAnuales, valorHorasAnual, eurosHora,
              sector, tamano, tareaQueMasOdia, herramientas: [{ nombre, costeAnual }], tareas: [{ nombre, horasAnuales }] } }
+// Solo alta, sin revisión (la landing ya no la usa; se mantiene por compatibilidad)
+{ fase: "alta", email, acepta: true, origen?: "texto", utm?: {…}, web: "" }
 ```
 
 Números en euros u horas al año (finitos, ≥0; se recortan a un tope). Textos ≤120 caracteres. Máximo 40 herramientas
@@ -60,8 +63,8 @@ y 20 tareas (el resto se ignora). `ref` solo admite `A-Z a-z 0-9 _ -` (64 como m
 | `502 { error: "mailerlite" }` | MailerLite ha fallado: no se manda ningún email. |
 | `503 { error: "sin-destino" }` | Faltan `MAILERLITE_API_KEY` o `MAILERLITE_GRUPO_REVISION`. |
 
-MailerLite: `POST /api/subscribers` (upsert) con el grupo y `revision_completada: "no"` + `revision_origen` en el alta;
-en la revisión, `revision_completada: "si"` y el resto de campos redondeados (los vacíos no se mandan, para no borrar nada).
+MailerLite: `POST /api/subscribers` (upsert) con el grupo. En la revisión, `revision_completada: "si"`, `revision_origen`
+y el resto de campos redondeados (los vacíos no se mandan, para no borrar nada). En el alta suelta, `revision_completada: "no"`.
 
 ## Informe por email
 

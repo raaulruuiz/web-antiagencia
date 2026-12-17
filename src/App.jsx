@@ -84,6 +84,7 @@ const CV = lazy(() => import('./pages/CV'));
 const CVEn = lazy(() => import('./pages/CVEn'));
 const Casos = lazy(() => import('./pages/Casos'));
 const RevisionCostes = lazy(() => import('./pages/RevisionCostes'));
+const RevisionGracias = lazy(() => import('./pages/RevisionGracias'));
 import { supabase } from '@/lib/supabaseClient';
 
 import { trackPageView } from './lib/pageTracker';
@@ -269,6 +270,7 @@ const AuthenticatedApp = () => {
       <Route path="/casos" element={<Casos />} />
       {/* Revisión de cuotas y horas: candidata a portada (noindex mientras sea borrador) */}
       <Route path="/revision" element={<RevisionCostes />} />
+      <Route path="/revision/gracias" element={<RevisionGracias />} />
       <Route path="/podcasts" element={<Podcasts />} />
       <Route path="/podcasts/page/:page" element={<Podcasts />} />
       <Route path="/podcasts/:slug" element={<PodcastPostPage />} />

@@ -77,6 +77,24 @@ export async function enviarRevision(paquete) {
   }
 }
 
+// El resultado viaja a /revision/gracias por el estado del router; sessionStorage por si recarga la página.
+const CLAVE_RESULTADO = "rv-resultado";
+export const guardarResultado = (datos) => {
+  try {
+    sessionStorage.setItem(CLAVE_RESULTADO, JSON.stringify(datos));
+  } catch {
+    /* modo privado o almacenamiento lleno: queda el estado del router */
+  }
+};
+export const leerResultado = () => {
+  try {
+    const d = JSON.parse(sessionStorage.getItem(CLAVE_RESULTADO) || "null");
+    return d && typeof d === "object" && typeof d.ref === "string" ? d : null;
+  } catch {
+    return null;
+  }
+};
+
 export const idCorto = () => {
   const a = new Uint8Array(6);
   crypto.getRandomValues(a);
@@ -176,6 +194,10 @@ export const ESTILOS = `
 @keyframes rv-flota{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-14px,0)}}
 .rv-flota{animation:rv-flota 9s ease-in-out infinite}
 .rv-tabular{font-variant-numeric:tabular-nums}
+.rv-carrusel{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+@keyframes rv-carrusel{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+.rv-carrusel-pista{animation:rv-carrusel 45s linear infinite}
+.rv-carrusel:hover .rv-carrusel-pista,.rv-carrusel:active .rv-carrusel-pista,.rv-carrusel:focus-within .rv-carrusel-pista{animation-play-state:paused}
 input[type=number].rv-sin-flechas::-webkit-inner-spin-button,input[type=number].rv-sin-flechas::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-@media (prefers-reduced-motion:reduce){.rv-raiz *,.rv-raiz *::before,.rv-raiz *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){.rv-carrusel{-webkit-mask-image:none;mask-image:none}.rv-carrusel-copia{display:none!important}.rv-carrusel-pista{width:auto}.rv-carrusel-pista>ul{flex-wrap:wrap;row-gap:12px}.rv-raiz *,.rv-raiz *::before,.rv-raiz *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 `;
