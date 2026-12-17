@@ -7,6 +7,7 @@
 
 const REVISADO = "2026-12-07";
 const nota = "precio orientativo a revisar";
+const R17 = "2026-12-17"; // sin precio: depende del plan o del volumen, el usuario pone el suyo
 
 export const CATALOGO_HERRAMIENTAS = [
   { id: "typeform",       nombre: "Typeform",              categoria: "formularios_encuestas",    modelo: "fijo",        precioOrientativo: 29,    periodo: "mes", monedaFuente: "USD", precioRevisadoEl: REVISADO, nota }, // la página muestra 29 y 39 $ según el bloque
@@ -35,4 +36,26 @@ export const CATALOGO_HERRAMIENTAS = [
   { id: "dropbox",        nombre: "Dropbox",               categoria: "almacenamiento",           modelo: "por_usuario", precioOrientativo: 14.5,  periodo: "mes", monedaFuente: "EUR", precioRevisadoEl: REVISADO, nota }, // Standard; la página muestra 12 y 14,50 €
   { id: "canva",          nombre: "Canva Pro",             categoria: "diseno_creatividad",       modelo: "por_usuario", precioOrientativo: null,  periodo: "mes", monedaFuente: null,  precioRevisadoEl: REVISADO, nota }, // su página no se dejó leer
   { id: "shopify",        nombre: "Shopify / similar",     categoria: "ecommerce_plataforma",     modelo: "fijo",        precioOrientativo: null,  periodo: "mes", monedaFuente: null,  precioRevisadoEl: null,     nota },
+  { id: "apps_shopify_generica", nombre: "Apps de Shopify", categoria: "apps_shopify", modelo: "fijo", precioOrientativo: null, periodo: "mes", monedaFuente: null, precioRevisadoEl: R17, nota },
+  { id: "judgeme", nombre: "Judge.me", categoria: "resenas", modelo: "fijo", precioOrientativo: null, periodo: "mes", monedaFuente: null, precioRevisadoEl: R17, nota },
+  { id: "trustpilot", nombre: "Trustpilot", categoria: "resenas", modelo: "fijo", precioOrientativo: null, periodo: "mes", monedaFuente: null, precioRevisadoEl: R17, nota },
+  { id: "capcut", nombre: "CapCut", categoria: "video_contenido", modelo: "fijo", precioOrientativo: null, periodo: "mes", monedaFuente: null, precioRevisadoEl: R17, nota },
+  { id: "submagic", nombre: "Submagic", categoria: "video_contenido", modelo: "fijo", precioOrientativo: null, periodo: "mes", monedaFuente: null, precioRevisadoEl: R17, nota },
+  { id: "metricool", nombre: "Metricool", categoria: "redes_sociales", modelo: "fijo", precioOrientativo: null, periodo: "mes", monedaFuente: null, precioRevisadoEl: R17, nota },
+  { id: "buffer", nombre: "Buffer", categoria: "redes_sociales", modelo: "fijo", precioOrientativo: null, periodo: "mes", monedaFuente: null, precioRevisadoEl: R17, nota },
+  { id: "manychat", nombre: "ManyChat", categoria: "chatbots_ia", modelo: "fijo", precioOrientativo: null, periodo: "mes", monedaFuente: null, precioRevisadoEl: R17, nota },
+  { id: "whatsapp_masivo", nombre: "Envíos por WhatsApp (WATI, Callbell…)", categoria: "whatsapp_envios", modelo: "fijo", precioOrientativo: null, periodo: "mes", monedaFuente: null, precioRevisadoEl: R17, nota },
+  { id: "wix", nombre: "Wix", categoria: "web_landing", modelo: "fijo", precioOrientativo: null, periodo: "mes", monedaFuente: null, precioRevisadoEl: R17, nota },
+  { id: "squarespace", nombre: "Squarespace", categoria: "web_landing", modelo: "fijo", precioOrientativo: null, periodo: "mes", monedaFuente: null, precioRevisadoEl: R17, nota },
+  { id: "wordpress_web", nombre: "WordPress (hosting y tema)", categoria: "web_landing", modelo: "fijo", precioOrientativo: null, periodo: "mes", monedaFuente: null, precioRevisadoEl: R17, nota },
+  { id: "plugin_wp", nombre: "Plugin de WordPress de pago", categoria: "plugins_wordpress", modelo: "fijo", precioOrientativo: null, periodo: "mes", monedaFuente: null, precioRevisadoEl: R17, nota },
+  { id: "docusign", nombre: "DocuSign", categoria: "firma_documentos", modelo: "por_usuario", precioOrientativo: null, periodo: "mes", monedaFuente: null, precioRevisadoEl: R17, nota },
+  { id: "signaturit", nombre: "Signaturit", categoria: "firma_documentos", modelo: "fijo", precioOrientativo: null, periodo: "mes", monedaFuente: null, precioRevisadoEl: R17, nota },
+  { id: "stock", nombre: "Gestor de stock o almacén", categoria: "stock_inventario", modelo: "fijo", precioOrientativo: null, periodo: "mes", monedaFuente: null, precioRevisadoEl: R17, nota },
+  { id: "hotmart", nombre: "Hotmart", categoria: "cursos_membresias", modelo: "fijo", precioOrientativo: null, periodo: "mes", monedaFuente: null, precioRevisadoEl: R17, nota },
+  { id: "teachable", nombre: "Teachable", categoria: "cursos_membresias", modelo: "fijo", precioOrientativo: null, periodo: "mes", monedaFuente: null, precioRevisadoEl: R17, nota },
+  { id: "kajabi", nombre: "Kajabi", categoria: "cursos_membresias", modelo: "fijo", precioOrientativo: null, periodo: "mes", monedaFuente: null, precioRevisadoEl: R17, nota },
+  { id: "sector", nombre: "Software de tu sector (clínica, gimnasio…)", categoria: "software_sector", modelo: "fijo", precioOrientativo: null, periodo: "mes", monedaFuente: null, precioRevisadoEl: R17, nota },
+  { id: "woocommerce", nombre: "WooCommerce", categoria: "ecommerce_plataforma", modelo: "fijo", precioOrientativo: null, periodo: "mes", monedaFuente: null, precioRevisadoEl: R17, nota },
+  { id: "sumup", nombre: "SumUp / TPV", categoria: "tpv_cobros", modelo: "fijo", precioOrientativo: null, periodo: "mes", monedaFuente: null, precioRevisadoEl: R17, nota },
 ];

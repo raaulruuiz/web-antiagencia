@@ -5,7 +5,13 @@ import { CATALOGO_HERRAMIENTAS } from "@/config/calculadoraAhorro.catalogo";
 import { claseBotonSec, claseEtiqueta, claseInput, euros, Selector } from "./comun";
 
 const normalizar = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-const VISIBLES = 10;
+const VISIBLES = 12;
+// Las que se ven sin pulsar «Ver todas»: las más habituales en tiendas y negocios pequeños.
+const DESTACADAS = ["apps_shopify_generica", "klaviyo", "judgeme", "whatsapp_masivo", "calendly", "zapier", "capcut", "metricool", "manychat", "typeform", "holded", "wix"];
+const CATALOGO = [...CATALOGO_HERRAMIENTAS].sort((a, b) => {
+  const i = (h) => (DESTACADAS.includes(h.id) ? DESTACADAS.indexOf(h.id) : DESTACADAS.length);
+  return i(a) - i(b);
+});
 
 export const precioATexto = (p) => (p === null || p === undefined ? "" : String(p).replace(".", ","));
 // Acepta «12,5», «12.5» y miles a la española («1.200» o «1.200,50» son mil doscientos, no 1,2).
@@ -89,7 +95,7 @@ export default function PasoCuotas({ filas, costes, onAnadirCatalogo, onAnadirOt
   const [verTodas, setVerTodas] = useState(false);
   const anadidas = useMemo(() => new Set(filas.map((f) => f.catalogoId).filter(Boolean)), [filas]);
   const q = normalizar(busqueda.trim());
-  const coincidencias = q ? CATALOGO_HERRAMIENTAS.filter((h) => normalizar(h.nombre).includes(q)) : CATALOGO_HERRAMIENTAS;
+  const coincidencias = q ? CATALOGO.filter((h) => normalizar(h.nombre).includes(q)) : CATALOGO;
   const chips = q || verTodas ? coincidencias : coincidencias.slice(0, VISIBLES);
 
   return (
