@@ -12,7 +12,6 @@ const STATIC_URLS = [
   { loc: 'https://antiagencia.es/trabajaconnosotros', changefreq: 'monthly', priority: '0.8' },
   { loc: 'https://antiagencia.es/anti-biblioteca', changefreq: 'weekly', priority: '0.8' },
   { loc: 'https://antiagencia.es/jorge-coronado', changefreq: 'monthly', priority: '0.7' },
-  { loc: 'https://antiagencia.es/calculadora-ahorro', changefreq: 'monthly', priority: '0.7' },
 ];
 
 function fetchFromSupabase(path) {

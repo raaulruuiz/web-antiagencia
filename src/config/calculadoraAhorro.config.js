@@ -1,4 +1,4 @@
-// Supuestos de la calculadora de ahorro en software (/calculadora-ahorro).
+// Supuestos del cálculo de ahorro en cuotas que usa la revisión de la portada («/»).
 // Solo datos, sin lógica: cambiar un valor aquí cambia el resultado sin tocar componentes.
 // Sube `version` cada vez que cambien los supuestos (viaja en los enlaces compartidos y en los leads).
 // Aquí NO van tarifas, costes de construcción, mantenimiento, alojamiento, plazos ni nada parecido:
