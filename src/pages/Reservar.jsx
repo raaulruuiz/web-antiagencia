@@ -1,8 +1,9 @@
 import { useEffect, useState, useCallback } from 'react';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import FooterMinimal from '@/components/landing/FooterMinimal';
 import { BACKEND_URL } from '@/lib/config';
+import { enviarLead } from '@/lib/calculadoraAhorro/leads';
 import CalendarPicker, { BLUE, fmtDiaCorto, initialCalMonth, mensajeError } from '@/components/booking/CalendarPicker';
 
 function fmtFechaHoraLarga(iso) {
@@ -34,11 +35,19 @@ function normalizarWeb(valor) {
 }
 
 // incrustado: solo la tarjeta de reserva, sin cabecera de página ni pie (p. ej. al final de /casos).
-export default function Reservar({ slug: slugFijo, incrustado = false } = {}) {
+// emailInicial y notasExtra (p. ej. desde /revision/gracias): el email ya relleno y un resumen que se añade a las notas sin enseñarlo.
+// ocultarPregunta(p): true para no pedir esa pregunta configurada (en /revision/gracias, la de herramientas ya la contestó en la calculadora).
+export default function Reservar({ slug: slugFijo, incrustado = false, emailInicial = '', notasExtra = '', ocultarPregunta = null } = {}) {
   const params = useParams();
   const slug = slugFijo || params.slug;
   const Titulo = incrustado ? 'h2' : 'h1';
   const ajustes = FORM_POR_SLUG[slug] || {};
+  // Si viene de la calculadora de ahorro, su resumen viaja en «notas» (el backend solo guarda
+  // las preguntas configuradas) y el paquete completo va al destino de leads al confirmar.
+  const location = useLocation();
+  const calculadora = new URLSearchParams(location.search).get('origen') === 'calculadora-ahorro'
+    ? location.state?.calculadora || null
+    : null;
 
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -48,7 +57,7 @@ export default function Reservar({ slug: slugFijo, incrustado = false } = {}) {
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [calMonth, setCalMonth] = useState(null); // { year, month(0-idx) }
 
-  const [form, setForm] = useState({ nombre: '', email: '', web: '', notas: '' });
+  const [form, setForm] = useState({ nombre: '', email: emailInicial, web: '', notas: '' });
   const [respuestas, setRespuestas] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
@@ -88,7 +97,7 @@ export default function Reservar({ slug: slugFijo, incrustado = false } = {}) {
   async function confirmarReserva(e) {
     e.preventDefault();
     if (!selectedSlot || !form.nombre.trim() || !form.email.trim()) return;
-    const preguntas = tipo?.preguntas_extra || [];
+    const preguntas = (tipo?.preguntas_extra || []).filter(p => !ocultarPregunta?.(p));
     const faltante = preguntas.find(p => p.requerida && !String(respuestas[p.id] ?? '').trim());
     if (faltante) {
       setSubmitError(`Falta responder: ${faltante.nombre}`);
@@ -105,6 +114,12 @@ export default function Reservar({ slug: slugFijo, incrustado = false } = {}) {
         `Web: ${web}`,
         notas ? `${ajustes.etiquetaNotas} ${notas}` : null,
       ].filter(Boolean).join('\n');
+    }
+    if (calculadora?.resumen) {
+      notas = [notas, calculadora.resumen].filter(Boolean).join('\n\n');
+    }
+    if (notasExtra) {
+      notas = [notas, notasExtra].filter(Boolean).join('\n\n');
     }
     setSubmitting(true);
     setSubmitError(null);
@@ -130,6 +145,11 @@ export default function Reservar({ slug: slugFijo, incrustado = false } = {}) {
       }
       if (!res.ok) throw new Error(data.error || 'Error al reservar');
       setConfirmado(data);
+      if (calculadora?.payload) {
+        const payload = { ...calculadora.payload, contacto: { ...calculadora.payload.contacto, nombre: form.nombre.trim(), email: form.email.trim() } };
+        enviarLead(payload, calculadora.resumen).catch(() => {}); // la reserva ya está hecha y el resumen va en las notas
+        window.umami?.track?.('calc-reserva-confirmada');
+      }
     } catch (err) {
       setSubmitError(mensajeError(err));
     } finally {
@@ -213,7 +233,7 @@ export default function Reservar({ slug: slugFijo, incrustado = false } = {}) {
                           className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
                       </div>
 
-                      {(tipo.preguntas_extra || []).map(p => (
+                      {(tipo.preguntas_extra || []).filter(p => !ocultarPregunta?.(p)).map(p => (
                         <div key={p.id}>
                           <label className="block text-xs text-gray-500 mb-1">
                             {p.nombre} {p.requerida && '*'}
@@ -258,6 +278,12 @@ export default function Reservar({ slug: slugFijo, incrustado = false } = {}) {
                         </div>
                       ))}
 
+                      {calculadora && (
+                        <p className="text-xs text-gray-600 leading-relaxed">
+                          Al agendar, te envío también lo que has apuntado en la calculadora. Más información en la{' '}
+                          <a href="/politica-privacidad" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: BLUE }}>política de privacidad</a>.
+                        </p>
+                      )}
                       {submitError && <p className="text-sm text-red-600">{submitError}</p>}
                       <button
                         type="submit"

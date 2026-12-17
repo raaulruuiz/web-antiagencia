@@ -1,0 +1,81 @@
+# Revisión de cuotas y horas (`/revision`): backend
+
+Lead magnet de la landing `/revision`. El usuario rellena el form en 4 pasos (cuotas, horas, negocio y email). Al
+enviar el último paso, una sola llamada (fase `revision`) lo da de alta en MailerLite con el grupo, le manda el informe
+por email y a Raúl le llega una copia con el resumen. Después la página salta a `/revision/gracias`, que enseña el
+resultado (llega por el estado del router o, si recarga, por `sessionStorage` `rv-resultado`) y el botón para agendar
+la llamada.
+
+**Nada sale hasta que Raúl configure las variables en Vercel y publique.** Sin las de MailerLite la API responde 503 en producción. En los borradores de Vercel (`VERCEL_ENV=preview`) sin MailerLite se salta el alta y el resto funciona: informe al usuario y aviso a Raúl con «PRUEBA» en el asunto; la respuesta lleva `prueba: true`.
+
+## Archivos
+
+| Qué | Dónde |
+| --- | --- |
+| Ruta (`POST /api/revision-costes`) | `api/revision-costes.js` |
+| Validación, campos de MailerLite y plantillas de email (puro) | `api/_revisionCostes.js` |
+| Texto del informe (`TEXTOS_REVISION.informe`) | `src/config/revisionCostes.textos.js` |
+| Crear grupo y campos en MailerLite | `scripts/mailerlite-revision-setup.mjs` |
+| Pruebas (fetch simulado, sin red) | `npm run test:revision` |
+
+## Variables de entorno (Vercel, sin `VITE_`: son secretas)
+
+| Variable | Para qué |
+| --- | --- |
+| `MAILERLITE_API_KEY` | Clave de la API nueva de MailerLite (Integrations → API). |
+| `MAILERLITE_GRUPO_REVISION` | Id del grupo «Revisión de cuotas y horas». Lo imprime el script. |
+| `RESEND_API_KEY` | Ya existe (Anti-Agente). Sin ella, el lead se guarda igual y la respuesta lleva `informe: false`. |
+
+## Crear el grupo y los campos
+
+```sh
+MAILERLITE_API_KEY=... node scripts/mailerlite-revision-setup.mjs --dry-run   # solo dice lo que haría
+MAILERLITE_API_KEY=... node scripts/mailerlite-revision-setup.mjs
+```
+
+Busca el grupo por nombre y los campos con `GET /api/fields` antes de crear, así que se puede repetir. Campos:
+`revision_completada`, `revision_origen`, `revision_ref`, `revision_sector`, `revision_tamano` (texto) y
+`revision_gasto_anual`, `revision_ahorro_min`, `revision_ahorro_max`, `revision_horas_anuales` (número).
+Copia la última línea (`MAILERLITE_GRUPO_REVISION=…`) a Vercel.
+
+## Contrato
+
+`POST /api/revision-costes`, JSON, máximo 20 KB. Campo trampa `web`: si viene relleno, responde `{ ok: true }` y no hace nada.
+
+```js
+// Lo que manda la landing: todo de una vez, al final del form
+{ fase: "revision", email, acepta: true, ref, origen?: "texto", utm?: { source, medium, campaign, content, term }, web: "",
+  resumen: { gastoAnual, gastoMensual, ahorroAnualMin, ahorroAnualMax, horasAnuales, valorHorasAnual, eurosHora,
+             sector, tamano, tareaQueMasOdia, herramientas: [{ nombre, costeAnual }], tareas: [{ nombre, horasAnuales }] } }
+// Solo alta, sin revisión (la landing ya no la usa; se mantiene por compatibilidad)
+{ fase: "alta", email, acepta: true, origen?: "texto", utm?: {…}, web: "" }
+```
+
+Números en euros u horas al año (finitos, ≥0; se recortan a un tope). Textos ≤120 caracteres. Máximo 40 herramientas
+y 20 tareas (el resto se ignora). `ref` solo admite `A-Z a-z 0-9 _ -` (64 como mucho). `utm` se valida pero hoy no se guarda.
+
+| Respuesta | Cuándo |
+| --- | --- |
+| `200 { ok: true }` | Alta hecha (o campo trampa relleno). |
+| `200 { ok: true, informe: true\|false }` | Revisión guardada; `informe` dice si el email al usuario salió. |
+| `400 { error: "cuerpo"\|"fase"\|"email"\|"acepta"\|"resumen" }` | Datos no válidos. |
+| `405` · `413` | Método distinto de POST · cuerpo de más de 20 KB. |
+| `502 { error: "mailerlite" }` | MailerLite ha fallado: no se manda ningún email. |
+| `503 { error: "sin-destino" }` | Faltan `MAILERLITE_API_KEY` o `MAILERLITE_GRUPO_REVISION`. |
+
+MailerLite: `POST /api/subscribers` (upsert) con el grupo. En la revisión, `revision_completada: "si"`, `revision_origen`
+y el resto de campos redondeados (los vacíos no se mandan, para no borrar nada). En el alta suelta, `revision_completada: "no"`.
+
+## Informe por email
+
+Sale de `TEXTOS_REVISION.informe` (`asunto`, `parrafos`, `cta`, `despedida`) con los marcadores `{gastoAnual}`,
+`{ahorroMin}`, `{ahorroMax}`, `{horasAnuales}`, `{valorHoras}` y `{nombreTareaTop}` (la tarea con más horas; si no hay,
+la que más odia). Si un marcador no tiene valor (o vale 0), **se quita la frase entera**. Euros en formato `1.234 €`.
+El botón lleva a `https://antiagencia.es/reservar/revisar-mis-costes?origen=revision&ref=<ref>`; debajo, las 8
+herramientas más caras y las 5 tareas con más horas. La copia a `raul@antiagencia.es` tiene el asunto
+`REVISIÓN DE CUOTAS · {gasto anual} · {sector}` y `reply_to` del usuario.
+
+## Eventos
+
+Esta API no manda eventos de Umami: los manda la página. Lo que deja rastro es MailerLite (`revision_completada`
+pasa de `no` a `si`) y el email de aviso a Raúl.

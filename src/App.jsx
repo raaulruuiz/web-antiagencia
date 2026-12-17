@@ -29,6 +29,7 @@ const GestionarReserva = lazy(() => import('./pages/GestionarReserva'));
 const PoliticaPrivacidad = lazy(() => import('./pages/PoliticaPrivacidad'));
 const PoliticaPrivacidadAntiAgente = lazy(() => import('./pages/PoliticaPrivacidadAntiAgente'));
 const SubvencionDiputacion = lazy(() => import('./pages/SubvencionDiputacion'));
+const CalculadoraAhorro = lazy(() => import('./pages/CalculadoraAhorro'));
 const CuentaAntiAgente = lazy(() => import('./pages/CuentaAntiAgente'));
 const PagoAntiAgente = lazy(() => import('./pages/PagoAntiAgente'));
 const AntiAgente = lazy(() => import('./pages/AntiAgente'));
@@ -82,6 +83,8 @@ const BibliotecaItemPublica = lazy(() => import('./pages/BibliotecaItemPublica')
 const CV = lazy(() => import('./pages/CV'));
 const CVEn = lazy(() => import('./pages/CVEn'));
 const Casos = lazy(() => import('./pages/Casos'));
+const RevisionCostes = lazy(() => import('./pages/RevisionCostes'));
+const RevisionGracias = lazy(() => import('./pages/RevisionGracias'));
 import { supabase } from '@/lib/supabaseClient';
 
 import { trackPageView } from './lib/pageTracker';
@@ -208,7 +211,7 @@ const AuthenticatedApp = () => {
     <>
     <Routes>
       {/* Portada: Anti-Agente (antes HomeV2, que sigue en /homev2) */}
-      <Route path="/" element={<PixelLayout><InicioAntiAgente /></PixelLayout>} />
+      <Route path="/" element={<PixelLayout><RevisionCostes /></PixelLayout>} />
       <Route path="/homev2" element={<PixelLayout><HomeV2 /></PixelLayout>} />
       <Route path="/webtipica" element={<LayoutWrapper currentPageName="Home"><Home /></LayoutWrapper>} />
       {Object.entries(Pages).map(([path, Page]) => (
@@ -231,8 +234,10 @@ const AuthenticatedApp = () => {
       <Route path="/politica-privacidad" element={<SmartPage path="/politica-privacidad"><PoliticaPrivacidad /></SmartPage>} />
       {/* Anexo IV de la subvención de la Diputación de Granada: obligatorio tenerlo publicado. */}
       <Route path="/subvencion" element={<SubvencionDiputacion />} />
+      <Route path="/calculadora-ahorro" element={<CalculadoraAhorro />} />
       {/* Lista prioritaria de Anti-Agente: la versión B es la oficial (17-11-2026). */}
-      <Route path="/anti-agente" element={<AntiAgenteB />} />
+      <Route path="/anti-agente" element={<PixelLayout><InicioAntiAgente /></PixelLayout>} />
+      <Route path="/anti-agente-b" element={<AntiAgenteB />} />
       {/* Borrador de la nueva portada (noindex). Cuando esté lista, pasa a «/». */}
       <Route path="/inicio-nuevo" element={<InicioAntiAgente />} />
       <Route path="/anti-agente/gracias" element={<AntiAgenteGracias />} />
@@ -244,7 +249,6 @@ const AuthenticatedApp = () => {
       {/* Versión A, solo como respaldo oculto (noindex, sin enlaces) */}
       <Route path="/anti-agente-a" element={<AntiAgente />} />
       {/* La dirección de comparación lleva a la oficial (también redirige vercel.json) */}
-      <Route path="/anti-agente-b" element={<Navigate to="/anti-agente" replace />} />
       <Route path="/q3" element={<PlanningQ3 />} />
       <Route path="/q4" element={<PlanningQ4 />} />
       <Route path="/reservar/gestionar/:token" element={<GestionarReserva />} />
@@ -264,6 +268,9 @@ const AuthenticatedApp = () => {
       <Route path="/cv" element={<CV />} />
       <Route path="/cv-en" element={<CVEn />} />
       <Route path="/casos" element={<Casos />} />
+      {/* Revisión de cuotas y horas: candidata a portada (noindex mientras sea borrador) */}
+      <Route path="/revision" element={<RevisionCostes />} />
+      <Route path="/revision/gracias" element={<RevisionGracias />} />
       <Route path="/podcasts" element={<Podcasts />} />
       <Route path="/podcasts/page/:page" element={<Podcasts />} />
       <Route path="/podcasts/:slug" element={<PodcastPostPage />} />
