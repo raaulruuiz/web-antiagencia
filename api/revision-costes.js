@@ -60,17 +60,21 @@ export default async function handler(req, res) {
 
   const { error, datos } = validarPeticion(cuerpo);
   if (error) return res.status(400).json({ error });
-  if (!process.env.MAILERLITE_API_KEY || !process.env.MAILERLITE_GRUPO_REVISION) {
+  // En los borradores de Vercel (preview) sin MailerLite configurado se puede probar todo menos el alta:
+  // el informe y el aviso salen igual, y el aviso a Raúl lleva «PRUEBA» en el asunto. En producción, 503.
+  const sinMailerLite = !process.env.MAILERLITE_API_KEY || !process.env.MAILERLITE_GRUPO_REVISION;
+  const prueba = sinMailerLite && process.env.VERCEL_ENV === 'preview';
+  if (sinMailerLite && !prueba) {
     console.error('revision-costes: faltan MAILERLITE_API_KEY o MAILERLITE_GRUPO_REVISION');
     return res.status(503).json({ error: 'sin-destino' });
   }
-  if (!(await altaMailerLite(datos))) return res.status(502).json({ error: 'mailerlite' });
-  if (datos.fase === 'alta') return res.status(200).json({ ok: true });
+  if (!prueba && !(await altaMailerLite(datos))) return res.status(502).json({ error: 'mailerlite' });
+  if (datos.fase === 'alta') return res.status(200).json(prueba ? { ok: true, prueba: true } : { ok: true });
 
   const informe = construirInforme(datos.resumen, datos.ref);
   const enviado = await enviarEmail({ to: datos.email, reply_to: RAUL, subject: informe.asunto, html: informe.html, text: informe.texto });
   const aviso = construirAviso(datos.email, datos.ref, datos.resumen);
   // El aviso a Raúl no cambia la respuesta: el lead ya está en MailerLite.
-  await enviarEmail({ to: RAUL, reply_to: datos.email, subject: aviso.asunto, html: aviso.html, text: aviso.texto });
-  return res.status(200).json({ ok: true, informe: enviado });
+  await enviarEmail({ to: RAUL, reply_to: datos.email, subject: prueba ? `PRUEBA · ${aviso.asunto}` : aviso.asunto, html: aviso.html, text: aviso.texto });
+  return res.status(200).json(prueba ? { ok: true, informe: enviado, prueba: true } : { ok: true, informe: enviado });
 }

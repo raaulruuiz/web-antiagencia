@@ -6,7 +6,7 @@ por email y a Raúl le llega una copia con el resumen. Después la página salta
 resultado (llega por el estado del router o, si recarga, por `sessionStorage` `rv-resultado`) y el botón para agendar
 la llamada.
 
-**Nada sale hasta que Raúl configure las variables en Vercel y publique.** Sin las de MailerLite la API responde 503.
+**Nada sale hasta que Raúl configure las variables en Vercel y publique.** Sin las de MailerLite la API responde 503 en producción. En los borradores de Vercel (`VERCEL_ENV=preview`) sin MailerLite se salta el alta y el resto funciona: informe al usuario y aviso a Raúl con «PRUEBA» en el asunto; la respuesta lleva `prueba: true`.
 
 ## Archivos
 

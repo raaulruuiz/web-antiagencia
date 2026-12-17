@@ -257,6 +257,19 @@ describe('handler', () => {
     assert.equal(llamadas.length, 0);
   });
 
+  test('borrador de Vercel sin MailerLite: sin alta, con informe y aviso marcado como prueba', async () => {
+    delete process.env.MAILERLITE_API_KEY;
+    process.env.VERCEL_ENV = 'preview';
+    const r = await llamar(REVISION);
+    assert.equal(r.statusCode, 200);
+    assert.deepEqual(r.cuerpo, { ok: true, informe: true, prueba: true });
+    assert.equal(llamadas.length, 2);
+    assert.ok(llamadas.every((l) => l.url === 'https://api.resend.com/emails'));
+    assert.match(llamadas[1].cuerpo.subject, /^PRUEBA · REVISIÓN DE CUOTAS/);
+    process.env.VERCEL_ENV = 'production';
+    assert.equal((await llamar(REVISION)).statusCode, 503);
+  });
+
   test('MailerLite 500 → 502 y no manda emails', async () => {
     respuestas['https://connect.mailerlite.com/api/subscribers'] = respuesta(500);
     assert.equal((await llamar(ALTA)).statusCode, 502);
