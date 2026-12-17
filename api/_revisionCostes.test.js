@@ -115,6 +115,12 @@ describe('plantilla', () => {
     assert.equal(valoresMarcadores(normalizarResumen({ tareaQueMasOdia: 'Nóminas' })).nombreTareaTop, 'Nóminas');
   });
 
+  test('la frase del PDF solo sale si va adjunto', () => {
+    const r = normalizarResumen(RESUMEN);
+    assert.match(construirInforme(r, 'r1', undefined, { conPdf: true }).texto, /PDF adjunto/);
+    assert.doesNotMatch(construirInforme(r, 'r1').texto, /PDF/);
+  });
+
   test('total = cuotas + horas, solo si hay las dos', () => {
     assert.equal(valoresMarcadores(normalizarResumen(RESUMEN)).totalAnual, euros(12345.6 + 9600));
     assert.equal(valoresMarcadores(normalizarResumen({ ...RESUMEN, valorHorasAnual: 0 })).totalAnual, '');
@@ -246,6 +252,12 @@ describe('handler', () => {
     assert.equal(informe.cuerpo.to, 'ana@ejemplo.es');
     assert.equal(informe.cuerpo.reply_to, 'raul@antiagencia.es');
     assert.ok(informe.cuerpo.html && informe.cuerpo.text);
+    // PDF adjunto con el mismo estilo que la página de resultados, y el texto lo menciona.
+    const [adjunto] = informe.cuerpo.attachments;
+    assert.equal(adjunto.filename, 'tu-revision-de-cuotas-y-horas.pdf');
+    assert.equal(Buffer.from(adjunto.content, 'base64').subarray(0, 5).toString(), '%PDF-');
+    assert.match(informe.cuerpo.text, /PDF adjunto/);
+    assert.equal(aviso.cuerpo.attachments, undefined);
     assert.equal(aviso.cuerpo.to, 'raul@antiagencia.es');
     assert.equal(aviso.cuerpo.subject, 'REVISIÓN DE CUOTAS · 12.346 € · Clínica dental');
   });

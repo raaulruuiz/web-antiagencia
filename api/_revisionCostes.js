@@ -73,6 +73,8 @@ export function normalizarResumen(r) {
     horasAnuales: numero(r.horasAnuales, TOPE_HORAS),
     valorHorasAnual: numero(r.valorHorasAnual, TOPE_EUROS),
     eurosHora: numero(r.eurosHora, TOPE_EUROS_HORA),
+    horasDia: numero(r.horasDia, 24),
+    sueldoMensual: numero(r.sueldoMensual, TOPE_EUROS),
     sector: texto(r.sector),
     tamano: texto(r.tamano),
     tareaQueMasOdia: texto(r.tareaQueMasOdia),
@@ -178,8 +180,9 @@ function tablaTexto(titulo, filas) {
   return filas.length ? `\n${titulo}\n${filas.map((f) => `- ${f[0]}: ${f[1]}`).join('\n')}\n` : '';
 }
 
-export function construirInforme(resumen, ref, textos = TEXTOS_REVISION.informe) {
-  const valores = valoresMarcadores(resumen);
+export function construirInforme(resumen, ref, textos = TEXTOS_REVISION.informe, { conPdf = false } = {}) {
+  // {pdf} solo tiene valor si el PDF va adjunto: si no, la frase que lo menciona desaparece.
+  const valores = { ...valoresMarcadores(resumen), pdf: conPdf ? 'adjunto' : '' };
   const parrafos = (textos.parrafos || []).map((p) => rellenar(p, valores)).filter(Boolean);
   const asunto = texto(rellenar(textos.asunto, valores) || 'Tu revisión de cuotas y horas', 200);
   const cta = rellenar(textos.cta, valores) || 'Revisar mis costes';

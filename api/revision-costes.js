@@ -1,6 +1,7 @@
 // Lead magnet de /revision: alta en MailerLite y, al terminar la revisión, informe por email.
 // MailerLite va primero porque el lead es lo que no se puede perder; el email es un extra.
-import { MAX_BYTES, validarPeticion, cuerpoMailerLite, construirInforme, construirAviso } from './_revisionCostes.js';
+import { MAX_BYTES, validarPeticion, cuerpoMailerLite, construirInforme, construirAviso, urlReserva } from './_revisionCostes.js';
+import { construirPdf } from './_informePdf.js';
 
 const REMITENTE = 'Raúl de Antiagencia <no-reply@auth.antiagencia.es>';
 const RAUL = 'raul@antiagencia.es';
@@ -71,8 +72,16 @@ export default async function handler(req, res) {
   if (!prueba && !(await altaMailerLite(datos))) return res.status(502).json({ error: 'mailerlite' });
   if (datos.fase === 'alta') return res.status(200).json(prueba ? { ok: true, prueba: true } : { ok: true });
 
-  const informe = construirInforme(datos.resumen, datos.ref);
-  const enviado = await enviarEmail({ to: datos.email, reply_to: RAUL, subject: informe.asunto, html: informe.html, text: informe.texto });
+  // El PDF es un extra: si falla, el email sale igual, sin adjunto y sin la frase que lo menciona.
+  let pdf = null;
+  try {
+    pdf = construirPdf(datos.resumen, { urlReserva: urlReserva(datos.ref) });
+  } catch (e) {
+    console.error('revision-costes: no se pudo generar el PDF', e?.message);
+  }
+  const informe = construirInforme(datos.resumen, datos.ref, undefined, { conPdf: Boolean(pdf) });
+  const adjuntos = pdf ? { attachments: [{ filename: 'tu-revision-de-cuotas-y-horas.pdf', content: pdf.toString('base64') }] } : {};
+  const enviado = await enviarEmail({ to: datos.email, reply_to: RAUL, subject: informe.asunto, html: informe.html, text: informe.texto, ...adjuntos });
   const aviso = construirAviso(datos.email, datos.ref, datos.resumen);
   // El aviso a Raúl no cambia la respuesta: el lead ya está en MailerLite.
   await enviarEmail({ to: RAUL, reply_to: datos.email, subject: prueba ? `PRUEBA · ${aviso.asunto}` : aviso.asunto, html: aviso.html, text: aviso.texto });

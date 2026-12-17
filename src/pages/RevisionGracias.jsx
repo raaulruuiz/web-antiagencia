@@ -4,9 +4,9 @@ import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, CalendarCheck, ChevronDown, Loader2, MailCheck, MailWarning } from "lucide-react";
 import { TEXTOS_REVISION as T } from "@/config/revisionCostes.textos";
-import { CONFIG_REVISION, equivalencia } from "@/config/revisionCostes.config";
+import { tarjetasResultado } from "@/lib/revisionCostes/tarjetas";
 import FooterMinimal from "@/components/landing/FooterMinimal";
-import { Antetitulo, ESTILOS, Marco, claseBoton, claseBotonSec, euros, eurosCent, leerResultado, numero, rellenar, rubik, sinMovimiento, track } from "@/components/revision/comun";
+import { Antetitulo, ESTILOS, Marco, claseBoton, claseBotonSec, euros, leerResultado, numero, rellenar, rubik, sinMovimiento, track } from "@/components/revision/comun";
 
 // /revision/gracias: el resultado de la revisión, la llamada para afinarlo y el aviso del email.
 // Los datos llegan por el estado del router; si recarga, de sessionStorage. Sin datos, vuelta al form.
@@ -58,7 +58,6 @@ function Tarjeta({ etiqueta, valor, formato, retraso, frases, destacada = false 
     </Marco>
   );
 }
-const MAX_LISTA = 5;
 
 function Lista({ titulo, filas, valor }) {
   if (!filas.length) return null;
@@ -159,36 +158,8 @@ export default function RevisionGracias() {
     if (calendario) calendarioRef.current?.scrollIntoView({ behavior: sinMovimiento() ? "auto" : "smooth", block: "start" });
   }, [calendario]);
 
-  const horasDia = datos?.horasDia > 0 ? datos.horasDia : CONFIG_REVISION.horasDiaPorDefecto;
-  const diasMes = CONFIG_REVISION.diasLaborablesAno / 12;
-  const dias = datos?.horasAnuales > 0 ? Math.round(datos.horasAnuales / horasDia) : 0;
-  const meses = dias / diasMes;
+  const { conCuotas, conHoras, conAhorro, filasCoste, totalCoste, fraseCoste, frasesHoras, fraseAhorro, cuotas, tareas } = tarjetasResultado(datos);
   const texto = (plantilla, valores) => rellenar(plantilla, valores);
-  const conCuotas = datos?.gastoAnual > 0;
-  const conHoras = datos?.horasAnuales > 0;
-  const conAhorro = datos?.ahorroAnualMax > 0;
-  const sueldo = datos?.sueldoMensual > 0 ? datos.sueldoMensual : null;
-  // Equivalencia: si puso su sueldo, en meses de su sueldo (es lo que más duele); si no, la lista del config.
-  const comparar = (euroz, plantillaSueldo, plantillaLista) => {
-    if (!(euroz > 0)) return null;
-    if (sueldo && euroz / sueldo >= 1.5) return texto(plantillaSueldo, { meses: numero(euroz / sueldo) });
-    const eq = equivalencia(euroz);
-    return eq ? texto(plantillaLista, { equivalencia: `${numero(eq.n)} ${eq.nombre}` }) : null;
-  };
-  const filasCoste = [
-    conCuotas && { id: "cuotas", etiqueta: G.tarjetaCoste.cuotas, valor: datos.gastoAnual },
-    conHoras && datos.valorHorasAnual > 0 && {
-      id: "horas",
-      etiqueta: texto(G.tarjetaCoste.horas, { horas: numero(datos.horasAnuales), eurosHora: eurosCent(datos.eurosHora) }) || G.tarjetaCoste.horas,
-      valor: datos.valorHorasAnual,
-    },
-  ].filter(Boolean);
-  const totalCoste = filasCoste.reduce((s, f) => s + f.valor, 0);
-  const fraseCoste = comparar(totalCoste, G.tarjetaCoste.sueldo, G.tarjetaCoste.equivalencia);
-  const frasesHoras = conHoras
-    ? [dias >= 1 && texto(G.tarjetaHoras.dias, { dias: numero(dias) }), meses >= 1.5 && texto(G.tarjetaHoras.meses, { meses: numero(meses) })]
-    : [];
-  const fraseAhorro = comparar(datos?.ahorroAnualMax, G.tarjetaAhorro.sueldo, G.tarjetaAhorro.equivalencia);
   const notasReserva = datos
     ? [
         `Revisión ${datos.ref}`,
@@ -201,16 +172,6 @@ export default function RevisionGracias() {
         .filter(Boolean)
         .join(" · ")
     : "";
-  const cuotas = (datos?.herramientas || [])
-    .filter((h) => h.costeAnual > 0)
-    .sort((a, b) => b.costeAnual - a.costeAnual)
-    .slice(0, MAX_LISTA)
-    .map((h) => ({ nombre: h.nombre, n: h.costeAnual }));
-  const tareas = (datos?.tareas || [])
-    .filter((t) => t.horasAnuales > 0)
-    .sort((a, b) => b.horasAnuales - a.horasAnuales)
-    .slice(0, MAX_LISTA)
-    .map((t) => ({ nombre: t.nombre, n: t.horasAnuales }));
   const aparecer = sinMovimiento() ? {} : { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5 } };
 
   return (

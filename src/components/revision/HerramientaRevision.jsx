@@ -124,6 +124,9 @@ export default function HerramientaRevision() {
       horasAnuales: Math.round(horasCalc.horasAnuales),
       valorHorasAnual: Math.round(horasCalc.valorAnual),
       eurosHora: valorHora,
+      // Para las equivalencias del PDF del email (meses de su sueldo, días de trabajo). No van a MailerLite.
+      horasDia: horasDiaValidas,
+      sueldoMensual: desdeSueldo !== null ? leerDecimal(sueldo) : null,
       sector: etiqueta(CONFIG_CALCULADORA.sectores, sector),
       tamano: etiqueta(CONFIG_CALCULADORA.tamanos, tamano),
       tareaQueMasOdia: tareaOdia.trim().slice(0, 120),
@@ -153,7 +156,7 @@ export default function HerramientaRevision() {
       herramientas: filas.length,
     });
     const d = r.datos || {};
-    const resultado = { ...resumen, ref, horasDia: horasDiaValidas, sueldoMensual: desdeSueldo !== null ? leerDecimal(sueldo) : null, email: limpio, nombreTareaTop: horasCalc.tareaTop?.nombre || "", informe: d.informe === true };
+    const resultado = { ...resumen, ref, email: limpio, nombreTareaTop: horasCalc.tareaTop?.nombre || "", informe: d.informe === true };
     guardarResultado(resultado);
     navegar("/revision/gracias", { state: { resultado } });
   };
