@@ -1,0 +1,301 @@
+import { test, describe, beforeEach, afterEach } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  validarEmail, texto, numero, limpiarRef, normalizarResumen, validarPeticion, camposMailerLite, cuerpoMailerLite,
+  euros, rellenar, valoresMarcadores, construirInforme, construirAviso, MAX_HERRAMIENTAS, MAX_TAREAS, TOPE_EUROS,
+} from './_revisionCostes.js';
+import handler from './revision-costes.js';
+
+const RESUMEN = {
+  gastoAnual: 12345.6, gastoMensual: 1028.8, ahorroAnualMin: 3000, ahorroAnualMax: 6000.4,
+  horasAnuales: 240, valorHorasAnual: 9600, eurosHora: 40,
+  sector: 'Clínica dental', tamano: '6-20', tareaQueMasOdia: 'Facturas',
+  herramientas: [
+    { nombre: 'CRM', costeAnual: 2400 }, { nombre: 'Agenda', costeAnual: 600 }, { nombre: 'Email', costeAnual: 1200 },
+  ],
+  tareas: [{ nombre: 'Facturas', horasAnuales: 60 }, { nombre: 'Citas por WhatsApp', horasAnuales: 120 }],
+};
+
+describe('validación', () => {
+  test('email', () => {
+    assert.equal(validarEmail('  Ana@Ejemplo.ES '), 'ana@ejemplo.es');
+    for (const malo of ['', 'ana', 'ana@', 'ana@ejemplo', 'a b@c.es', 'ana@@c.es', '<a>@c.es', 42, null]) assert.equal(validarEmail(malo), null, String(malo));
+    assert.equal(validarEmail(`${'a'.repeat(250)}@c.es`), null);
+  });
+
+  test('texto recorta, quita saltos y controles', () => {
+    assert.equal(texto('  hola\r\n  mundo\u0000 '), 'hola mundo');
+    assert.equal(texto('x'.repeat(500)).length, 120);
+    assert.equal(texto({}), '');
+  });
+
+  test('numero: finito, ≥0 y con tope', () => {
+    assert.equal(numero(-5, 100), 0);
+    assert.equal(numero(1e12, 100), 100);
+    assert.equal(numero('12.5', 100), 12.5);
+    for (const malo of [NaN, Infinity, 'abc', '', null, undefined, {}]) assert.equal(numero(malo, 100), null);
+  });
+
+  test('ref solo con caracteres seguros', () => {
+    assert.equal(limpiarRef('abc-123_X"><script>'), 'abc-123_Xscript');
+    assert.equal(limpiarRef('x'.repeat(100)).length, 64);
+    assert.equal(limpiarRef({}), '');
+  });
+
+  test('resumen: recorta listas, nombres y números', () => {
+    const r = normalizarResumen({
+      ...RESUMEN,
+      gastoAnual: 1e15,
+      horasAnuales: -3,
+      sector: 's'.repeat(300),
+      herramientas: [...Array(60)].map((_, i) => ({ nombre: `H${i}`, costeAnual: i })).concat([{ nombre: '' }]),
+      tareas: [{ nombre: '  ' }, ...[...Array(30)].map((_, i) => ({ nombre: `T${i}`, horasAnuales: 'x' }))],
+    });
+    assert.equal(r.gastoAnual, TOPE_EUROS);
+    assert.equal(r.horasAnuales, 0);
+    assert.equal(r.sector.length, 120);
+    assert.equal(r.herramientas.length, MAX_HERRAMIENTAS);
+    assert.equal(r.tareas.length, MAX_TAREAS);
+    assert.equal(r.tareas[0].nombre, 'T0');
+    assert.equal(r.tareas[0].horasAnuales, 0);
+    assert.equal(normalizarResumen(null), null);
+    assert.equal(normalizarResumen([]), null);
+  });
+
+  test('petición', () => {
+    assert.equal(validarPeticion(null).error, 'cuerpo');
+    assert.equal(validarPeticion({ fase: 'otra', email: 'a@b.es', acepta: true }).error, 'fase');
+    assert.equal(validarPeticion({ fase: 'alta', email: 'mal', acepta: true }).error, 'email');
+    assert.equal(validarPeticion({ fase: 'alta', email: 'a@b.es', acepta: 'true' }).error, 'acepta');
+    assert.equal(validarPeticion({ fase: 'revision', email: 'a@b.es', acepta: true }).error, 'resumen');
+    const { datos } = validarPeticion({ fase: 'alta', email: 'a@b.es', acepta: true, origen: 'home\n', utm: { source: 'ig', otra: 'x' } });
+    assert.deepEqual(datos, { fase: 'alta', email: 'a@b.es', origen: 'home', utm: { source: 'ig' } });
+  });
+});
+
+describe('MailerLite', () => {
+  test('campos de alta', () => {
+    const { datos } = validarPeticion({ fase: 'alta', email: 'a@b.es', acepta: true, origen: 'landing' });
+    assert.deepEqual(cuerpoMailerLite(datos, 123), { email: 'a@b.es', groups: ['123'], fields: { revision_completada: 'no', revision_origen: 'landing' } });
+  });
+
+  test('campos de revisión redondeados y sin vacíos', () => {
+    const { datos } = validarPeticion({ fase: 'revision', email: 'a@b.es', acepta: true, ref: 'r1', resumen: { ...RESUMEN, tamano: '', horasAnuales: 'x' } });
+    assert.deepEqual(camposMailerLite(datos), {
+      revision_completada: 'si', revision_ref: 'r1', revision_gasto_anual: 12346, revision_ahorro_min: 3000,
+      revision_ahorro_max: 6000, revision_sector: 'Clínica dental',
+    });
+  });
+});
+
+describe('plantilla', () => {
+  test('euros en es-ES sin decimales y con miles siempre', () => {
+    assert.equal(euros(1234.4), '1.234 €');
+    assert.equal(euros(12345678), '12.345.678 €');
+    assert.equal(euros(0), '0 €');
+  });
+
+  test('quita la frase con un marcador sin valor', () => {
+    const v = { gastoAnual: '1.234 €', ahorroMin: '' };
+    assert.equal(rellenar('Hola. Pagas {gastoAnual} al año. Ahorras {ahorroMin}. Adiós.', v), 'Hola. Pagas 1.234 € al año. Adiós.');
+    assert.equal(rellenar('Solo {ahorroMin}.', v), '');
+    assert.equal(rellenar('Raro {desconocido}. Bien.', v), 'Bien.');
+    assert.equal(rellenar('Sin punto final {gastoAnual}', v), 'Sin punto final 1.234 €');
+  });
+
+  test('marcadores: 0 o ausente cuenta como sin valor; tarea top por horas', () => {
+    const v = valoresMarcadores(normalizarResumen({ ...RESUMEN, ahorroAnualMin: 0, valorHorasAnual: null }));
+    assert.equal(v.ahorroMin, '');
+    assert.equal(v.valorHoras, '');
+    assert.equal(v.nombreTareaTop, 'Citas por WhatsApp');
+    assert.equal(valoresMarcadores(normalizarResumen({ tareaQueMasOdia: 'Nóminas' })).nombreTareaTop, 'Nóminas');
+  });
+
+  const TEXTOS = {
+    asunto: 'Pagas {gastoAnual} al año',
+    parrafos: ['Hola.', 'Pagas {gastoAnual}. Podrías ahorrar entre {ahorroMin} y {ahorroMax}.', 'Haces {horasAnuales} horas ({valorHoras}). Sobre todo {nombreTareaTop}.', 'Solo {valorHoras}.'],
+    cta: 'Revisar mis costes',
+    despedida: 'Raúl',
+  };
+
+  test('informe completo sin marcadores sueltos', () => {
+    const r = normalizarResumen(RESUMEN);
+    const inf = construirInforme(r, 'abc123', TEXTOS);
+    assert.equal(inf.asunto, 'Pagas 12.346 € al año');
+    for (const s of [inf.asunto, inf.html, inf.texto]) assert.doesNotMatch(s, /\{\w+\}/);
+    assert.match(inf.html, /Pagas 12\.346 €\. Podrías ahorrar entre 3\.000 € y 6\.000 €\./);
+    assert.match(inf.html, /href="https:\/\/antiagencia\.es\/reservar\/revisar-mis-costes\?origen=revision&amp;ref=abc123"/);
+    assert.match(inf.html, /#0067FD/);
+    assert.match(inf.html, /Georgia/);
+    assert.match(inf.texto, /https:\/\/antiagencia\.es\/reservar\/revisar-mis-costes\?origen=revision&ref=abc123/);
+    assert.match(inf.texto, /CRM: 2\.400 €\/año/);
+    // Herramientas por coste: CRM antes que Email antes que Agenda.
+    assert.ok(inf.html.indexOf('CRM') < inf.html.indexOf('>Email<') && inf.html.indexOf('>Email<') < inf.html.indexOf('Agenda'));
+  });
+
+  test('informe con datos vacíos quita frases y párrafos', () => {
+    const inf = construirInforme(normalizarResumen({ gastoAnual: 500 }), '', TEXTOS);
+    assert.doesNotMatch(inf.html + inf.texto, /\{\w+\}|ahorrar|Haces|Solo/);
+    assert.match(inf.texto, /Pagas 500 €\./);
+    assert.match(inf.html, /origen=revision"/);
+    assert.doesNotMatch(inf.html, /<table/);
+  });
+
+  test('tablas limitadas a 8 herramientas y 5 tareas', () => {
+    const r = normalizarResumen({
+      herramientas: [...Array(12)].map((_, i) => ({ nombre: `Herr${i}`, costeAnual: i * 100 })),
+      tareas: [...Array(9)].map((_, i) => ({ nombre: `Tar${i}`, horasAnuales: i })),
+    });
+    const inf = construirInforme(r, 'x', TEXTOS);
+    assert.equal((inf.html.match(/>Herr\d+</g) || []).length, 8);
+    assert.equal((inf.html.match(/>Tar\d+</g) || []).length, 5);
+    assert.doesNotMatch(inf.html, />Herr3</);
+    assert.match(inf.html, />Herr11</);
+  });
+
+  test('escapa lo que mete el usuario', () => {
+    const r = normalizarResumen({
+      ...RESUMEN,
+      herramientas: [{ nombre: '<img src=x onerror=alert(1)>', costeAnual: 10 }],
+      tareas: [{ nombre: '"><script>x</script>', horasAnuales: 999 }],
+      sector: '<b>s</b>',
+    });
+    const inf = construirInforme(r, 'r', TEXTOS);
+    assert.doesNotMatch(inf.html, /<img|<script/);
+    assert.match(inf.html, /&lt;img src=x onerror=alert\(1\)&gt;/);
+    assert.match(inf.html, /&quot;&gt;&lt;script&gt;/);
+    const aviso = construirAviso('a@b.es', 'r', r);
+    assert.doesNotMatch(aviso.html, /<b>|<img|<script/);
+    assert.equal(aviso.asunto, 'REVISIÓN DE CUOTAS · 12.346 € · <b>s</b>');
+  });
+
+  test('funciona con los textos reales del config', () => {
+    const inf = construirInforme(normalizarResumen(RESUMEN), 'r');
+    for (const s of [inf.asunto, inf.html, inf.texto]) assert.doesNotMatch(s, /\{\w+\}/);
+    assert.ok(inf.asunto.length > 0);
+  });
+});
+
+describe('handler', () => {
+  const ENV = { MAILERLITE_API_KEY: 'ml-clave', MAILERLITE_GRUPO_REVISION: '987', RESEND_API_KEY: 're-clave' };
+  let fetchOriginal, envOriginal, llamadas, respuestas, errorOriginal;
+
+  const respuesta = (status, cuerpo = {}) => ({ ok: status >= 200 && status < 300, status, json: async () => cuerpo });
+  const res = () => {
+    const r = { statusCode: 0, cuerpo: undefined };
+    r.status = (c) => { r.statusCode = c; return r; };
+    r.json = (b) => { r.cuerpo = b; return r; };
+    r.end = () => r;
+    return r;
+  };
+  const llamar = async (body, extra = {}) => { const r = res(); await handler({ method: 'POST', headers: {}, body, ...extra }, r); return r; };
+  const ALTA = { fase: 'alta', email: 'Ana@Ejemplo.es', acepta: true, origen: 'landing', web: '' };
+  const REVISION = { fase: 'revision', email: 'ana@ejemplo.es', acepta: true, ref: 'ref42', resumen: RESUMEN };
+
+  beforeEach(() => {
+    fetchOriginal = globalThis.fetch;
+    envOriginal = { ...process.env };
+    errorOriginal = console.error;
+    console.error = () => {};
+    Object.assign(process.env, ENV);
+    llamadas = [];
+    respuestas = {};
+    globalThis.fetch = async (url, opciones) => {
+      llamadas.push({ url, opciones, cuerpo: JSON.parse(opciones.body) });
+      const r = typeof respuestas[url] === 'function' ? respuestas[url]() : respuestas[url];
+      return r ?? respuesta(200);
+    };
+  });
+  afterEach(() => {
+    globalThis.fetch = fetchOriginal;
+    process.env = envOriginal;
+    console.error = errorOriginal;
+  });
+
+  test('alta ok', async () => {
+    const r = await llamar(ALTA);
+    assert.equal(r.statusCode, 200);
+    assert.deepEqual(r.cuerpo, { ok: true });
+    assert.equal(llamadas.length, 1);
+    const [ml] = llamadas;
+    assert.equal(ml.url, 'https://connect.mailerlite.com/api/subscribers');
+    assert.equal(ml.opciones.headers.authorization, 'Bearer ml-clave');
+    assert.deepEqual(ml.cuerpo, { email: 'ana@ejemplo.es', groups: ['987'], fields: { revision_completada: 'no', revision_origen: 'landing' } });
+  });
+
+  test('revision ok: MailerLite, informe al usuario y aviso a Raúl', async () => {
+    const r = await llamar(REVISION);
+    assert.equal(r.statusCode, 200);
+    assert.deepEqual(r.cuerpo, { ok: true, informe: true });
+    assert.equal(llamadas.length, 3);
+    assert.equal(llamadas[0].cuerpo.fields.revision_completada, 'si');
+    assert.equal(llamadas[0].cuerpo.fields.revision_gasto_anual, 12346);
+    const [, informe, aviso] = llamadas;
+    assert.equal(informe.url, 'https://api.resend.com/emails');
+    assert.equal(informe.opciones.headers.authorization, 'Bearer re-clave');
+    assert.equal(informe.cuerpo.from, 'Raúl de Antiagencia <no-reply@auth.antiagencia.es>');
+    assert.equal(informe.cuerpo.to, 'ana@ejemplo.es');
+    assert.equal(informe.cuerpo.reply_to, 'raul@antiagencia.es');
+    assert.ok(informe.cuerpo.html && informe.cuerpo.text);
+    assert.equal(aviso.cuerpo.to, 'raul@antiagencia.es');
+    assert.equal(aviso.cuerpo.subject, 'REVISIÓN DE CUOTAS · 12.346 € · Clínica dental');
+  });
+
+  test('sin variables de MailerLite → 503 y no llama a nadie', async () => {
+    delete process.env.MAILERLITE_GRUPO_REVISION;
+    let r = await llamar(ALTA);
+    assert.equal(r.statusCode, 503);
+    assert.deepEqual(r.cuerpo, { error: 'sin-destino' });
+    process.env.MAILERLITE_GRUPO_REVISION = '987';
+    delete process.env.MAILERLITE_API_KEY;
+    r = await llamar(REVISION);
+    assert.equal(r.statusCode, 503);
+    assert.equal(llamadas.length, 0);
+  });
+
+  test('MailerLite 500 → 502 y no manda emails', async () => {
+    respuestas['https://connect.mailerlite.com/api/subscribers'] = respuesta(500);
+    assert.equal((await llamar(ALTA)).statusCode, 502);
+    const r = await llamar(REVISION);
+    assert.equal(r.statusCode, 502);
+    assert.equal(llamadas.filter((l) => l.url.includes('resend')).length, 0);
+  });
+
+  test('MailerLite sin red → 502', async () => {
+    respuestas['https://connect.mailerlite.com/api/subscribers'] = () => { throw new Error('sin red'); };
+    assert.equal((await llamar(ALTA)).statusCode, 502);
+  });
+
+  test('Resend falla → ok con informe:false', async () => {
+    respuestas['https://api.resend.com/emails'] = respuesta(500);
+    let r = await llamar(REVISION);
+    assert.equal(r.statusCode, 200);
+    assert.deepEqual(r.cuerpo, { ok: true, informe: false });
+    respuestas['https://api.resend.com/emails'] = () => { throw new Error('sin red'); };
+    r = await llamar(REVISION);
+    assert.deepEqual(r.cuerpo, { ok: true, informe: false });
+    delete process.env.RESEND_API_KEY;
+    r = await llamar(REVISION);
+    assert.deepEqual(r.cuerpo, { ok: true, informe: false });
+  });
+
+  test('campo trampa relleno → ok sin hacer nada', async () => {
+    const r = await llamar({ ...REVISION, web: 'http://spam.example' });
+    assert.equal(r.statusCode, 200);
+    assert.deepEqual(r.cuerpo, { ok: true });
+    assert.equal(llamadas.length, 0);
+  });
+
+  test('método, tamaño y cuerpo', async () => {
+    const r = res();
+    await handler({ method: 'GET', headers: {} }, r);
+    assert.equal(r.statusCode, 405);
+    assert.equal((await llamar(ALTA, { headers: { 'content-length': '30000' } })).statusCode, 413);
+    assert.equal((await llamar({ ...REVISION, resumen: { ...RESUMEN, sector: 'x'.repeat(25000) } })).statusCode, 413);
+    assert.equal((await llamar('{roto')).statusCode, 400);
+    assert.equal((await llamar(JSON.stringify(ALTA))).statusCode, 200);
+    const mal = await llamar({ ...ALTA, acepta: false });
+    assert.deepEqual([mal.statusCode, mal.cuerpo], [400, { error: 'acepta' }]);
+    assert.equal(llamadas.length, 1);
+  });
+});
