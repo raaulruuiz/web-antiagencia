@@ -30,7 +30,7 @@ export const TEXTOS_REVISION = {
       "Una horquilla de lo que podrías dejar de pagar con herramientas a medida que serían tuyas y estarían adaptadas a las particularidades de tu negocio.",
       "Un informe que te llegará por email.",
     ],
-    botonIrAlForm: "Rellenar el form",
+    botonIrAlForm: "Calcular mi ahorro",
     botonEmail: "Quiero mi revisión",
     suscripcion: "Rellenar el form es gratis, darse de baja, también.",
   },
@@ -163,7 +163,7 @@ export const TEXTOS_REVISION = {
         imagen: "/casos/calendarios.webp",
       },
     ],
-    cta: "Hacer mi revisión",
+    cta: "Calcular mi ahorro",
   },
   informe: {
     asunto: "Tu revisión de cuotas y horas",
