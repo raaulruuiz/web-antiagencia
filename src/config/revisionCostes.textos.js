@@ -51,6 +51,10 @@ export const TEXTOS_REVISION = {
       ayuda:
         "Lo que repites cada semana. Pasar pedidos a una hoja, contestar lo mismo de siempre, mandar facturas a la gestoría, preparar informes. Pon las horas a la semana que le dedicas.",
       etiquetaEurosHora: "¿Cuánto vale una hora tuya?",
+      etiquetaSueldo: "¿Cuánto ganas al mes? (a ojo)",
+      etiquetaHorasDia: "¿Cuántas horas trabajas al día de media?",
+      valorHora: "Tu hora vale unos {eurosHora}.",
+      sinSueldo: "Si no pones lo que ganas, cuento {eurosHora} la hora.",
     },
     pasoNegocio: {
       titulo: "Tu negocio",
@@ -70,12 +74,27 @@ export const TEXTOS_REVISION = {
     meta: { titulo: "Tu revisión de cuotas y horas | Antiagencia" },
     antetitulo: "Tu revisión",
     titulo: "Tus números",
-    lineaCuotas: "Pagas {gastoAnual} al año en cuotas.",
-    lineaHoras: "Y se te van {horasAnuales} horas al año en tareas a mano. Contando lo que vale tu hora, son {valorHoras}.",
-    lineaAhorro: "Con herramientas a medida, podrías dejar de pagar entre {ahorroMin} y {ahorroMax} al año.",
+    // Tarjetas con el número subiendo y su equivalencia debajo.
+    tarjetaCuotas: {
+      etiqueta: "Pagas al año en cuotas",
+      equivalencia: "Eso son {equivalencia}.",
+    },
+    tarjetaHoras: {
+      etiqueta: "Horas al año en tareas a mano",
+      dias: "Son {dias} días de trabajo enteros.",
+      meses: "Unos {meses} meses al año haciendo cosas que no tendrías por qué hacer.",
+      valor: "Contando lo que vale tu hora, son {valorHoras}.",
+    },
+    tarjetaAhorro: {
+      etiqueta: "Podrías dejar de pagar al año",
+      rango: "{ahorroMin} – {ahorroMax}",
+      equivalencia: "Hasta {equivalencia} que te quedan en el bolsillo.",
+    },
     cierre:
       "Es una horquilla aproximada. Hay cuotas que se pueden quitar y otras que no compensa tocar. Para afinarlo y ver de verdad lo que se puede quitar y lo que no, lo vemos en una llamada gratis. La hago yo.",
     ctaLlamada: "Agendar una llamada",
+    tituloCalendario: "Elige un hueco",
+    cerrarCalendario: "Ocultar el calendario",
     avisoEmail: "Te he mandado el informe a tu email. Si no lo ves, mira en promociones o en spam.",
     avisoSinEmail: "No he podido mandarte el informe por email. Haz una captura de esta pantalla y, si quieres, te lo paso en la llamada.",
     sinDatos: "No encuentro tu revisión en este navegador. Vuelve a rellenar el form y la tienes en un momento.",

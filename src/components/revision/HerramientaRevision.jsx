@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Building2, Clock, CreditCard, Loader2, Mail } from "lucide-react";
 import { TEXTOS_REVISION as T } from "@/config/revisionCostes.textos";
 import { CONFIG_CALCULADORA } from "@/config/calculadoraAhorro.config";
-import { CONFIG_REVISION } from "@/config/revisionCostes.config";
+import { CONFIG_REVISION, eurosHoraDesdeSueldo } from "@/config/revisionCostes.config";
 import { calcularAhorro, tramoAhorroMensual } from "@/lib/calculadoraAhorro/calcularAhorro";
 import { calcularHoras } from "@/lib/revisionCostes/calcularHoras";
 import { Marco, Selector, claseBoton, claseBotonSec, claseEtiqueta, claseInput, enviarRevision, guardarResultado, idCorto, leerUtmUrl, rellenar, sinMovimiento, track } from "./comun";
@@ -32,7 +32,8 @@ export default function HerramientaRevision() {
   const [enfocarUid, setEnfocarUid] = useState(null);
   const [horas, setHoras] = useState({});
   const [otra, setOtra] = useState({ nombre: "", horas: "" });
-  const [eurosHora, setEurosHora] = useState(String(CONFIG_REVISION.eurosHoraPorDefecto));
+  const [sueldo, setSueldo] = useState("");
+  const [horasDia, setHorasDia] = useState(String(CONFIG_REVISION.horasDiaPorDefecto));
   const [sector, setSector] = useState("");
   const [tamano, setTamano] = useState("");
   const [tareaOdia, setTareaOdia] = useState("");
@@ -66,7 +67,11 @@ export default function HerramientaRevision() {
     return lista;
   }, [horas, otra]);
 
-  const valorHora = Math.max(0, leerDecimal(eurosHora) || 0);
+  const horasDiaN = leerDecimal(horasDia);
+  const horasDiaValidas = horasDiaN > 0 && horasDiaN <= 24 ? horasDiaN : CONFIG_REVISION.horasDiaPorDefecto;
+  const desdeSueldo = eurosHoraDesdeSueldo(leerDecimal(sueldo), horasDiaValidas);
+  // Redondeado a céntimos: es lo que se enseña y lo que se manda.
+  const valorHora = Math.round((desdeSueldo ?? CONFIG_REVISION.eurosHoraPorDefecto) * 100) / 100;
   const horasCalc = useMemo(() => calcularHoras(tareas, { eurosHora: valorHora, semanasLaborables: CONFIG_REVISION.semanasLaborables }), [tareas, valorHora]);
 
   const anadirCatalogo = (h) => {
@@ -148,7 +153,7 @@ export default function HerramientaRevision() {
       herramientas: filas.length,
     });
     const d = r.datos || {};
-    const resultado = { ...resumen, ref, nombreTareaTop: horasCalc.tareaTop?.nombre || "", informe: d.informe === true };
+    const resultado = { ...resumen, ref, horasDia: horasDiaValidas, email: limpio, nombreTareaTop: horasCalc.tareaTop?.nombre || "", informe: d.informe === true };
     guardarResultado(resultado);
     navegar("/revision/gracias", { state: { resultado } });
   };
@@ -211,7 +216,7 @@ export default function HerramientaRevision() {
                   <PasoCuotas filas={filas} costes={ahorro.herramientas.map((h) => h.costeAnual)} onAnadirCatalogo={anadirCatalogo} onAnadirOtra={anadirOtra} onCambiar={cambiarFila} onQuitar={quitarFila} enfocarUid={enfocarUid} />
                 )}
                 {actual.id === "horas" && (
-                  <PasoHoras horas={horas} onHoras={(k, v) => setHoras((h) => ({ ...h, [k]: v }))} otra={otra} onOtra={(c) => setOtra((o) => ({ ...o, ...c }))} eurosHora={eurosHora} onEurosHora={setEurosHora} />
+                  <PasoHoras horas={horas} onHoras={(k, v) => setHoras((h) => ({ ...h, [k]: v }))} otra={otra} onOtra={(c) => setOtra((o) => ({ ...o, ...c }))} sueldo={sueldo} onSueldo={setSueldo} horasDia={horasDia} onHorasDia={setHorasDia} eurosHora={valorHora} conSueldo={desdeSueldo !== null} />
                 )}
                 {actual.id === "negocio" && (
                   <div className="grid sm:grid-cols-2 gap-4 mt-4">

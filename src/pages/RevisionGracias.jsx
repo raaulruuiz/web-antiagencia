@@ -1,15 +1,63 @@
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, CalendarCheck, MailCheck, MailWarning } from "lucide-react";
+import { ArrowLeft, CalendarCheck, ChevronDown, Loader2, MailCheck, MailWarning } from "lucide-react";
 import { TEXTOS_REVISION as T } from "@/config/revisionCostes.textos";
+import { CONFIG_REVISION, equivalencia } from "@/config/revisionCostes.config";
 import FooterMinimal from "@/components/landing/FooterMinimal";
 import { Antetitulo, ESTILOS, Marco, claseBoton, claseBotonSec, euros, leerResultado, numero, rellenar, rubik, sinMovimiento, track } from "@/components/revision/comun";
 
 // /revision/gracias: el resultado de la revisión, la llamada para afinarlo y el aviso del email.
 // Los datos llegan por el estado del router; si recarga, de sessionStorage. Sin datos, vuelta al form.
+// El calendario de la llamada se despliega aquí mismo (mismo componente que /reservar).
+const Reservar = lazy(() => import("./Reservar"));
+const SLUG_RESERVA = "revisar-mis-costes";
 const G = T.gracias;
+const DURACION_MS = 1800;
+
+// Número que sube desde 0 hasta su valor; avisa al terminar para enseñar la equivalencia.
+function Contador({ valor, formato, retraso = 0, onFin }) {
+  const [mostrado, setMostrado] = useState(sinMovimiento() ? valor : 0);
+  const finRef = useRef(onFin);
+  finRef.current = onFin;
+  useEffect(() => {
+    if (sinMovimiento()) {
+      setMostrado(valor);
+      finRef.current?.();
+      return;
+    }
+    let raf;
+    let inicio;
+    const paso = (t) => {
+      inicio ??= t;
+      const p = Math.min(1, Math.max(0, (t - inicio - retraso) / DURACION_MS));
+      setMostrado(valor * (1 - Math.pow(1 - p, 4)));
+      if (p < 1) raf = requestAnimationFrame(paso);
+      else finRef.current?.();
+    };
+    raf = requestAnimationFrame(paso);
+    return () => cancelAnimationFrame(raf);
+  }, [valor, retraso]);
+  return <span className="tabular-nums">{formato(mostrado)}</span>;
+}
+
+// Tarjeta con la cifra grande y, al acabar de subir, las frases de equivalencia.
+function Tarjeta({ etiqueta, valor, formato, retraso, frases, destacada = false }) {
+  const [hecho, setHecho] = useState(sinMovimiento());
+  const lineas = frases.filter(Boolean);
+  return (
+    <Marco className={`h-full ${destacada ? "shadow-[0_30px_90px_-40px_rgba(112,0,255,.9)]" : ""}`} interior="p-5 sm:p-6 h-full flex flex-col">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/65 mb-2">{etiqueta}</p>
+      <p className={`font-bold leading-none mb-4 ${destacada ? "text-3xl sm:text-4xl rv-degradado" : "text-4xl sm:text-5xl text-white"}`}>
+        <Contador valor={valor} formato={formato} retraso={retraso} onFin={() => setHecho(true)} />
+      </p>
+      <div className={`space-y-1.5 text-white/80 leading-snug transition-opacity duration-700 motion-reduce:transition-none ${hecho ? "opacity-100" : "opacity-0"}`}>
+        {lineas.map((l) => <p key={l}>{l}</p>)}
+      </div>
+    </Marco>
+  );
+}
 const MAX_LISTA = 5;
 
 function Lista({ titulo, filas, valor }) {
@@ -46,16 +94,65 @@ export default function RevisionGracias() {
     track(datos ? "revision-gracias" : "revision-gracias-sin-datos");
   }, [datos]);
 
-  const valores = datos
-    ? {
-        gastoAnual: datos.gastoAnual > 0 ? euros(datos.gastoAnual) : null,
-        ahorroMin: datos.ahorroAnualMax > 0 ? euros(datos.ahorroAnualMin) : null,
-        ahorroMax: datos.ahorroAnualMax > 0 ? euros(datos.ahorroAnualMax) : null,
-        horasAnuales: datos.horasAnuales > 0 ? numero(datos.horasAnuales) : null,
-        valorHoras: datos.horasAnuales > 0 && datos.valorHorasAnual > 0 ? euros(datos.valorHorasAnual) : null,
-      }
-    : {};
-  const lineas = datos ? [G.lineaCuotas, G.lineaHoras, G.lineaAhorro].map((l) => rellenar(l, valores)).filter(Boolean) : [];
+  const [calendario, setCalendario] = useState(false);
+  const calendarioRef = useRef(null);
+  useEffect(() => {
+    if (calendario) calendarioRef.current?.scrollIntoView({ behavior: sinMovimiento() ? "auto" : "smooth", block: "start" });
+  }, [calendario]);
+
+  const horasDia = datos?.horasDia > 0 ? datos.horasDia : CONFIG_REVISION.horasDiaPorDefecto;
+  const diasMes = CONFIG_REVISION.diasLaborablesAno / 12;
+  const dias = datos?.horasAnuales > 0 ? Math.round(datos.horasAnuales / horasDia) : 0;
+  const meses = dias / diasMes;
+  const texto = (plantilla, valores) => rellenar(plantilla, valores);
+  const eqCuotas = equivalencia(datos?.gastoAnual);
+  const eqAhorro = equivalencia(datos?.ahorroAnualMax);
+  const conCuotas = datos?.gastoAnual > 0;
+  const conHoras = datos?.horasAnuales > 0;
+  const conAhorro = datos?.ahorroAnualMax > 0;
+  const tarjetas = [];
+  if (conCuotas)
+    tarjetas.push({
+      id: "cuotas",
+      etiqueta: G.tarjetaCuotas.etiqueta,
+      valor: datos.gastoAnual,
+      formato: euros,
+      frases: [eqCuotas && texto(G.tarjetaCuotas.equivalencia, { equivalencia: `${numero(eqCuotas.n)} ${eqCuotas.nombre}` })],
+    });
+  if (conHoras)
+    tarjetas.push({
+      id: "horas",
+      etiqueta: G.tarjetaHoras.etiqueta,
+      valor: datos.horasAnuales,
+      formato: (n) => `${numero(n)} h`,
+      frases: [
+        dias >= 1 && texto(G.tarjetaHoras.dias, { dias: numero(dias) }),
+        meses >= 1.5 && texto(G.tarjetaHoras.meses, { meses: numero(meses) }),
+        datos.valorHorasAnual > 0 && texto(G.tarjetaHoras.valor, { valorHoras: euros(datos.valorHorasAnual) }),
+      ],
+    });
+  if (conAhorro)
+    tarjetas.push({
+      id: "ahorro",
+      destacada: true,
+      etiqueta: G.tarjetaAhorro.etiqueta,
+      valor: datos.ahorroAnualMax,
+      // Sube el máximo y el mínimo a la vez, en su proporción.
+      formato: (n) => texto(G.tarjetaAhorro.rango, { ahorroMin: euros((n * datos.ahorroAnualMin) / datos.ahorroAnualMax), ahorroMax: euros(n) }),
+      frases: [eqAhorro && texto(G.tarjetaAhorro.equivalencia, { equivalencia: `${numero(eqAhorro.n)} ${eqAhorro.nombre}` })],
+    });
+  const notasReserva = datos
+    ? [
+        `Revisión ${datos.ref}`,
+        conCuotas ? `Cuotas: ${euros(datos.gastoAnual)}/año` : null,
+        conHoras ? `Horas a mano: ${numero(datos.horasAnuales)} h/año (${euros(datos.valorHorasAnual)})` : null,
+        conAhorro ? `Ahorro estimado: ${euros(datos.ahorroAnualMin)}–${euros(datos.ahorroAnualMax)}/año` : null,
+        datos.sector ? `Sector: ${datos.sector}` : null,
+        datos.tareaQueMasOdia ? `Tarea que más odia: ${datos.tareaQueMasOdia}` : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : "";
   const cuotas = (datos?.herramientas || [])
     .filter((h) => h.costeAnual > 0)
     .sort((a, b) => b.costeAnual - a.costeAnual)
@@ -66,7 +163,6 @@ export default function RevisionGracias() {
     .sort((a, b) => b.horasAnuales - a.horasAnuales)
     .slice(0, MAX_LISTA)
     .map((t) => ({ nombre: t.nombre, n: t.horasAnuales }));
-  const enlace = datos ? `/reservar/revisar-mis-costes?origen=revision&ref=${encodeURIComponent(datos.ref)}` : "";
   const aparecer = sinMovimiento() ? {} : { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5 } };
 
   return (
@@ -87,7 +183,7 @@ export default function RevisionGracias() {
         </div>
 
         <header className="relative z-10 px-5 pt-5 sm:pt-7">
-          <div className="max-w-3xl mx-auto">
+          <div className="max-w-5xl mx-auto">
             <Link to="/" className="inline-flex items-center gap-2.5 min-h-[44px] font-bold tracking-[0.22em] text-sm text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5c9dff] rounded-md">
               <span aria-hidden="true" className="w-6 h-6 rounded-md bg-gradient-to-br from-[#0067FD] to-[#7000FF] shadow-[0_0_18px_rgba(0,103,253,.6)]" />
               ANTIAGENCIA
@@ -96,7 +192,7 @@ export default function RevisionGracias() {
         </header>
 
         <main className="relative flex-1 px-5 pt-8 sm:pt-14 pb-16 sm:pb-24">
-          <motion.div {...aparecer} className="max-w-3xl mx-auto">
+          <motion.div {...aparecer} className="max-w-5xl mx-auto">
             {datos ? (
               <>
                 <Antetitulo className="mb-4">{G.antetitulo}</Antetitulo>
@@ -104,32 +200,39 @@ export default function RevisionGracias() {
                   <span className="rv-degradado">{G.titulo}</span>
                 </h1>
 
-                <Marco className="shadow-[0_30px_90px_-40px_rgba(0,103,253,.8)] mb-6" interior="p-6 sm:p-9">
-                  {lineas.length > 0 && (
-                    <ul className="space-y-4 mb-2">
-                      {lineas.map((l) => (
-                        <li key={l} className="flex gap-3 text-lg sm:text-2xl leading-snug text-white">
-                          <span aria-hidden="true" className="mt-2.5 sm:mt-3 w-2 h-2 flex-shrink-0 rounded-full bg-gradient-to-br from-[#0067FD] to-[#7000FF] shadow-[0_0_10px_#0067FD]" />
-                          <span>{l}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {(cuotas.length > 0 || tareas.length > 0) && (
-                    <div className="grid sm:grid-cols-2 gap-6 sm:gap-8 mt-6 pt-6 border-t border-white/10">
+                <ul className={`grid gap-4 sm:gap-5 mb-6 ${tarjetas.length === 3 ? "lg:grid-cols-3" : tarjetas.length === 2 ? "md:grid-cols-2" : ""}`}>
+                  {tarjetas.map((t, i) => (
+                    <li key={t.id} className="min-w-0">
+                      <Tarjeta {...t} retraso={i * 350} />
+                    </li>
+                  ))}
+                </ul>
+
+                {(cuotas.length > 0 || tareas.length > 0) && (
+                <Marco className="mb-6" interior="p-6 sm:p-9">
+                    <div className="grid sm:grid-cols-2 gap-6 sm:gap-8">
                       <Lista titulo={G.tituloCuotas} filas={cuotas} valor={(n) => `${euros(n)}/año`} />
                       <Lista titulo={G.tituloTareas} filas={tareas} valor={(n) => `${numero(n)} h/año`} />
                     </div>
-                  )}
                 </Marco>
+                )}
 
                 <Marco interior="p-6 sm:p-9">
                   <p className="text-white/85 text-lg leading-relaxed mb-6">{G.cierre}</p>
-                  <a href={enlace} onClick={() => track("revision-agendar")} className={`${claseBoton} w-full sm:w-auto sm:min-w-[16rem] text-lg`}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCalendario((c) => !c);
+                      if (!calendario) track("revision-agendar");
+                    }}
+                    aria-expanded={calendario}
+                    aria-controls="rv-calendario"
+                    className={`${claseBoton} w-full sm:w-auto sm:min-w-[16rem] text-lg`}
+                  >
                     <CalendarCheck aria-hidden="true" className="w-5 h-5" />
-                    {G.ctaLlamada}
-                    <ArrowRight aria-hidden="true" className="w-5 h-5" />
-                  </a>
+                    {calendario ? G.cerrarCalendario : G.ctaLlamada}
+                    <ChevronDown aria-hidden="true" className={`w-5 h-5 transition-transform motion-reduce:transition-none ${calendario ? "rotate-180" : ""}`} />
+                  </button>
                   <p role="status" className="mt-6 flex items-start gap-2.5 text-sm text-white/80 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3">
                     {datos.informe ? (
                       <MailCheck aria-hidden="true" className="w-5 h-5 flex-shrink-0 text-[#8fb8ff]" />
@@ -139,6 +242,24 @@ export default function RevisionGracias() {
                     <span>{datos.informe ? G.avisoEmail : G.avisoSinEmail}</span>
                   </p>
                 </Marco>
+
+                {/* Calendario: se despliega aquí mismo, sin salir de la página */}
+                <div id="rv-calendario" ref={calendarioRef} hidden={!calendario} className="mt-6 scroll-mt-6">
+                  {calendario && (
+                    <>
+                      <h2 className="text-2xl sm:text-3xl font-bold mb-4">{G.tituloCalendario}</h2>
+                      <Suspense
+                        fallback={
+                          <p className="flex items-center gap-2 text-white/75">
+                            <Loader2 aria-hidden="true" className="w-5 h-5 animate-spin" /> Cargando el calendario…
+                          </p>
+                        }
+                      >
+                        <Reservar slug={SLUG_RESERVA} incrustado emailInicial={datos.email || ""} notasExtra={notasReserva} />
+                      </Suspense>
+                    </>
+                  )}
+                </div>
               </>
             ) : (
               <Marco interior="p-6 sm:p-9">

@@ -2,7 +2,7 @@ import React from "react";
 import { Minus, Plus } from "lucide-react";
 import { TEXTOS_REVISION as T } from "@/config/revisionCostes.textos";
 import { CONFIG_REVISION } from "@/config/revisionCostes.config";
-import { claseEtiqueta, claseInput, numero } from "./comun";
+import { claseEtiqueta, claseInput, euros, numero } from "./comun";
 import { leerDecimal } from "./PasoCuotas";
 
 const { pasoHoras: PASO, maxHorasSemana: MAX, semanasLaborables: SEMANAS } = CONFIG_REVISION;
@@ -53,8 +53,11 @@ function FilaTarea({ id, nombre, valor, onCambiar, children }) {
   );
 }
 
-export default function PasoHoras({ horas, onHoras, otra, onOtra, eurosHora, onEurosHora }) {
-  const eurosMal = eurosHora !== "" && !(leerDecimal(eurosHora) >= 0);
+export default function PasoHoras({ horas, onHoras, otra, onOtra, sueldo, onSueldo, horasDia, onHorasDia, eurosHora, conSueldo }) {
+  const sueldoMal = sueldo !== "" && !(leerDecimal(sueldo) >= 0);
+  const horasDiaN = leerDecimal(horasDia);
+  const horasDiaMal = horasDia !== "" && !(horasDiaN > 0 && horasDiaN <= 24);
+  const textoValor = (conSueldo ? T.herramienta.pasoHoras.valorHora : T.herramienta.pasoHoras.sinSueldo).replace("{eurosHora}", euros(eurosHora));
   return (
     <div>
       <p className="text-white/75 mb-4">{T.herramienta.pasoHoras.ayuda}</p>
@@ -68,13 +71,26 @@ export default function PasoHoras({ horas, onHoras, otra, onOtra, eurosHora, onE
         </FilaTarea>
       </ul>
 
-      <div className="mt-5 max-w-xs">
-        <label htmlFor="rv-euros-hora" className={claseEtiqueta}>{T.herramienta.pasoHoras.etiquetaEurosHora}</label>
-        <div className="relative">
-          <input id="rv-euros-hora" type="text" inputMode="decimal" autoComplete="off" value={eurosHora} onChange={(e) => onEurosHora(e.target.value)} aria-invalid={eurosMal ? "true" : undefined} className={`${claseInput(eurosMal)} pr-14 tabular-nums`} />
-          <span aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 text-white/55">€/h</span>
+      <fieldset className="mt-6">
+        <legend className="text-base font-semibold text-white mb-3">{T.herramienta.pasoHoras.etiquetaEurosHora}</legend>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="rv-sueldo" className={claseEtiqueta}>{T.herramienta.pasoHoras.etiquetaSueldo}</label>
+            <div className="relative">
+              <input id="rv-sueldo" type="text" inputMode="decimal" autoComplete="off" placeholder="Ej.: 2.000" value={sueldo} onChange={(e) => onSueldo(e.target.value)} aria-invalid={sueldoMal ? "true" : undefined} aria-describedby="rv-valor-hora" className={`${claseInput(sueldoMal)} pr-20 tabular-nums`} />
+              <span aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 text-white/55">€/mes</span>
+            </div>
+          </div>
+          <div>
+            <label htmlFor="rv-horas-dia" className={claseEtiqueta}>{T.herramienta.pasoHoras.etiquetaHorasDia}</label>
+            <div className="relative">
+              <input id="rv-horas-dia" type="text" inputMode="decimal" autoComplete="off" value={horasDia} onChange={(e) => onHorasDia(e.target.value)} aria-invalid={horasDiaMal ? "true" : undefined} aria-describedby="rv-valor-hora" className={`${claseInput(horasDiaMal)} pr-20 tabular-nums`} />
+              <span aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 text-white/55">h/día</span>
+            </div>
+          </div>
         </div>
-      </div>
+        <p id="rv-valor-hora" aria-live="polite" className="mt-3 text-sm text-[#8fb8ff] tabular-nums">{textoValor}</p>
+      </fieldset>
     </div>
   );
 }

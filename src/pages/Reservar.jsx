@@ -35,7 +35,8 @@ function normalizarWeb(valor) {
 }
 
 // incrustado: solo la tarjeta de reserva, sin cabecera de página ni pie (p. ej. al final de /casos).
-export default function Reservar({ slug: slugFijo, incrustado = false } = {}) {
+// emailInicial y notasExtra (p. ej. desde /revision/gracias): el email ya relleno y un resumen que se añade a las notas sin enseñarlo.
+export default function Reservar({ slug: slugFijo, incrustado = false, emailInicial = '', notasExtra = '' } = {}) {
   const params = useParams();
   const slug = slugFijo || params.slug;
   const Titulo = incrustado ? 'h2' : 'h1';
@@ -55,7 +56,7 @@ export default function Reservar({ slug: slugFijo, incrustado = false } = {}) {
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [calMonth, setCalMonth] = useState(null); // { year, month(0-idx) }
 
-  const [form, setForm] = useState({ nombre: '', email: '', web: '', notas: '' });
+  const [form, setForm] = useState({ nombre: '', email: emailInicial, web: '', notas: '' });
   const [respuestas, setRespuestas] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
@@ -115,6 +116,9 @@ export default function Reservar({ slug: slugFijo, incrustado = false } = {}) {
     }
     if (calculadora?.resumen) {
       notas = [notas, calculadora.resumen].filter(Boolean).join('\n\n');
+    }
+    if (notasExtra) {
+      notas = [notas, notasExtra].filter(Boolean).join('\n\n');
     }
     setSubmitting(true);
     setSubmitError(null);

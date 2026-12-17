@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { calcularHoras } from "./calcularHoras.js";
-import { CONFIG_REVISION } from "../../config/revisionCostes.config.js";
+import { CONFIG_REVISION, eurosHoraDesdeSueldo, equivalencia } from "../../config/revisionCostes.config.js";
 
 const cerca = (real, esperado) => assert.ok(Math.abs(real - esperado) < 1e-9, `${real} ≠ ${esperado}`);
 
@@ -50,4 +50,19 @@ test("usa los valores por defecto (15 €/h, 46 semanas)", () => {
   assert.equal(CONFIG_REVISION.eurosHoraPorDefecto, 15);
   assert.ok(CONFIG_REVISION.tareas.length >= 8 && CONFIG_REVISION.tareas.length <= 10);
   assert.ok(CONFIG_REVISION.tareas.every((t) => t.horasSemana === 0 && t.automatizable >= 0 && t.automatizable <= 1));
+});
+
+test("valor de la hora desde sueldo y horas al día", () => {
+  cerca(eurosHoraDesdeSueldo(2300, 8), (2300 * 12) / (8 * 230));
+  assert.equal(eurosHoraDesdeSueldo(0, 8), null);
+  assert.equal(eurosHoraDesdeSueldo(2000, 0), null);
+});
+
+test("equivalencias: la más cara que sale al menos 2 veces", () => {
+  assert.deepEqual(equivalencia(5000), { n: 4, nombre: "semanas de vacaciones en la playa" });
+  assert.deepEqual(equivalencia(1000), { n: 2, nombre: "meses de compra en el súper" });
+  assert.deepEqual(equivalencia(130), { n: 2, nombre: "cenas fuera para dos" });
+  assert.deepEqual(equivalencia(54), { n: 36, nombre: "cafés" });
+  assert.equal(equivalencia(2), null);
+  assert.equal(equivalencia(0), null);
 });
