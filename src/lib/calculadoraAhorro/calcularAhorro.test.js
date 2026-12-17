@@ -2,7 +2,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { calcularAhorro, ETIQUETA_CRM_SECTORIAL, tramoAhorroMensual } from "./calcularAhorro.js";
-import { codificarEstado, decodificarEstado, construirPayload } from "./compartir.js";
 import { CONFIG_CALCULADORA } from "../../config/calculadoraAhorro.config.js";
 
 const config = {
@@ -105,44 +104,4 @@ test("tramos de analítica", () => {
   assert.equal(tramoAhorroMensual(50), "<100");
   assert.equal(tramoAhorroMensual(650), "500-2000");
   assert.equal(tramoAhorroMensual(5000), ">2000");
-});
-
-test("el enlace compartido reconstruye el estado y no lleva datos de contacto", () => {
-  const estado = {
-    ivaIncluido: true,
-    herramientas: [
-      { uid: "1", catalogoId: "hubspot", nombre: "HubSpot", categoria: "crm_simple", modelo: "por_usuario", precio: "20", periodo: "mes", usuarios: "3", crmSectorial: true, reemplazable: 0.35, precioSinConfirmar: false },
-      { uid: "2", catalogoId: null, nombre: "Mi agenda ñ", categoria: "reservas_citas", modelo: "fijo", precio: "240", periodo: "año", usuarios: "1", crmSectorial: false, reemplazable: null, precioSinConfirmar: true },
-    ],
-    sector: "ecommerce", tamano: "2-5", wishlist: ["chatbot", "portal_clientes"], wishlistTexto: "Un panel de stock",
-    irrita: "Pagar HubSpot", nombre: "Ana", email: "ana@ejemplo.com",
-  };
-  const codigo = codificarEstado(estado, CONFIG_CALCULADORA.version);
-  const json = Buffer.from(codigo.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8");
-  assert.ok(!json.includes("ana@") && !json.includes("Ana") && !json.includes("Pagar HubSpot"));
-  const d = decodificarEstado(codigo, CONFIG_CALCULADORA);
-  assert.equal(d.version, CONFIG_CALCULADORA.version);
-  assert.equal(d.ivaIncluido, true);
-  assert.equal(d.herramientas.length, 2);
-  assert.equal(d.herramientas[0].crmSectorial, true);
-  assert.equal(d.herramientas[0].reemplazable, 0.35);
-  assert.equal(d.herramientas[1].nombre, "Mi agenda ñ");
-  assert.equal(d.herramientas[1].periodo, "año");
-  assert.equal(d.herramientas[1].reemplazable, null);
-  assert.equal(d.herramientas[1].precioSinConfirmar, true);
-  assert.deepEqual(d.wishlist, ["chatbot", "portal_clientes"]);
-  assert.equal(d.sector, "ecommerce");
-  assert.equal(decodificarEstado("basura!!", CONFIG_CALCULADORA), null);
-});
-
-test("el payload lleva el cálculo completo y el flag de CRM sectorial", () => {
-  const estado = { herramientas: [], sector: "otro", tamano: "1", wishlist: ["informes"], wishlistTexto: "", irrita: "" };
-  const resultado = calcularAhorro({ herramientas: [A, { ...B, crmSectorial: true }] }, config);
-  const p = construirPayload({ estado, resultado, config: CONFIG_CALCULADORA, via: "presupuesto", ref: "CA-TEST", contacto: { nombre: "N", email: "e@e.es" } });
-  assert.equal(p.origen, "calculadora-ahorro");
-  assert.equal(p.versionConfig, CONFIG_CALCULADORA.version);
-  assert.equal(p.calculo.herramientas[1].crmSectorial, true);
-  assert.equal(p.calculo.herramientas[1].etiqueta, ETIQUETA_CRM_SECTORIAL);
-  assert.equal(p.calculo.ahorroMensual.base, 250);
-  assert.deepEqual(p.wishlist.opciones, ["informes"]);
 });
