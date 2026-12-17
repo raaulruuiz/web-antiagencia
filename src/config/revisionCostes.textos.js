@@ -51,7 +51,7 @@ export const TEXTOS_REVISION = {
       ayuda:
         "Lo que repites cada semana. Pasar pedidos a una hoja, contestar lo mismo de siempre, mandar facturas a la gestoría, preparar informes. Pon las horas a la semana que le dedicas.",
       etiquetaEurosHora: "¿Cuánto vale una hora tuya?",
-      etiquetaSueldo: "¿Cuánto ganas al mes? (a ojo)",
+      etiquetaSueldo: "¿Cuánto ganas al mes? (tu sueldo, a ojo)",
       etiquetaHorasDia: "¿Cuántas horas trabajas al día de media?",
       valorHora: "Tu hora vale unos {eurosHora}.",
       sinSueldo: "Si no pones lo que ganas, cuento {eurosHora} la hora.",
@@ -90,7 +90,7 @@ export const TEXTOS_REVISION = {
       meses: "Unos {meses} meses al año haciendo cosas que no tendrías por qué hacer.",
     },
     tarjetaAhorro: {
-      etiqueta: "Podrías dejar de pagar al año",
+      etiqueta: "Podrías ahorrar al año",
       rango: "{ahorroMin} – {ahorroMax}",
       equivalencia: "Hasta {equivalencia} que te quedan en el bolsillo.",
       sueldo: "Casi {meses} meses de tu sueldo que te quedan en el bolsillo.",

@@ -6,7 +6,7 @@ import { ArrowLeft, CalendarCheck, ChevronDown, Loader2, MailCheck, MailWarning 
 import { TEXTOS_REVISION as T } from "@/config/revisionCostes.textos";
 import { CONFIG_REVISION, equivalencia } from "@/config/revisionCostes.config";
 import FooterMinimal from "@/components/landing/FooterMinimal";
-import { Antetitulo, ESTILOS, Marco, claseBoton, claseBotonSec, euros, leerResultado, numero, rellenar, rubik, sinMovimiento, track } from "@/components/revision/comun";
+import { Antetitulo, ESTILOS, Marco, claseBoton, claseBotonSec, euros, eurosCent, leerResultado, numero, rellenar, rubik, sinMovimiento, track } from "@/components/revision/comun";
 
 // /revision/gracias: el resultado de la revisión, la llamada para afinarlo y el aviso del email.
 // Los datos llegan por el estado del router; si recarga, de sessionStorage. Sin datos, vuelta al form.
@@ -179,7 +179,7 @@ export default function RevisionGracias() {
     conCuotas && { id: "cuotas", etiqueta: G.tarjetaCoste.cuotas, valor: datos.gastoAnual },
     conHoras && datos.valorHorasAnual > 0 && {
       id: "horas",
-      etiqueta: texto(G.tarjetaCoste.horas, { horas: numero(datos.horasAnuales), eurosHora: euros(datos.eurosHora) }) || G.tarjetaCoste.horas,
+      etiqueta: texto(G.tarjetaCoste.horas, { horas: numero(datos.horasAnuales), eurosHora: eurosCent(datos.eurosHora) }) || G.tarjetaCoste.horas,
       valor: datos.valorHorasAnual,
     },
   ].filter(Boolean);

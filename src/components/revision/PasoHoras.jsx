@@ -2,7 +2,7 @@ import React from "react";
 import { Minus, Plus } from "lucide-react";
 import { TEXTOS_REVISION as T } from "@/config/revisionCostes.textos";
 import { CONFIG_REVISION } from "@/config/revisionCostes.config";
-import { claseEtiqueta, claseInput, euros, numero } from "./comun";
+import { claseEtiqueta, claseInput, eurosCent, numero } from "./comun";
 import { leerDecimal } from "./PasoCuotas";
 
 const { pasoHoras: PASO, maxHorasSemana: MAX, semanasLaborables: SEMANAS } = CONFIG_REVISION;
@@ -57,7 +57,7 @@ export default function PasoHoras({ horas, onHoras, otra, onOtra, sueldo, onSuel
   const sueldoMal = sueldo !== "" && !(leerDecimal(sueldo) >= 0);
   const horasDiaN = leerDecimal(horasDia);
   const horasDiaMal = horasDia !== "" && !(horasDiaN > 0 && horasDiaN <= 24);
-  const textoValor = (conSueldo ? T.herramienta.pasoHoras.valorHora : T.herramienta.pasoHoras.sinSueldo).replace("{eurosHora}", euros(eurosHora));
+  const textoValor = (conSueldo ? T.herramienta.pasoHoras.valorHora : T.herramienta.pasoHoras.sinSueldo).replace("{eurosHora}", eurosCent(eurosHora));
   return (
     <div>
       <p className="text-white/75 mb-4">{T.herramienta.pasoHoras.ayuda}</p>

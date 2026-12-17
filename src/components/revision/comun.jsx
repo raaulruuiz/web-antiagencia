@@ -13,6 +13,9 @@ const formatoEuros = new Intl.NumberFormat("es-ES", {
 });
 const formatoNumero = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0, useGrouping: "always" });
 export const euros = (n) => formatoEuros.format(Math.round(Number(n) || 0));
+// Euros con céntimos cuando los hay (10,43 €): para el valor de la hora, que redondeado no cuadra con la suma.
+const formatoEurosCent = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", minimumFractionDigits: 0, maximumFractionDigits: 2 });
+export const eurosCent = (n) => formatoEurosCent.format(Math.round((Number(n) || 0) * 100) / 100);
 export const numero = (n) => formatoNumero.format(Math.round(Number(n) || 0));
 
 export const sinMovimiento = () =>
