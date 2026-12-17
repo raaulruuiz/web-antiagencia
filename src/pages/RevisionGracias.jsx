@@ -83,6 +83,65 @@ function Lista({ titulo, filas, valor }) {
   );
 }
 
+// Tarjeta de coste: cuotas + horas, sumadas a la vista, y el total con su equivalencia.
+function TarjetaCoste({ filas, total, frase }) {
+  // Secuencia por tiempo: cada fila aparece y sube su cifra; luego el total; luego la frase.
+  const PASO_MS = DURACION_MS + 300;
+  const final = filas.length + 1;
+  const [paso, setPaso] = useState(sinMovimiento() ? final : 0);
+  useEffect(() => {
+    if (paso >= final) return undefined;
+    const t = setTimeout(() => setPaso((p) => p + 1), PASO_MS);
+    return () => clearTimeout(t);
+  }, [paso, final, PASO_MS]);
+  return (
+    <Marco interior="p-5 sm:p-7">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/65 mb-4">{G.tarjetaCoste.etiqueta}</p>
+      <dl className="space-y-3">
+        {filas.map((f, i) => (
+          <div key={f.id} className={`flex items-baseline justify-between gap-4 transition-opacity duration-300 motion-reduce:transition-none ${paso >= i ? "opacity-100" : "opacity-0"}`}>
+            <dt className="text-white/80 text-base sm:text-lg leading-snug">
+              {i > 0 && <span aria-hidden="true" className="inline-block w-5 text-[#8fb8ff] font-bold">+</span>}
+              {f.etiqueta}
+            </dt>
+            <dd className="text-2xl sm:text-3xl font-bold text-white whitespace-nowrap">
+              {paso >= i ? <Contador valor={f.valor} formato={euros} /> : <span className="tabular-nums">{euros(0)}</span>}
+            </dd>
+          </div>
+        ))}
+        <div className={`pt-4 mt-1 border-t-2 border-dashed border-white/20 flex items-baseline justify-between gap-4 transition-opacity duration-300 motion-reduce:transition-none ${paso >= filas.length ? "opacity-100" : "opacity-0"}`}>
+          <dt className="text-white font-semibold text-lg sm:text-xl">
+            <span aria-hidden="true" className="inline-block w-5 text-[#8fb8ff] font-bold">=</span>
+            {G.tarjetaCoste.total}
+          </dt>
+          <dd className="text-4xl sm:text-5xl font-extrabold whitespace-nowrap rv-degradado">
+            {paso >= filas.length ? <Contador valor={total} formato={euros} /> : <span className="tabular-nums">{euros(0)}</span>}
+          </dd>
+        </div>
+      </dl>
+      {frase && <p className={`mt-4 text-white/85 text-base sm:text-lg transition-opacity duration-700 motion-reduce:transition-none ${paso >= final ? "opacity-100" : "opacity-0"}`}>{frase}</p>}
+    </Marco>
+  );
+}
+
+// Tarjeta del ahorro: estilo propio (relleno morado, brillo y borde vivo) para que destaque.
+function TarjetaAhorro({ etiqueta, valor, formato, retraso, frase }) {
+  const [hecho, setHecho] = useState(sinMovimiento());
+  return (
+    <div className="relative rounded-2xl p-[2px] bg-gradient-to-br from-[#5c9dff] via-[#a87bff] to-[#7000FF] shadow-[0_30px_100px_-30px_rgba(168,123,255,.9)]">
+      <div className="relative overflow-hidden rounded-[14px] bg-gradient-to-br from-[#2a1060] via-[#1d0f45] to-[#0f1a3d] p-6 sm:p-8">
+        <div aria-hidden="true" className="absolute -top-24 -right-16 w-72 h-72 rounded-full opacity-50 blur-3xl" style={{ background: "radial-gradient(closest-side, #a87bff, transparent)" }} />
+        <div aria-hidden="true" className="absolute inset-0 rv-rejilla opacity-40" />
+        <p className="relative text-xs font-bold uppercase tracking-[0.22em] text-[#e3d1ff] mb-3">{etiqueta}</p>
+        <p className="relative text-4xl sm:text-6xl font-extrabold leading-tight text-white drop-shadow-[0_0_24px_rgba(201,166,255,.6)]">
+          <Contador valor={valor} formato={formato} retraso={retraso} onFin={() => setHecho(true)} />
+        </p>
+        {frase && <p className={`relative mt-4 text-lg sm:text-xl text-white/90 transition-opacity duration-700 motion-reduce:transition-none ${hecho ? "opacity-100" : "opacity-0"}`}>{frase}</p>}
+      </div>
+    </div>
+  );
+}
+
 export default function RevisionGracias() {
   const { state } = useLocation();
   const datos = useMemo(() => state?.resultado || leerResultado(), [state]);
@@ -105,42 +164,31 @@ export default function RevisionGracias() {
   const dias = datos?.horasAnuales > 0 ? Math.round(datos.horasAnuales / horasDia) : 0;
   const meses = dias / diasMes;
   const texto = (plantilla, valores) => rellenar(plantilla, valores);
-  const eqCuotas = equivalencia(datos?.gastoAnual);
-  const eqAhorro = equivalencia(datos?.ahorroAnualMax);
   const conCuotas = datos?.gastoAnual > 0;
   const conHoras = datos?.horasAnuales > 0;
   const conAhorro = datos?.ahorroAnualMax > 0;
-  const tarjetas = [];
-  if (conCuotas)
-    tarjetas.push({
-      id: "cuotas",
-      etiqueta: G.tarjetaCuotas.etiqueta,
-      valor: datos.gastoAnual,
-      formato: euros,
-      frases: [eqCuotas && texto(G.tarjetaCuotas.equivalencia, { equivalencia: `${numero(eqCuotas.n)} ${eqCuotas.nombre}` })],
-    });
-  if (conHoras)
-    tarjetas.push({
+  const sueldo = datos?.sueldoMensual > 0 ? datos.sueldoMensual : null;
+  // Equivalencia: si puso su sueldo, en meses de su sueldo (es lo que más duele); si no, la lista del config.
+  const comparar = (euroz, plantillaSueldo, plantillaLista) => {
+    if (!(euroz > 0)) return null;
+    if (sueldo && euroz / sueldo >= 1.5) return texto(plantillaSueldo, { meses: numero(euroz / sueldo) });
+    const eq = equivalencia(euroz);
+    return eq ? texto(plantillaLista, { equivalencia: `${numero(eq.n)} ${eq.nombre}` }) : null;
+  };
+  const filasCoste = [
+    conCuotas && { id: "cuotas", etiqueta: G.tarjetaCoste.cuotas, valor: datos.gastoAnual },
+    conHoras && datos.valorHorasAnual > 0 && {
       id: "horas",
-      etiqueta: G.tarjetaHoras.etiqueta,
-      valor: datos.horasAnuales,
-      formato: (n) => `${numero(n)} h`,
-      frases: [
-        dias >= 1 && texto(G.tarjetaHoras.dias, { dias: numero(dias) }),
-        meses >= 1.5 && texto(G.tarjetaHoras.meses, { meses: numero(meses) }),
-        datos.valorHorasAnual > 0 && texto(G.tarjetaHoras.valor, { valorHoras: euros(datos.valorHorasAnual) }),
-      ],
-    });
-  if (conAhorro)
-    tarjetas.push({
-      id: "ahorro",
-      destacada: true,
-      etiqueta: G.tarjetaAhorro.etiqueta,
-      valor: datos.ahorroAnualMax,
-      // Sube el máximo y el mínimo a la vez, en su proporción.
-      formato: (n) => texto(G.tarjetaAhorro.rango, { ahorroMin: euros((n * datos.ahorroAnualMin) / datos.ahorroAnualMax), ahorroMax: euros(n) }),
-      frases: [eqAhorro && texto(G.tarjetaAhorro.equivalencia, { equivalencia: `${numero(eqAhorro.n)} ${eqAhorro.nombre}` })],
-    });
+      etiqueta: texto(G.tarjetaCoste.horas, { horas: numero(datos.horasAnuales), eurosHora: euros(datos.eurosHora) }) || G.tarjetaCoste.horas,
+      valor: datos.valorHorasAnual,
+    },
+  ].filter(Boolean);
+  const totalCoste = filasCoste.reduce((s, f) => s + f.valor, 0);
+  const fraseCoste = comparar(totalCoste, G.tarjetaCoste.sueldo, G.tarjetaCoste.equivalencia);
+  const frasesHoras = conHoras
+    ? [dias >= 1 && texto(G.tarjetaHoras.dias, { dias: numero(dias) }), meses >= 1.5 && texto(G.tarjetaHoras.meses, { meses: numero(meses) })]
+    : [];
+  const fraseAhorro = comparar(datos?.ahorroAnualMax, G.tarjetaAhorro.sueldo, G.tarjetaAhorro.equivalencia);
   const notasReserva = datos
     ? [
         `Revisión ${datos.ref}`,
@@ -185,7 +233,7 @@ export default function RevisionGracias() {
         <header className="relative z-10 px-5 pt-5 sm:pt-7">
           <div className="max-w-5xl mx-auto">
             <Link to="/" className="inline-flex items-center gap-2.5 min-h-[44px] font-bold tracking-[0.22em] text-sm text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5c9dff] rounded-md">
-              <span aria-hidden="true" className="w-6 h-6 rounded-md bg-gradient-to-br from-[#0067FD] to-[#7000FF] shadow-[0_0_18px_rgba(0,103,253,.6)]" />
+              <img src="/images/9563e10d2_AALogo.png" alt="" aria-hidden="true" width="28" height="28" className="w-7 h-7 object-contain" />
               ANTIAGENCIA
             </Link>
           </div>
@@ -200,13 +248,22 @@ export default function RevisionGracias() {
                   <span className="rv-degradado">{G.titulo}</span>
                 </h1>
 
-                <ul className={`grid gap-4 sm:gap-5 mb-6 ${tarjetas.length === 3 ? "lg:grid-cols-3" : tarjetas.length === 2 ? "md:grid-cols-2" : ""}`}>
-                  {tarjetas.map((t, i) => (
-                    <li key={t.id} className="min-w-0">
-                      <Tarjeta {...t} retraso={i * 350} />
-                    </li>
-                  ))}
-                </ul>
+                <div className="space-y-5 mb-6">
+                  {filasCoste.length > 0 && <TarjetaCoste filas={filasCoste} total={totalCoste} frase={fraseCoste} />}
+                  {conHoras && (
+                    <Tarjeta etiqueta={G.tarjetaHoras.etiqueta} valor={datos.horasAnuales} formato={(n) => `${numero(n)} h`} retraso={300} frases={frasesHoras} />
+                  )}
+                  {conAhorro && (
+                    <TarjetaAhorro
+                      etiqueta={G.tarjetaAhorro.etiqueta}
+                      valor={datos.ahorroAnualMax}
+                      retraso={600}
+                      // Sube el máximo y el mínimo a la vez, en su proporción.
+                      formato={(n) => texto(G.tarjetaAhorro.rango, { ahorroMin: euros((n * datos.ahorroAnualMin) / datos.ahorroAnualMax), ahorroMax: euros(n) })}
+                      frase={fraseAhorro}
+                    />
+                  )}
+                </div>
 
                 {(cuotas.length > 0 || tareas.length > 0) && (
                 <Marco className="mb-6" interior="p-6 sm:p-9">

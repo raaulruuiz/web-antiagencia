@@ -29,7 +29,7 @@ export const CONFIG_REVISION = {
   equivalencias: [
     { nombre: "semanas de vacaciones en la playa", precio: 1200 },
     { nombre: "meses de alquiler", precio: 900 },
-    { nombre: "meses de compra en el súper", precio: 400 },
+    { nombre: "meses de cuota de autónomo", precio: 300 },
     { nombre: "recibos de la luz", precio: 70 },
     { nombre: "cenas fuera para dos", precio: 60 },
     { nombre: "cafés", precio: 1.5 },

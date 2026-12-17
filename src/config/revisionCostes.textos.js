@@ -75,20 +75,25 @@ export const TEXTOS_REVISION = {
     antetitulo: "Tu revisión",
     titulo: "Tus números",
     // Tarjetas con el número subiendo y su equivalencia debajo.
-    tarjetaCuotas: {
-      etiqueta: "Pagas al año en cuotas",
+    // Tarjeta 1: la suma de lo que le cuesta (cuotas + sus horas) y una equivalencia.
+    tarjetaCoste: {
+      etiqueta: "Lo que te cuesta al año",
+      cuotas: "Cuotas de tus herramientas",
+      horas: "Tus horas a mano ({horas} h a {eurosHora} la hora)",
+      total: "Total al año",
+      sueldo: "Eso son {meses} meses de tu sueldo.",
       equivalencia: "Eso son {equivalencia}.",
     },
     tarjetaHoras: {
       etiqueta: "Horas al año en tareas a mano",
       dias: "Son {dias} días de trabajo enteros.",
       meses: "Unos {meses} meses al año haciendo cosas que no tendrías por qué hacer.",
-      valor: "Contando lo que vale tu hora, son {valorHoras}.",
     },
     tarjetaAhorro: {
       etiqueta: "Podrías dejar de pagar al año",
       rango: "{ahorroMin} – {ahorroMax}",
       equivalencia: "Hasta {equivalencia} que te quedan en el bolsillo.",
+      sueldo: "Casi {meses} meses de tu sueldo que te quedan en el bolsillo.",
     },
     cierre:
       "Es una horquilla aproximada. Hay cuotas que se pueden quitar y otras que no compensa tocar. Para afinarlo y ver de verdad lo que se puede quitar y lo que no, lo vemos en una llamada gratis. La hago yo.",

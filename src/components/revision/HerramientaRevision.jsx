@@ -153,7 +153,7 @@ export default function HerramientaRevision() {
       herramientas: filas.length,
     });
     const d = r.datos || {};
-    const resultado = { ...resumen, ref, horasDia: horasDiaValidas, email: limpio, nombreTareaTop: horasCalc.tareaTop?.nombre || "", informe: d.informe === true };
+    const resultado = { ...resumen, ref, horasDia: horasDiaValidas, sueldoMensual: desdeSueldo !== null ? leerDecimal(sueldo) : null, email: limpio, nombreTareaTop: horasCalc.tareaTop?.nombre || "", informe: d.informe === true };
     guardarResultado(resultado);
     navegar("/revision/gracias", { state: { resultado } });
   };

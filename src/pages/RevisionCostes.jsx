@@ -123,7 +123,7 @@ export default function RevisionCostes() {
         <header className="relative z-10 px-5 pt-5 sm:pt-7">
           <div className="max-w-6xl mx-auto">
             <Link to="/" className="inline-flex items-center gap-2.5 min-h-[44px] font-bold tracking-[0.22em] text-sm text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5c9dff] rounded-md">
-              <span aria-hidden="true" className="w-6 h-6 rounded-md bg-gradient-to-br from-[#0067FD] to-[#7000FF] shadow-[0_0_18px_rgba(0,103,253,.6)]" />
+              <img src="/images/9563e10d2_AALogo.png" alt="" aria-hidden="true" width="28" height="28" className="w-7 h-7 object-contain" />
               ANTIAGENCIA
             </Link>
           </div>

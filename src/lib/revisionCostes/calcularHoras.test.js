@@ -60,7 +60,7 @@ test("valor de la hora desde sueldo y horas al día", () => {
 
 test("equivalencias: la más cara que sale al menos 2 veces", () => {
   assert.deepEqual(equivalencia(5000), { n: 4, nombre: "semanas de vacaciones en la playa" });
-  assert.deepEqual(equivalencia(1000), { n: 2, nombre: "meses de compra en el súper" });
+  assert.deepEqual(equivalencia(1000), { n: 3, nombre: "meses de cuota de autónomo" });
   assert.deepEqual(equivalencia(130), { n: 2, nombre: "cenas fuera para dos" });
   assert.deepEqual(equivalencia(54), { n: 36, nombre: "cafés" });
   assert.equal(equivalencia(2), null);
