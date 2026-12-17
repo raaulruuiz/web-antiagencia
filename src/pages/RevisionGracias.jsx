@@ -12,6 +12,8 @@ import { Antetitulo, ESTILOS, Marco, claseBoton, claseBotonSec, euros, leerResul
 // Los datos llegan por el estado del router; si recarga, de sessionStorage. Sin datos, vuelta al form.
 // El calendario de la llamada se despliega aquí mismo (mismo componente que /reservar).
 const Reservar = lazy(() => import("./Reservar"));
+// La calculadora ya pregunta qué herramientas paga: en la reserva no se repite.
+const preguntaYaContestada = (p) => /herramientas/i.test(p?.nombre || "");
 const SLUG_RESERVA = "revisar-mis-costes";
 const G = T.gracias;
 const DURACION_MS = 1800;
@@ -273,7 +275,7 @@ export default function RevisionGracias() {
                           </p>
                         }
                       >
-                        <Reservar slug={SLUG_RESERVA} incrustado emailInicial={datos.email || ""} notasExtra={notasReserva} />
+                        <Reservar slug={SLUG_RESERVA} incrustado emailInicial={datos.email || ""} notasExtra={notasReserva} ocultarPregunta={preguntaYaContestada} />
                       </Suspense>
                     </>
                   )}

@@ -36,7 +36,8 @@ function normalizarWeb(valor) {
 
 // incrustado: solo la tarjeta de reserva, sin cabecera de página ni pie (p. ej. al final de /casos).
 // emailInicial y notasExtra (p. ej. desde /revision/gracias): el email ya relleno y un resumen que se añade a las notas sin enseñarlo.
-export default function Reservar({ slug: slugFijo, incrustado = false, emailInicial = '', notasExtra = '' } = {}) {
+// ocultarPregunta(p): true para no pedir esa pregunta configurada (en /revision/gracias, la de herramientas ya la contestó en la calculadora).
+export default function Reservar({ slug: slugFijo, incrustado = false, emailInicial = '', notasExtra = '', ocultarPregunta = null } = {}) {
   const params = useParams();
   const slug = slugFijo || params.slug;
   const Titulo = incrustado ? 'h2' : 'h1';
@@ -96,7 +97,7 @@ export default function Reservar({ slug: slugFijo, incrustado = false, emailInic
   async function confirmarReserva(e) {
     e.preventDefault();
     if (!selectedSlot || !form.nombre.trim() || !form.email.trim()) return;
-    const preguntas = tipo?.preguntas_extra || [];
+    const preguntas = (tipo?.preguntas_extra || []).filter(p => !ocultarPregunta?.(p));
     const faltante = preguntas.find(p => p.requerida && !String(respuestas[p.id] ?? '').trim());
     if (faltante) {
       setSubmitError(`Falta responder: ${faltante.nombre}`);
@@ -232,7 +233,7 @@ export default function Reservar({ slug: slugFijo, incrustado = false, emailInic
                           className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
                       </div>
 
-                      {(tipo.preguntas_extra || []).map(p => (
+                      {(tipo.preguntas_extra || []).filter(p => !ocultarPregunta?.(p)).map(p => (
                         <div key={p.id}>
                           <label className="block text-xs text-gray-500 mb-1">
                             {p.nombre} {p.requerida && '*'}
