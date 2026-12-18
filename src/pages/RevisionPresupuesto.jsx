@@ -20,7 +20,8 @@ export default function RevisionPresupuesto() {
     const guardado = leerResultado();
     const o = q.get("origen");
     return {
-      email: (q.get("e") || guardado?.email || "").trim(),
+      // Un «+» del email sin codificar llega como espacio: un email nunca lleva espacios.
+      email: (q.get("e") || guardado?.email || "").trim().replace(/ /g, "+"),
       ref: (q.get("r") || guardado?.ref || "").trim(),
       origen: ORIGENES.includes(o) ? o : "enlace",
     };
