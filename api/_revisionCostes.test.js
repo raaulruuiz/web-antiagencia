@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   validarEmail, texto, numero, limpiarRef, normalizarResumen, validarPeticion, camposMailerLite, cuerpoMailerLite,
   euros, rellenar, valoresMarcadores, construirInforme, construirAviso, MAX_HERRAMIENTAS, MAX_TAREAS, TOPE_EUROS,
+  validarTelefono, detalleRevision, urlPresupuesto, construirAvisoPresupuesto,
 } from './_revisionCostes.js';
 import handler from './revision-costes.js';
 
@@ -88,7 +89,37 @@ describe('MailerLite', () => {
     assert.deepEqual(camposMailerLite(datos), {
       revision_completada: 'si', revision_origen: 'revision', revision_ref: 'r1', revision_gasto_anual: 12346, revision_ahorro_min: 3000,
       revision_ahorro_max: 6000, revision_sector: 'Clínica dental',
+      revision_detalle: 'Horas valen 9.600 €/año (40 €/h) · Odia: Facturas · Herramientas/año: CRM 2.400 €, Email 1.200 €, Agenda 600 € · Tareas/año: Facturas 60 h, Citas por WhatsApp 120 h'.replace('Facturas 60 h, Citas por WhatsApp 120 h', 'Citas por WhatsApp 120 h, Facturas 60 h'),
     });
+  });
+
+  test('detalle recortado al máximo', () => {
+    const r = normalizarResumen({ ...RESUMEN, herramientas: Array.from({ length: 40 }, (_, i) => ({ nombre: `App número ${i}`, costeAnual: 100 + i })) });
+    const d = detalleRevision(r, 200);
+    assert.equal(d.length, 200);
+    assert.ok(d.endsWith('…'));
+    assert.equal(detalleRevision(normalizarResumen({})), '');
+  });
+
+  test('teléfono', () => {
+    assert.equal(validarTelefono('600 12 34 56'), '600123456');
+    assert.equal(validarTelefono('+34 (600) 12-34-56'), '+34600123456');
+    assert.equal(validarTelefono(600123456), '600123456');
+    for (const malo of ['12345', 'llámame', '600 12 34 5a', '+1234567890123456', '', null]) assert.equal(validarTelefono(malo), null, String(malo));
+  });
+
+  test('petición de presupuesto', () => {
+    const base = { fase: 'presupuesto', email: 'Ana@Ejemplo.es', ref: 'ref42', nombre: '  Ana\nLópez ', telefono: '600 123 456' };
+    assert.deepEqual(validarPeticion(base).datos, { fase: 'presupuesto', email: 'ana@ejemplo.es', ref: 'ref42', nombre: 'Ana López', telefono: '600123456', origen: 'gracias' });
+    assert.deepEqual(validarPeticion({ ...base, ref: '' }), { error: 'ref' });
+    assert.deepEqual(validarPeticion({ ...base, nombre: ' ' }), { error: 'nombre' });
+    assert.deepEqual(validarPeticion({ ...base, telefono: '123' }), { error: 'telefono' });
+    assert.deepEqual(validarPeticion({ ...base, email: 'no' }), { error: 'email' });
+  });
+
+  test('enlace de presupuesto con email y ref', () => {
+    assert.equal(urlPresupuesto('a+b@c.es', 'r1', 'pdf'), 'https://antiagencia.es/revision/presupuesto?origen=pdf&e=a%2Bb%40c.es&r=r1');
+    assert.equal(urlPresupuesto('', ''), 'https://antiagencia.es/revision/presupuesto?origen=informe');
   });
 });
 
@@ -139,10 +170,10 @@ describe('plantilla', () => {
     assert.equal(inf.asunto, 'Pagas 12.346 € al año');
     for (const s of [inf.asunto, inf.html, inf.texto]) assert.doesNotMatch(s, /\{\w+\}/);
     assert.match(inf.html, /Pagas 12\.346 €\. Podrías ahorrar entre 3\.000 € y 6\.000 €\./);
-    assert.match(inf.html, /href="https:\/\/antiagencia\.es\/reservar\/revisar-mis-costes\?origen=revision&amp;ref=abc123"/);
+    assert.match(inf.html, /href="https:\/\/antiagencia\.es\/revision\/presupuesto\?origen=informe&amp;r=abc123"/);
     assert.match(inf.html, /#0067FD/);
     assert.match(inf.html, /Georgia/);
-    assert.match(inf.texto, /https:\/\/antiagencia\.es\/reservar\/revisar-mis-costes\?origen=revision&ref=abc123/);
+    assert.match(inf.texto, /https:\/\/antiagencia\.es\/revision\/presupuesto\?origen=informe&r=abc123/);
     assert.match(inf.texto, /CRM: 2\.400 €\/año/);
     // Herramientas por coste: CRM antes que Email antes que Agenda.
     assert.ok(inf.html.indexOf('CRM') < inf.html.indexOf('>Email<') && inf.html.indexOf('>Email<') < inf.html.indexOf('Agenda'));
@@ -152,7 +183,7 @@ describe('plantilla', () => {
     const inf = construirInforme(normalizarResumen({ gastoAnual: 500 }), '', TEXTOS);
     assert.doesNotMatch(inf.html + inf.texto, /\{\w+\}|ahorrar|Haces|Solo/);
     assert.match(inf.texto, /Pagas 500 €\./);
-    assert.match(inf.html, /origen=revision"/);
+    assert.match(inf.html, /origen=informe"/);
     assert.doesNotMatch(inf.html, /<table/);
   });
 
@@ -181,7 +212,7 @@ describe('plantilla', () => {
     assert.match(inf.html, /&quot;&gt;&lt;script&gt;/);
     const aviso = construirAviso('a@b.es', 'r', r);
     assert.doesNotMatch(aviso.html, /<b>|<img|<script/);
-    assert.equal(aviso.asunto, 'REVISIÓN DE CUOTAS · 12.346 € · <b>s</b>');
+    assert.equal(aviso.asunto, 'NUEVO EN LA LISTA · REVISIÓN DE CUOTAS · 12.346 € · <b>s</b>');
   });
 
   test('funciona con los textos reales del config', () => {
@@ -216,7 +247,7 @@ describe('handler', () => {
     llamadas = [];
     respuestas = {};
     globalThis.fetch = async (url, opciones) => {
-      llamadas.push({ url, opciones, cuerpo: JSON.parse(opciones.body) });
+      llamadas.push({ url, opciones, metodo: opciones.method, cuerpo: opciones.body ? JSON.parse(opciones.body) : undefined });
       const r = typeof respuestas[url] === 'function' ? respuestas[url]() : respuestas[url];
       return r ?? respuesta(200);
     };
@@ -259,7 +290,7 @@ describe('handler', () => {
     assert.match(informe.cuerpo.text, /PDF adjunto/);
     assert.equal(aviso.cuerpo.attachments, undefined);
     assert.equal(aviso.cuerpo.to, 'raul@antiagencia.es');
-    assert.equal(aviso.cuerpo.subject, 'REVISIÓN DE CUOTAS · 12.346 € · Clínica dental');
+    assert.equal(aviso.cuerpo.subject, 'NUEVO EN LA LISTA · REVISIÓN DE CUOTAS · 12.346 € · Clínica dental');
   });
 
   test('sin variables de MailerLite → 503 y no llama a nadie', async () => {
@@ -282,7 +313,7 @@ describe('handler', () => {
     assert.deepEqual(r.cuerpo, { ok: true, informe: true, prueba: true });
     assert.equal(llamadas.length, 2);
     assert.ok(llamadas.every((l) => l.url === 'https://api.resend.com/emails'));
-    assert.match(llamadas[1].cuerpo.subject, /^PRUEBA · REVISIÓN DE CUOTAS/);
+    assert.match(llamadas[1].cuerpo.subject, /^PRUEBA · NUEVO EN LA LISTA · REVISIÓN DE CUOTAS/);
     process.env.VERCEL_ENV = 'production';
     assert.equal((await llamar(REVISION)).statusCode, 503);
   });
@@ -331,5 +362,65 @@ describe('handler', () => {
     const mal = await llamar({ ...ALTA, acepta: false });
     assert.deepEqual([mal.statusCode, mal.cuerpo], [400, { error: 'acepta' }]);
     assert.equal(llamadas.length, 1);
+  });
+
+  describe('pedir presupuesto', () => {
+    const SUB = 'https://connect.mailerlite.com/api/subscribers';
+    const PRESU = { fase: 'presupuesto', email: 'ana@ejemplo.es', ref: 'ref42', nombre: 'Ana', telefono: '600 123 456' };
+    const ficha = (extra = {}) => respuesta(200, { data: { id: '55', fields: { revision_ref: 'ref42', revision_gasto_anual: 12346 }, groups: [{ id: '987' }], ...extra } });
+
+    test('guarda nombre y teléfono, entra en «Pidió presupuesto» y sale de la revisión, sin email de la web', async () => {
+      respuestas[`${SUB}/ana%40ejemplo.es`] = ficha();
+      const r = await llamar(PRESU);
+      assert.equal(r.statusCode, 200);
+      assert.deepEqual(r.cuerpo, { ok: true });
+      assert.deepEqual(llamadas.map((l) => `${l.metodo} ${l.url.replace(SUB, '')}`), [
+        'GET /ana%40ejemplo.es', 'PUT /55', 'POST /55/groups/182583916586075220', 'DELETE /55/groups/987',
+      ]);
+      assert.deepEqual(llamadas[1].cuerpo, { fields: { name: 'Ana', phone: '600123456' } });
+    });
+
+    test('ya estaba en «Pidió presupuesto»: no se reasigna y avisa la web', async () => {
+      respuestas[`${SUB}/ana%40ejemplo.es`] = ficha({ groups: [{ id: '182583916586075220' }] });
+      const r = await llamar(PRESU);
+      assert.equal(r.statusCode, 200);
+      const aviso = llamadas.find((l) => l.url.includes('resend'));
+      assert.equal(aviso.cuerpo.to, 'raul@antiagencia.es');
+      assert.match(aviso.cuerpo.subject, /^NUEVA SOLICITUD DE PRESUPUESTO · Ana · 600123456/);
+      assert.ok(!llamadas.some((l) => l.metodo === 'POST' && l.url.includes('/groups/')));
+    });
+
+    test('ref que no cuadra o email que no existe → 400 sin tocar nada', async () => {
+      respuestas[`${SUB}/ana%40ejemplo.es`] = ficha({ fields: { revision_ref: 'otra' } });
+      let r = await llamar(PRESU);
+      assert.deepEqual([r.statusCode, r.cuerpo], [400, { error: 'ref' }]);
+      respuestas[`${SUB}/ana%40ejemplo.es`] = respuesta(404);
+      r = await llamar(PRESU);
+      assert.deepEqual([r.statusCode, r.cuerpo], [400, { error: 'ref' }]);
+      assert.ok(llamadas.every((l) => l.metodo === 'GET'));
+    });
+
+    test('MailerLite falla al guardar o al meter en el grupo → 502', async () => {
+      respuestas[`${SUB}/ana%40ejemplo.es`] = ficha();
+      respuestas[`${SUB}/55`] = respuesta(422);
+      assert.equal((await llamar(PRESU)).statusCode, 502);
+      delete respuestas[`${SUB}/55`];
+      respuestas[`${SUB}/55/groups/182583916586075220`] = respuesta(500);
+      assert.equal((await llamar(PRESU)).statusCode, 502);
+    });
+
+    test('borrador sin MailerLite: aviso de prueba', async () => {
+      delete process.env.MAILERLITE_API_KEY;
+      process.env.VERCEL_ENV = 'preview';
+      const r = await llamar(PRESU);
+      assert.deepEqual(r.cuerpo, { ok: true, prueba: true });
+      assert.match(llamadas[0].cuerpo.subject, /^PRUEBA · NUEVA SOLICITUD DE PRESUPUESTO/);
+    });
+
+    test('aviso de respaldo con los datos de la revisión', () => {
+      const a = construirAvisoPresupuesto({ nombre: 'Ana', telefono: '600', email: 'a@b.es', ref: 'r' }, { revision_gasto_anual: 1000, revision_detalle: '<x>' });
+      assert.match(a.texto, /Gasto anual: 1\.000 €/);
+      assert.match(a.html, /&lt;x&gt;/);
+    });
   });
 });

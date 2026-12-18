@@ -1,11 +1,16 @@
 // Lead magnet de /revision: alta en MailerLite y, al terminar la revisión, informe por email.
 // MailerLite va primero porque el lead es lo que no se puede perder; el email es un extra.
-import { MAX_BYTES, validarPeticion, cuerpoMailerLite, construirInforme, construirAviso, urlReserva } from './_revisionCostes.js';
+// Fase «presupuesto» (botón «Pedir presupuesto»): guarda nombre y teléfono y lo pasa al grupo «Pidió presupuesto».
+// El aviso a Raúl lo manda el webhook de ese grupo (repo automatizaciones), con todos los campos de la revisión.
+import { MAX_BYTES, validarPeticion, cuerpoMailerLite, construirInforme, construirAviso, construirAvisoPresupuesto, urlPresupuesto } from './_revisionCostes.js';
 import { construirPdf } from './_informePdf.js';
 
 const REMITENTE = 'Raúl de Antiagencia <no-reply@auth.antiagencia.es>';
 const RAUL = 'raul@antiagencia.es';
 const ESPERA_MS = 8000;
+const ML = 'https://connect.mailerlite.com/api';
+// Grupo «Pidió presupuesto»: su webhook avisa a Raúl. Se puede cambiar con MAILERLITE_GRUPO_PRESUPUESTO.
+const GRUPO_PRESUPUESTO = '182583916586075220';
 
 // En Vercel, leer req.body con un JSON roto lanza una excepción.
 function leerCuerpo(req) {
@@ -34,6 +39,50 @@ async function altaMailerLite(datos) {
   } catch {
     return false;
   }
+}
+
+// Llamada a MailerLite que nunca lanza: { ok, status, datos }.
+async function mailerLite(metodo, ruta, cuerpo) {
+  try {
+    const r = await fetch(`${ML}${ruta}`, {
+      method: metodo,
+      headers: { authorization: `Bearer ${process.env.MAILERLITE_API_KEY}`, 'content-type': 'application/json', accept: 'application/json' },
+      ...(cuerpo ? { body: JSON.stringify(cuerpo) } : {}),
+      signal: AbortSignal.timeout(ESPERA_MS),
+    });
+    const datos = await r.json().catch(() => ({}));
+    return { ok: r.ok, status: r.status, datos: datos?.data ?? datos };
+  } catch {
+    return { ok: false, status: 0, datos: {} };
+  }
+}
+
+// Orden: datos primero (para que el webhook ya los lleve), luego el grupo nuevo, luego fuera del de revisión.
+async function pedirPresupuesto(datos, res) {
+  const grupoPresupuesto = process.env.MAILERLITE_GRUPO_PRESUPUESTO || GRUPO_PRESUPUESTO;
+  const ficha = await mailerLite('GET', `/subscribers/${encodeURIComponent(datos.email)}`);
+  if (ficha.status === 404) return res.status(400).json({ error: 'ref' });
+  if (!ficha.ok || !ficha.datos?.id) return res.status(502).json({ error: 'mailerlite' });
+  const campos = ficha.datos.fields || {};
+  // Solo quien hizo la revisión (mismo email y misma ref) puede pedir el presupuesto con ese email.
+  if (String(campos.revision_ref || '') !== datos.ref) return res.status(400).json({ error: 'ref' });
+  const id = encodeURIComponent(ficha.datos.id);
+  const yaEstaba = (ficha.datos.groups || []).some((g) => String(g.id) === String(grupoPresupuesto));
+
+  const actualizada = await mailerLite('PUT', `/subscribers/${id}`, { fields: { name: datos.nombre, phone: datos.telefono } });
+  if (!actualizada.ok) return res.status(502).json({ error: 'mailerlite' });
+  if (yaEstaba) {
+    const aviso = construirAvisoPresupuesto(datos, campos);
+    await enviarEmail({ to: RAUL, reply_to: datos.email, subject: aviso.asunto, html: aviso.html, text: aviso.texto });
+  } else if (!(await mailerLite('POST', `/subscribers/${id}/groups/${encodeURIComponent(grupoPresupuesto)}`)).ok) {
+    return res.status(502).json({ error: 'mailerlite' });
+  }
+  // Sacarlo del grupo de la revisión es orden, no imprescindible: si falla, el presupuesto ya está pedido.
+  if (process.env.MAILERLITE_GRUPO_REVISION) {
+    const fuera = await mailerLite('DELETE', `/subscribers/${id}/groups/${encodeURIComponent(process.env.MAILERLITE_GRUPO_REVISION)}`);
+    if (!fuera.ok && fuera.status !== 404) console.error('revision-costes: no se pudo sacar del grupo de revisión', fuera.status);
+  }
+  return res.status(200).json({ ok: true });
 }
 
 async function enviarEmail(mensaje) {
@@ -69,17 +118,24 @@ export default async function handler(req, res) {
     console.error('revision-costes: faltan MAILERLITE_API_KEY o MAILERLITE_GRUPO_REVISION');
     return res.status(503).json({ error: 'sin-destino' });
   }
+  if (datos.fase === 'presupuesto') {
+    if (!prueba) return pedirPresupuesto(datos, res);
+    // Borrador de Vercel: sin MailerLite, el aviso sale por email marcado como prueba.
+    const aviso = construirAvisoPresupuesto(datos);
+    await enviarEmail({ to: RAUL, reply_to: datos.email, subject: `PRUEBA · ${aviso.asunto}`, html: aviso.html, text: aviso.texto });
+    return res.status(200).json({ ok: true, prueba: true });
+  }
   if (!prueba && !(await altaMailerLite(datos))) return res.status(502).json({ error: 'mailerlite' });
   if (datos.fase === 'alta') return res.status(200).json(prueba ? { ok: true, prueba: true } : { ok: true });
 
   // El PDF es un extra: si falla, el email sale igual, sin adjunto y sin la frase que lo menciona.
   let pdf = null;
   try {
-    pdf = construirPdf(datos.resumen, { urlReserva: urlReserva(datos.ref) });
+    pdf = construirPdf(datos.resumen, { urlPresupuesto: urlPresupuesto(datos.email, datos.ref, 'pdf') });
   } catch (e) {
     console.error('revision-costes: no se pudo generar el PDF', e?.message);
   }
-  const informe = construirInforme(datos.resumen, datos.ref, undefined, { conPdf: Boolean(pdf) });
+  const informe = construirInforme(datos.resumen, datos.ref, undefined, { conPdf: Boolean(pdf), email: datos.email });
   const adjuntos = pdf ? { attachments: [{ filename: 'tu-revision-de-cuotas-y-horas.pdf', content: pdf.toString('base64') }] } : {};
   const enviado = await enviarEmail({ to: datos.email, reply_to: RAUL, subject: informe.asunto, html: informe.html, text: informe.texto, ...adjuntos });
   const aviso = construirAviso(datos.email, datos.ref, datos.resumen);
