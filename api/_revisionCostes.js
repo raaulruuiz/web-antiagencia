@@ -10,7 +10,10 @@ export const MAX_TEXTO = 120;
 export const TOPE_EUROS = 10_000_000;
 export const TOPE_HORAS = 100_000;
 export const TOPE_EUROS_HORA = 10_000;
-export const URL_RESERVA = 'https://antiagencia.es/reservar/revisar-mis-costes';
+export const URL_PRESUPUESTO = 'https://antiagencia.es/revision/presupuesto';
+// Texto con la lista de herramientas y tareas para MailerLite (campo revision_detalle).
+export const MAX_DETALLE = 1000;
+export const MAX_NOMBRE = 80;
 export const AZUL = '#0067FD';
 
 const RE_EMAIL = /^[^\s@"<>()[\]\\,;:]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/;
@@ -83,13 +86,33 @@ export function normalizarResumen(r) {
   };
 }
 
+// Teléfono: lo que escriba (espacios, guiones, paréntesis, + delante) con 9 a 15 cifras. Se guarda sin adornos.
+export function validarTelefono(t) {
+  if (typeof t !== 'string' && typeof t !== 'number') return null;
+  const s = String(t).trim();
+  if (!/^\+?[\d\s().-]+$/.test(s)) return null;
+  const cifras = s.replace(/\D/g, '');
+  if (cifras.length < 9 || cifras.length > 15) return null;
+  return (s.startsWith('+') ? '+' : '') + cifras;
+}
+
 // Devuelve { error } o { datos } con todo ya validado y recortado.
 export function validarPeticion(cuerpo) {
   if (!cuerpo || typeof cuerpo !== 'object' || Array.isArray(cuerpo)) return { error: 'cuerpo' };
   const { fase } = cuerpo;
-  if (fase !== 'alta' && fase !== 'revision') return { error: 'fase' };
+  if (fase !== 'alta' && fase !== 'revision' && fase !== 'presupuesto') return { error: 'fase' };
   const email = validarEmail(cuerpo.email);
   if (!email) return { error: 'email' };
+  // Pedir presupuesto: ya aceptó la privacidad al dejar el email; la ref prueba que la revisión es suya.
+  if (fase === 'presupuesto') {
+    const ref = limpiarRef(cuerpo.ref);
+    if (!ref) return { error: 'ref' };
+    const nombre = texto(cuerpo.nombre, MAX_NOMBRE);
+    if (!nombre) return { error: 'nombre' };
+    const telefono = validarTelefono(cuerpo.telefono);
+    if (!telefono) return { error: 'telefono' };
+    return { datos: { fase, email, ref, nombre, telefono, origen: texto(cuerpo.origen) || 'gracias' } };
+  }
   if (cuerpo.acepta !== true) return { error: 'acepta' };
   if (fase === 'alta') return { datos: { fase, email, origen: texto(cuerpo.origen) || 'revision', utm: limpiarUtm(cuerpo.utm) } };
   const resumen = normalizarResumen(cuerpo.resumen);
@@ -113,9 +136,23 @@ export function camposMailerLite(datos) {
     revision_horas_anuales: redondear(r.horasAnuales),
     revision_sector: r.sector,
     revision_tamano: r.tamano,
+    revision_detalle: detalleRevision(r),
   };
   // Un campo vacío no debe borrar lo que ya hubiera en MailerLite.
   return Object.fromEntries(Object.entries(campos).filter(([, v]) => v !== null && v !== ''));
+}
+
+// Lo que no cabe en los otros campos, en una línea: horas, tarea que más odia, herramientas y tareas.
+export function detalleRevision(r, max = MAX_DETALLE) {
+  const partes = [];
+  if (r.valorHorasAnual > 0) partes.push(`Horas valen ${euros(r.valorHorasAnual)}/año${r.eurosHora > 0 ? ` (${euros(r.eurosHora)}/h)` : ''}`);
+  if (r.tareaQueMasOdia) partes.push(`Odia: ${r.tareaQueMasOdia}`);
+  const herramientas = [...r.herramientas].sort(porMayor('costeAnual')).map((h) => `${h.nombre} ${euros(h.costeAnual)}`);
+  if (herramientas.length) partes.push(`Herramientas/año: ${herramientas.join(', ')}`);
+  const tareas = [...r.tareas].sort(porMayor('horasAnuales')).map((t) => `${t.nombre} ${formatoNumero(t.horasAnuales)} h`);
+  if (tareas.length) partes.push(`Tareas/año: ${tareas.join(', ')}`);
+  const todo = partes.join(' · ');
+  return todo.length <= max ? todo : `${todo.slice(0, max - 1).trimEnd()}…`;
 }
 
 export function cuerpoMailerLite(datos, grupo) {
@@ -161,8 +198,12 @@ export function rellenar(plantilla, valores) {
     .trim();
 }
 
-export function urlReserva(ref) {
-  return `${URL_RESERVA}?origen=revision${ref ? `&ref=${encodeURIComponent(ref)}` : ''}`;
+// Enlace del informe, el PDF y la bienvenida: abre el formulario de presupuesto con su email y su ref.
+export function urlPresupuesto(email, ref, origen = 'informe') {
+  const q = new URLSearchParams({ origen });
+  if (email) q.set('e', email);
+  if (ref) q.set('r', ref);
+  return `${URL_PRESUPUESTO}?${q}`;
 }
 
 const CELDA = 'padding:6px 8px;border-bottom:1px solid #e5e5e5;';
@@ -180,14 +221,14 @@ function tablaTexto(titulo, filas) {
   return filas.length ? `\n${titulo}\n${filas.map((f) => `- ${f[0]}: ${f[1]}`).join('\n')}\n` : '';
 }
 
-export function construirInforme(resumen, ref, textos = TEXTOS_REVISION.informe, { conPdf = false } = {}) {
+export function construirInforme(resumen, ref, textos = TEXTOS_REVISION.informe, { conPdf = false, email = '' } = {}) {
   // {pdf} solo tiene valor si el PDF va adjunto: si no, la frase que lo menciona desaparece.
   const valores = { ...valoresMarcadores(resumen), pdf: conPdf ? 'adjunto' : '' };
   const parrafos = (textos.parrafos || []).map((p) => rellenar(p, valores)).filter(Boolean);
   const asunto = texto(rellenar(textos.asunto, valores) || 'Tu revisión de cuotas y horas', 200);
-  const cta = rellenar(textos.cta, valores) || 'Revisar mis costes';
+  const cta = rellenar(textos.cta, valores) || 'Pedir presupuesto';
   const despedida = rellenar(textos.despedida, valores);
-  const url = urlReserva(ref);
+  const url = urlPresupuesto(email, ref);
   const herramientas = [...resumen.herramientas].sort(porMayor('costeAnual')).slice(0, 8).map((h) => [h.nombre, `${euros(h.costeAnual)}/año`]);
   const tareas = [...resumen.tareas].sort(porMayor('horasAnuales')).slice(0, 5).map((t) => [t.nombre, `${formatoNumero(t.horasAnuales)} h/año`]);
 
@@ -213,7 +254,8 @@ export function construirInforme(resumen, ref, textos = TEXTOS_REVISION.informe,
   return { asunto, html, texto: textoPlano };
 }
 
-// Copia para Raúl: todo el resumen, sin adornos.
+// Copia para Raúl cuando alguien entra en la lista: todo el resumen, sin adornos.
+// El asunto empieza distinto que el de «pidió presupuesto» para distinguirlos de un vistazo.
 export function construirAviso(email, ref, resumen) {
   const v = (n, f) => (n == null ? '—' : f(n));
   const filas = [
@@ -231,9 +273,29 @@ export function construirAviso(email, ref, resumen) {
     ...resumen.herramientas.map((h) => [`Herramienta: ${h.nombre}`, `${euros(h.costeAnual)}/año`]),
     ...resumen.tareas.map((t) => [`Tarea: ${t.nombre}`, `${formatoNumero(t.horasAnuales)} h/año`]),
   ];
-  const asunto = `REVISIÓN DE CUOTAS · ${v(resumen.gastoAnual, euros)} · ${resumen.sector || 'sin sector'}`;
+  const asunto = `NUEVO EN LA LISTA · REVISIÓN DE CUOTAS · ${v(resumen.gastoAnual, euros)} · ${resumen.sector || 'sin sector'}`;
   const html = '<table cellpadding="4" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:14px">'
     + filas.map(([k, x]) => `<tr><td style="border:1px solid #ddd"><strong>${escapar(k)}</strong></td><td style="border:1px solid #ddd">${escapar(x)}</td></tr>`).join('')
     + '</table>';
   return { asunto, html, texto: filas.map(([k, x]) => `${k}: ${x}`).join('\n') };
+}
+
+// Respaldo: si ya estaba en «Pidió presupuesto», MailerLite no vuelve a avisar (solo avisa al entrar), así que avisa la web.
+export function construirAvisoPresupuesto(datos, campos = {}) {
+  const filas = [
+    ['Nombre', datos.nombre],
+    ['Teléfono', datos.telefono],
+    ['Email', datos.email],
+    ['Ref', datos.ref],
+    ['Gasto anual', campos.revision_gasto_anual != null ? euros(campos.revision_gasto_anual) : '—'],
+    ['Ahorro anual', campos.revision_ahorro_min != null ? `${euros(campos.revision_ahorro_min)} – ${euros(campos.revision_ahorro_max ?? 0)}` : '—'],
+    ['Horas a mano al año', campos.revision_horas_anuales != null ? formatoNumero(campos.revision_horas_anuales) : '—'],
+    ['Sector', campos.revision_sector || '—'],
+    ['Detalle', campos.revision_detalle || '—'],
+  ];
+  const asunto = `NUEVA SOLICITUD DE PRESUPUESTO · ${datos.nombre} · ${datos.telefono} (ya lo había pedido antes)`;
+  const html = '<table cellpadding="4" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:14px">'
+    + filas.map(([k, x]) => `<tr><td style="border:1px solid #ddd"><strong>${escapar(k)}</strong></td><td style="border:1px solid #ddd">${escapar(x)}</td></tr>`).join('')
+    + '</table>';
+  return { asunto: texto(asunto, 200), html, texto: filas.map(([k, x]) => `${k}: ${x}`).join('\n') };
 }

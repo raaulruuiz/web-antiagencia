@@ -29,7 +29,7 @@ const ANCHO_TARJETA = ANCHO - MARGEN * 2;
 // Helvetica del PDF no tiene los espacios finos de Intl: se cambian por espacios normales.
 const limpio = (t) => String(t ?? '').replace(/[\u00a0\u202f]/g, ' ');
 
-export function construirPdf(resumen, { urlReserva } = {}) {
+export function construirPdf(resumen, { urlPresupuesto } = {}) {
   const t = tarjetasResultado(resumen);
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
   doc.setProperties({ title: 'Tu revisión de cuotas y horas', author: 'Antiagencia' });
@@ -196,7 +196,7 @@ export function construirPdf(resumen, { urlReserva } = {}) {
     y += alto + 6;
   }
 
-  // 5. Cierre y botón a la llamada.
+  // 5. Cierre y botón para pedir presupuesto.
   fuente(11);
   const cierre = lineas(G.cierre, anchoTexto);
   const alto = 18 + cierre.length * 5.6 + 14;
@@ -208,8 +208,8 @@ export function construirPdf(resumen, { urlReserva } = {}) {
   doc.setFillColor(C.azulFuerte);
   doc.roundedRect(MARGEN + DENTRO, yBoton, 62, 11, 2.5, 2.5, 'F');
   fuente(11, 'bold', C.texto);
-  escribir(G.ctaLlamada, MARGEN + DENTRO + 31, yBoton + 7.2, { align: 'center' });
-  if (urlReserva) doc.link(MARGEN + DENTRO, yBoton, 62, 11, { url: urlReserva });
+  escribir(G.ctaPresupuesto, MARGEN + DENTRO + 31, yBoton + 7.2, { align: 'center' });
+  if (urlPresupuesto) doc.link(MARGEN + DENTRO, yBoton, 62, 11, { url: urlPresupuesto });
 
   return Buffer.from(doc.output('arraybuffer'));
 }

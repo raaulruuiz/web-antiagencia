@@ -1,20 +1,17 @@
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, CalendarCheck, ChevronDown, Loader2, MailCheck, MailWarning } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, FileText, MailCheck, MailWarning } from "lucide-react";
 import { TEXTOS_REVISION as T } from "@/config/revisionCostes.textos";
 import { tarjetasResultado } from "@/lib/revisionCostes/tarjetas";
 import FooterMinimal from "@/components/landing/FooterMinimal";
+import FormPresupuesto from "@/components/revision/FormPresupuesto";
 import { Antetitulo, ESTILOS, Marco, claseBoton, claseBotonSec, euros, leerResultado, numero, rellenar, rubik, sinMovimiento, track } from "@/components/revision/comun";
 
-// /revision/gracias: el resultado de la revisión, la llamada para afinarlo y el aviso del email.
+// /revision/gracias: el resultado de la revisión, «Pedir presupuesto» para afinarlo y el aviso del email.
 // Los datos llegan por el estado del router; si recarga, de sessionStorage. Sin datos, vuelta al form.
-// El calendario de la llamada se despliega aquí mismo (mismo componente que /reservar).
-const Reservar = lazy(() => import("./Reservar"));
-// La calculadora ya pregunta qué herramientas paga: en la reserva no se repite.
-const preguntaYaContestada = (p) => /herramientas/i.test(p?.nombre || "");
-const SLUG_RESERVA = "revisar-mis-costes";
+// El formulario del presupuesto (nombre y teléfono) se despliega aquí mismo.
 const G = T.gracias;
 const DURACION_MS = 1800;
 
@@ -154,26 +151,14 @@ export default function RevisionGracias() {
     track(datos ? "revision-gracias" : "revision-gracias-sin-datos");
   }, [datos]);
 
-  const [calendario, setCalendario] = useState(false);
-  const calendarioRef = useRef(null);
+  const [presupuesto, setPresupuesto] = useState(false);
+  const presupuestoRef = useRef(null);
   useEffect(() => {
-    if (calendario) calendarioRef.current?.scrollIntoView({ behavior: sinMovimiento() ? "auto" : "smooth", block: "start" });
-  }, [calendario]);
+    if (presupuesto) presupuestoRef.current?.scrollIntoView({ behavior: sinMovimiento() ? "auto" : "smooth", block: "nearest" });
+  }, [presupuesto]);
 
-  const { conCuotas, conHoras, conAhorro, filasCoste, totalCoste, fraseCoste, frasesHoras, fraseAhorro, cuotas, tareas } = tarjetasResultado(datos);
+  const { conHoras, conAhorro, filasCoste, totalCoste, fraseCoste, frasesHoras, fraseAhorro, cuotas, tareas } = tarjetasResultado(datos);
   const texto = (plantilla, valores) => rellenar(plantilla, valores);
-  const notasReserva = datos
-    ? [
-        `Revisión ${datos.ref}`,
-        conCuotas ? `Cuotas: ${euros(datos.gastoAnual)}/año` : null,
-        conHoras ? `Horas a mano: ${numero(datos.horasAnuales)} h/año (${euros(datos.valorHorasAnual)})` : null,
-        conAhorro ? `Ahorro estimado: ${euros(datos.ahorroAnualMin)}–${euros(datos.ahorroAnualMax)}/año` : null,
-        datos.sector ? `Sector: ${datos.sector}` : null,
-        datos.tareaQueMasOdia ? `Tarea que más odia: ${datos.tareaQueMasOdia}` : null,
-      ]
-        .filter(Boolean)
-        .join(" · ")
-    : "";
   const aparecer = sinMovimiento() ? {} : { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5 } };
 
   return (
@@ -239,20 +224,34 @@ export default function RevisionGracias() {
 
                 <Marco interior="p-6 sm:p-9">
                   <p className="text-white/85 text-lg leading-relaxed mb-6">{G.cierre}</p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCalendario((c) => !c);
-                      if (!calendario) track("revision-agendar");
-                    }}
-                    aria-expanded={calendario}
-                    aria-controls="rv-calendario"
-                    className={`${claseBoton} w-full sm:w-auto sm:min-w-[16rem] text-lg`}
-                  >
-                    <CalendarCheck aria-hidden="true" className="w-5 h-5" />
-                    {calendario ? G.cerrarCalendario : G.ctaLlamada}
-                    <ChevronDown aria-hidden="true" className={`w-5 h-5 transition-transform motion-reduce:transition-none ${calendario ? "rotate-180" : ""}`} />
-                  </button>
+                  <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-white/65 mb-3">{G.tituloComoFunciona}</h2>
+                  <ul className="space-y-2.5 mb-7">
+                    {G.comoFunciona.map((l) => (
+                      <li key={l} className="flex items-start gap-2.5 text-white/85 text-base sm:text-lg leading-snug">
+                        <Check aria-hidden="true" className="w-5 h-5 flex-shrink-0 text-[#8fb8ff] mt-0.5" />
+                        <span>{l}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {!presupuesto && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPresupuesto(true);
+                        track("revision-pedir-presupuesto");
+                      }}
+                      aria-expanded={false}
+                      aria-controls="rv-presupuesto"
+                      className={`${claseBoton} w-full sm:w-auto sm:min-w-[16rem] text-lg`}
+                    >
+                      <FileText aria-hidden="true" className="w-5 h-5" />
+                      {G.ctaPresupuesto}
+                      <ChevronDown aria-hidden="true" className="w-5 h-5" />
+                    </button>
+                  )}
+                  <div id="rv-presupuesto" ref={presupuestoRef} hidden={!presupuesto} className="scroll-mt-6">
+                    {presupuesto && <FormPresupuesto email={datos.email || ""} refRevision={datos.ref} origen="gracias" enfocar />}
+                  </div>
                   <p role="status" className="mt-6 flex items-start gap-2.5 text-sm text-white/80 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3">
                     {datos.informe ? (
                       <MailCheck aria-hidden="true" className="w-5 h-5 flex-shrink-0 text-[#8fb8ff]" />
@@ -262,24 +261,6 @@ export default function RevisionGracias() {
                     <span>{datos.informe ? G.avisoEmail : G.avisoSinEmail}</span>
                   </p>
                 </Marco>
-
-                {/* Calendario: se despliega aquí mismo, sin salir de la página */}
-                <div id="rv-calendario" ref={calendarioRef} hidden={!calendario} className="mt-6 scroll-mt-6">
-                  {calendario && (
-                    <>
-                      <h2 className="text-2xl sm:text-3xl font-bold mb-4">{G.tituloCalendario}</h2>
-                      <Suspense
-                        fallback={
-                          <p className="flex items-center gap-2 text-white/75">
-                            <Loader2 aria-hidden="true" className="w-5 h-5 animate-spin" /> Cargando el calendario…
-                          </p>
-                        }
-                      >
-                        <Reservar slug={SLUG_RESERVA} incrustado emailInicial={datos.email || ""} notasExtra={notasReserva} ocultarPregunta={preguntaYaContestada} />
-                      </Suspense>
-                    </>
-                  )}
-                </div>
               </>
             ) : (
               <Marco interior="p-6 sm:p-9">
