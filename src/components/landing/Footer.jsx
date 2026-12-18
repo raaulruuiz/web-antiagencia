@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import ConfigurarCookies from "@/components/ConfigurarCookies";
+import AnexoSubvencion from "@/components/landing/AnexoSubvencion";
 
 const partnerLogos = [
   {
@@ -66,6 +67,8 @@ export default function Footer() {
           <ConfigurarCookies className="hover:text-white transition-colors" />
           <a href="mailto:raul@antiagencia.es" className="hover:text-white transition-colors">raul@antiagencia.es</a>
         </div>
+
+        <AnexoSubvencion />
 
         {/* Copyright */}
         <p className="text-white/25 text-xs font-headline tracking-widest text-center">

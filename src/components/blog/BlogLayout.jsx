@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import ConfigurarCookies from "@/components/ConfigurarCookies";
+import AnexoSubvencion from "@/components/landing/AnexoSubvencion";
 
 export default function BlogLayout({ children }) {
   return (
@@ -55,6 +56,7 @@ export default function BlogLayout({ children }) {
           <ConfigurarCookies className="hover:text-white transition-colors" />
           <a href="mailto:raul@antiagencia.es" className="hover:text-white transition-colors">raul@antiagencia.es</a>
         </div>
+        <AnexoSubvencion className="mb-4" />
         <p className="text-white/25 text-xs tracking-widest text-center">
           ANTIAGENCIA | Copyright 2026 ©
         </p>
