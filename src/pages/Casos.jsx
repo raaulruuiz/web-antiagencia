@@ -1,11 +1,16 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Helmet } from "react-helmet-async";
+import { Link, useLocation } from "react-router-dom";
+import { motion } from "framer-motion";
+import { ArrowDown } from "lucide-react";
 import FooterMinimal from "@/components/landing/FooterMinimal";
-import { Hoja, Titulo, rubik } from "./antiStudioComun";
-import Reservar from "./Reservar";
+import HerramientaRevision from "@/components/revision/HerramientaRevision";
+import { Antetitulo, ESTILOS, Marco, claseBoton, desplazarA, rubik, sinMovimiento } from "@/components/revision/comun";
 
 // Página /casos: herramientas que Raúl se ha hecho a medida y lo que se ahorra con cada una.
-// Se manda a quien responde a los correos de prospección. Las cifras son las que da Raúl;
+// Se manda a quien responde a los correos de prospección. Estilo oscuro de la portada y, al final,
+// la misma revisión de cuotas y horas (mismo flujo y misma página /revision/gracias).
+// Las cifras son las que da Raúl;
 // la del editor de vídeo supone su ritmo actual de 3 reels al día (~90 al mes).
 const URL = "https://antiagencia.es/casos";
 const TITULO = "Casos: herramientas a medida y lo que ahorran | Antiagencia";
@@ -13,7 +18,6 @@ const DESCRIPCION =
   "Herramientas a medida que he construido con IA para mi equipo y para clientes, y lo que ahorra cada una: vídeo, agentes, WhatsApp, CRM, apps de Shopify y más.";
 const IMAGEN = "https://antiagencia.es/og-image.jpg";
 
-const georgia = { fontFamily: "Georgia, 'Times New Roman', serif" };
 const euros = (n) => `${new Intl.NumberFormat("es-ES", { useGrouping: "always" }).format(n)}\u00a0€`;
 
 const CASOS = [
@@ -138,27 +142,39 @@ const CASOS = [
   },
 ];
 
-const SLUG_RESERVA = "revisar-mis-costes";
 const PROPIOS = CASOS.filter((c) => !c.cliente);
 const DE_CLIENTES = CASOS.filter((c) => c.cliente);
 const suma = (lista) => lista.reduce((s, c) => s + c.ahorroAnual, 0);
 
-// Los botones de cada caso bajan al calendario incrustado al final.
-function irAReservar(e) {
-  const destino = document.getElementById("reservar");
-  if (!destino) return;
-  e.preventDefault();
-  destino.scrollIntoView({ behavior: "smooth", block: "start" });
+const aparecer = (retraso = 0) =>
+  sinMovimiento()
+    ? {}
+    : { initial: { opacity: 0, y: 18 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-60px" }, transition: { duration: 0.55, delay: retraso } };
+
+// Los botones de cada caso bajan a la revisión del final y ponen el foco en el primer paso.
+const irAlFormulario = (e) => {
+  e?.preventDefault();
+  desplazarA("form");
+  setTimeout(() => document.getElementById("rv-paso-titulo")?.focus({ preventScroll: true }), sinMovimiento() ? 0 : 450);
+};
+
+function BotonForm({ children, className = "" }) {
+  return (
+    <a href="#form" onClick={irAlFormulario} className={`${claseBoton} ${className}`}>
+      {children}
+      <ArrowDown aria-hidden="true" className="w-5 h-5" />
+    </a>
+  );
 }
 
 function Columna({ titulo, items, ahora }) {
   return (
-    <div className={`rounded-sm p-4 ${ahora ? "bg-[#7000FF]/5 border border-[#7000FF]/30" : "bg-gray-50 border border-gray-200"}`}>
-      <p className={`text-xs font-bold uppercase tracking-widest mb-2 ${ahora ? "text-[#7000FF]" : "text-gray-500"}`} style={rubik}>{titulo}</p>
-      <ul className="flex flex-col gap-1.5 text-gray-800" style={rubik}>
+    <div className={`rounded-xl border p-4 ${ahora ? "border-[#5c9dff]/30 bg-[#0067FD]/10" : "border-white/10 bg-white/[0.03]"}`}>
+      <p className={`text-[11px] font-semibold uppercase tracking-[0.16em] mb-2 ${ahora ? "text-[#8fb8ff]" : "text-white/55"}`}>{titulo}</p>
+      <ul className="flex flex-col gap-1.5">
         {items.map((t) => (
-          <li key={t} className="flex gap-2 leading-snug">
-            <span aria-hidden="true" className={ahora ? "text-[#7000FF] font-bold" : "text-gray-400"}>{ahora ? "✓" : "✕"}</span>
+          <li key={t} className={`flex gap-2 leading-snug ${ahora ? "text-white" : "text-white/80"}`}>
+            <span aria-hidden="true" className={ahora ? "text-[#8fb8ff] font-bold" : "text-white/40"}>{ahora ? "✓" : "✕"}</span>
             <span>{t}</span>
           </li>
         ))}
@@ -168,63 +184,70 @@ function Columna({ titulo, items, ahora }) {
 }
 
 // ancho: la última tarjeta de una sección impar ocupa toda la fila, con la imagen a la izquierda.
-function Caso({ caso, ancho }) {
+function Caso({ caso, ancho, indice }) {
   return (
-    <article id={caso.id} className={`bg-white shadow-xl rounded-sm overflow-hidden flex flex-col ${ancho ? "md:col-span-2 md:flex-row" : ""}`}>
-      <div className={`p-[2px] bg-gradient-to-r from-[#0067FD] to-[#7000FF] ${ancho ? "md:w-1/2 md:flex-none" : ""}`}>
-        <img src={caso.imagen} alt={caso.alt} loading="lazy" className={`w-full aspect-[16/10] object-cover object-top bg-gray-900 ${ancho ? "md:aspect-auto md:h-full md:object-left-top" : ""}`} />
-      </div>
-      <div className="px-6 md:px-8 py-7 flex flex-col gap-5 flex-1">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-[#7000FF] mb-1" style={rubik}>{caso.clientes ? "Para clientes · " : caso.cliente ? "Para un cliente · " : ""}Sustituye a {caso.sustituye}</p>
-          <h3 className="text-2xl md:text-3xl font-bold text-gray-900" style={rubik}>{caso.nombre}</h3>
+    <motion.article id={caso.id} {...aparecer(Math.min(indice % 2, 1) * 0.06)} className={`min-w-0 scroll-mt-6 ${ancho ? "md:col-span-2" : ""}`}>
+      <Marco className="h-full" interior={`flex flex-col overflow-hidden ${ancho ? "md:flex-row" : ""}`}>
+        <div className={`relative bg-[#0d0d12] overflow-hidden ${ancho ? "md:w-1/2 md:flex-none" : ""}`}>
+          <img src={caso.imagen} alt={caso.alt} loading="lazy" decoding="async" className={`w-full aspect-[16/10] object-cover object-top ${ancho ? "md:aspect-auto md:h-full md:object-left-top" : ""}`} />
         </div>
-        <p className="text-lg text-gray-800 leading-relaxed" style={georgia}>{caso.descripcion}</p>
-        <div className="grid sm:grid-cols-2 gap-3">
-          <Columna titulo="Antes" items={caso.antes} />
-          <Columna titulo="Ahora" items={caso.despues} ahora />
+        <div className="px-5 sm:px-7 py-6 sm:py-7 flex flex-col gap-5 flex-1 min-w-0">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8fb8ff] mb-1.5">
+              {caso.clientes ? "Para clientes · " : caso.cliente ? "Para un cliente · " : ""}Sustituye a {caso.sustituye}
+            </p>
+            <h3 className="text-2xl md:text-3xl font-bold text-white">{caso.nombre}</h3>
+          </div>
+          <p className="text-lg text-white/75 leading-relaxed">{caso.descripcion}</p>
+          <div className="grid sm:grid-cols-2 gap-3">
+            <Columna titulo="Antes" items={caso.antes} />
+            <Columna titulo="Ahora" items={caso.despues} ahora />
+          </div>
+          <div className="mt-auto pt-4 border-t border-white/10">
+            <p className="text-sm text-white/60">{caso.etiquetaAhorro || "Ahorro al año"}</p>
+            <p className="text-3xl font-bold tabular-nums rv-degradado">{euros(caso.ahorro ?? caso.ahorroAnual)}</p>
+            {caso.notaAhorro && <p className="text-sm text-white/60 mt-1">{caso.notaAhorro}</p>}
+            <BotonForm className="mt-5 w-full">Lo quiero para mi negocio</BotonForm>
+          </div>
         </div>
-        <div className="mt-auto pt-4 border-t border-gray-200" style={rubik}>
-          <p className="text-sm text-gray-500">{caso.etiquetaAhorro || "Ahorro al año"}</p>
-          <p className="text-3xl font-bold text-gray-900 tabular-nums">{euros(caso.ahorro ?? caso.ahorroAnual)}</p>
-          {caso.notaAhorro && <p className="text-sm text-gray-600 mt-1">{caso.notaAhorro}</p>}
-          <a href="#reservar" onClick={irAReservar}
-            className="mt-5 flex w-full items-center justify-center rounded-sm bg-[#7000FF] px-6 py-3.5 font-bold text-white transition-colors hover:bg-[#0067FD]">
-            Lo quiero para mi negocio
-          </a>
-        </div>
-      </div>
-    </article>
+      </Marco>
+    </motion.article>
   );
 }
 
 function Total({ etiqueta, valor, nota }) {
   return (
-    <div className="rounded-sm p-[2px] bg-gradient-to-r from-[#0067FD] to-[#7000FF]">
-      <div className="bg-white rounded-sm px-6 py-5 h-full" style={rubik}>
-        <p className="text-gray-700">{etiqueta}</p>
-        <p className="text-4xl md:text-5xl font-bold text-gray-900 tabular-nums mt-1">{euros(valor)}</p>
-        {nota && <p className="text-sm text-gray-500 mt-1">{nota}</p>}
-      </div>
-    </div>
+    <Marco interior="px-6 py-5">
+      <p className="text-white/75">{etiqueta}</p>
+      <p className="text-4xl md:text-5xl font-bold tabular-nums mt-1 rv-degradado">{euros(valor)}</p>
+      {nota && <p className="text-sm text-white/55 mt-1">{nota}</p>}
+    </Marco>
   );
 }
 
 function Seccion({ titulo, texto, casos }) {
   return (
-    <section className="mb-12">
-      <div className="px-1 mb-6">
-        <h2 className="text-2xl md:text-3xl font-bold uppercase text-gray-900" style={rubik}>{titulo}</h2>
-        <p className="text-lg text-gray-700 mt-2" style={georgia}>{texto}</p>
-      </div>
-      <div className="grid md:grid-cols-2 gap-8">
-        {casos.map((c, i) => <Caso key={c.id} caso={c} ancho={casos.length % 2 === 1 && i === casos.length - 1} />)}
+    <section className="px-5 pb-14 sm:pb-20">
+      <div className="max-w-6xl mx-auto">
+        <motion.div {...aparecer()} className="mb-8">
+          <h2 className="text-3xl sm:text-4xl font-bold leading-[1.05] mb-3">{titulo}</h2>
+          <p className="text-lg text-white/75">{texto}</p>
+        </motion.div>
+        <div className="grid md:grid-cols-2 gap-5">
+          {casos.map((c, i) => <Caso key={c.id} caso={c} indice={i} ancho={casos.length % 2 === 1 && i === casos.length - 1} />)}
+        </div>
       </div>
     </section>
   );
 }
 
 export default function Casos() {
+  const { hash } = useLocation();
+  // Enlaces directos a un caso (/casos#anti-editor) o a la revisión (/casos#form).
+  useEffect(() => {
+    if (hash) requestAnimationFrame(() => desplazarA(hash.slice(1)));
+  }, [hash]);
+
   return (
     <>
       <Helmet>
@@ -232,6 +255,7 @@ export default function Casos() {
         <title>{TITULO}</title>
         <meta name="description" content={DESCRIPCION} />
         <link rel="canonical" href={URL} />
+        <meta name="theme-color" content="#121212" />
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="es_ES" />
         <meta property="og:site_name" content="Antiagencia" />
@@ -241,44 +265,66 @@ export default function Casos() {
         <meta property="og:image" content={IMAGEN} />
         <meta name="twitter:card" content="summary_large_image" />
       </Helmet>
+      <style>{ESTILOS}</style>
 
-      <div className="min-h-screen bg-gray-100 flex flex-col">
-        <main className="flex-1 w-full max-w-6xl mx-auto px-3 md:px-6 pt-8 md:pt-14">
-          <Hoja>
-            <p className="text-xs font-bold uppercase tracking-widest text-[#7000FF] mb-3" style={rubik}>Casos</p>
-            <h1 className="text-3xl md:text-5xl font-bold text-gray-900 leading-tight mb-6" style={rubik}>
-              Lo que he dejado de pagar desde que me hago mis propias herramientas
-            </h1>
-            <p className="text-lg text-gray-800 leading-loose mb-4">
-              Antes de ofrecértelo a ti, lo probé conmigo y con mi equipo: cinco herramientas hechas con IA que sustituyen programas por los
-              que pagaba cada mes.
-            </p>
-            <p className="text-lg text-gray-800 leading-loose mb-8">
-              Cuando vi que funcionaba, empecé a hacerlo para clientes: herramientas de WhatsApp, CRMs conectados a la web y apps de Shopify
-              que sustituyen las que ya pagaban. Hacen lo que de verdad se usa, se adaptan a cómo trabaja cada uno y no suben de precio.
-            </p>
-            <div className="grid md:grid-cols-2 gap-4">
-              <Total etiqueta="Lo que me ahorro yo al año" valor={suma(PROPIOS)} nota="Con mis cinco herramientas" />
-              <Total etiqueta="Lo que ahorran mis clientes al año" valor={suma(DE_CLIENTES)} nota="En los cuatro casos de abajo (WhatsApp, con un envío al mes)" />
-            </div>
-          </Hoja>
+      <div className="rv-raiz relative min-h-screen overflow-x-clip selection:bg-[#7000FF] selection:text-white" style={rubik}>
+        {/* Fondo: rejilla y halos, como la portada */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[1100px] overflow-hidden">
+          <div className="absolute inset-0 rv-rejilla" />
+          <div className="absolute -top-56 -left-40 w-[620px] h-[620px] rounded-full opacity-40 blur-3xl rv-flota" style={{ background: "radial-gradient(closest-side, #0067FD, transparent)" }} />
+          <div className="absolute top-40 -right-56 w-[680px] h-[680px] rounded-full opacity-35 blur-3xl rv-flota" style={{ background: "radial-gradient(closest-side, #7000FF, transparent)", animationDelay: "-4s" }} />
+        </div>
+
+        <header className="relative z-10 px-5 pt-5 sm:pt-7">
+          <div className="max-w-6xl mx-auto">
+            <Link to="/" className="inline-flex items-center gap-2.5 min-h-[44px] font-bold tracking-[0.22em] text-sm text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5c9dff] rounded-md">
+              <img src="/images/9563e10d2_AALogo.png" alt="" aria-hidden="true" width="28" height="28" className="w-7 h-7 object-contain" />
+              ANTIAGENCIA
+            </Link>
+          </div>
+        </header>
+
+        <main className="relative">
+          <section aria-labelledby="casos-h1" className="px-5 pt-6 sm:pt-12 pb-14 sm:pb-20">
+            <motion.div {...aparecer()} className="max-w-6xl mx-auto">
+              <div className="max-w-3xl">
+                <Antetitulo className="mb-4">Casos</Antetitulo>
+                <h1 id="casos-h1" className="text-[2.15rem] leading-[1.05] sm:text-5xl xl:text-[3.6rem] font-bold tracking-tight text-white mb-6 break-words">
+                  Lo que he dejado de pagar desde que me hago mis propias herramientas
+                </h1>
+                <div className="space-y-4 text-lg sm:text-xl text-white/80 leading-relaxed mb-8">
+                  <p>
+                    Antes de ofrecértelo a ti, lo probé conmigo y con mi equipo: cinco herramientas hechas con IA que sustituyen programas por los
+                    que pagaba cada mes.
+                  </p>
+                  <p>
+                    Cuando vi que funcionaba, empecé a hacerlo para clientes: herramientas de WhatsApp, CRMs conectados a la web y apps de Shopify
+                    que sustituyen las que ya pagaban. Hacen lo que de verdad se usa, se adaptan a cómo trabaja cada uno y no suben de precio.
+                  </p>
+                </div>
+              </div>
+              <div className="grid md:grid-cols-2 gap-5">
+                <Total etiqueta="Lo que me ahorro yo al año" valor={suma(PROPIOS)} nota="Con mis cinco herramientas" />
+                <Total etiqueta="Lo que ahorran mis clientes al año" valor={suma(DE_CLIENTES)} nota="En los cuatro casos de abajo (WhatsApp, con un envío al mes)" />
+              </div>
+              <BotonForm className="mt-8 w-full sm:w-auto sm:min-w-[16rem]">¿Cuánto podrías ahorrar tú?</BotonForm>
+            </motion.div>
+          </section>
 
           <Seccion titulo="Para mí y mi equipo" texto="Lo que uso cada día en Antiagencia." casos={PROPIOS} />
           <Seccion titulo="Para clientes" texto="Algunos de los proyectos a medida que he hecho para tiendas y negocios." casos={DE_CLIENTES} />
 
-          <section id="reservar" className="scroll-mt-6 mb-14">
-            <Hoja>
-              <Titulo>¿Y en tu negocio?</Titulo>
-              <p className="text-lg text-gray-800 leading-loose">
-                Seguro que pagas alguna herramienta que usas a medias, o haces a mano algo que podría hacerse solo. Elige un hueco, repasamos
-                lo que pagas y vemos qué tiene sentido construir y qué no. Son 30 minutos, gratis y sin compromiso.
-              </p>
-            </Hoja>
-            <div className="max-w-2xl mx-auto -mt-4">
-              <Reservar slug={SLUG_RESERVA} incrustado />
-            </div>
-          </section>
+          {/* La misma revisión de la portada: el último paso pide el email y lleva a /revision/gracias */}
+          <div className="relative border-y border-white/[0.06] bg-[#0f0f13]">
+            <div aria-hidden="true" className="absolute inset-0 rv-rejilla opacity-50" />
+            <HerramientaRevision
+              origen="casos"
+              titulo="¿Y en tu negocio?"
+              intro="Seguro que pagas alguna herramienta que usas a medias, o haces a mano algo que podría hacerse solo. Apunta lo que pagas y lo que haces a mano, a ojo vale, y te digo cuánto podrías ahorrarte."
+            />
+          </div>
         </main>
+
         <FooterMinimal />
       </div>
     </>

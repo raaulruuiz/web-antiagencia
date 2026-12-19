@@ -24,7 +24,8 @@ const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const tramoHoras = (h) => (h <= 0 ? "0" : h < 100 ? "<100" : h <= 500 ? "100-500" : h <= 1000 ? "500-1000" : ">1000");
 let contadorUid = 0;
 
-export default function HerramientaRevision() {
+// origen: de qué página viene (campo revision_origen en MailerLite). titulo/intro: para otras páginas.
+export default function HerramientaRevision({ origen = "revision", titulo = H.titulo, intro = H.intro }) {
   const { search } = useLocation();
   const navegar = useNavigate();
   const [paso, setPaso] = useState(0);
@@ -137,7 +138,7 @@ export default function HerramientaRevision() {
     const ref = (refRevision.current ||= idCorto());
 
     setEnviando(true);
-    const r = await enviarRevision({ fase: "revision", email: limpio, acepta: true, ref, origen: "revision", utm: leerUtmUrl(search), web, resumen });
+    const r = await enviarRevision({ fase: "revision", email: limpio, acepta: true, ref, origen, utm: leerUtmUrl(search), web, resumen });
     setEnviando(false);
     if (!r.ok) {
       // El servidor valida el email más estricto que aquí: se marca el campo, no «ha fallado algo».
@@ -170,8 +171,8 @@ export default function HerramientaRevision() {
     <section id="form" aria-labelledby="rv-form-titulo" className="relative scroll-mt-4 px-5 py-16 sm:py-24">
       <div className="max-w-3xl mx-auto">
         <div className="mb-8 sm:mb-10">
-          <h2 id="rv-form-titulo" tabIndex={-1} className="focus:outline-none text-3xl sm:text-5xl font-bold leading-[1.05] mb-4">{H.titulo}</h2>
-          <p className="text-lg text-white/75 leading-relaxed">{H.intro}</p>
+          <h2 id="rv-form-titulo" tabIndex={-1} className="focus:outline-none text-3xl sm:text-5xl font-bold leading-[1.05] mb-4">{titulo}</h2>
+          <p className="text-lg text-white/75 leading-relaxed">{intro}</p>
         </div>
 
         <Marco className="shadow-[0_30px_90px_-40px_rgba(112,0,255,.8)]" interior="p-4 sm:p-7">
