@@ -39,3 +39,16 @@ grant select, insert on public.reto_participantes to anon, authenticated;
 grant select, insert, update on public.reto_revisiones to anon, authenticated;
 
 notify pgrst, 'reload schema';
+
+-- Comodín gastado a mano en un fallo ya pagado (migración reto_comodines). Uno por persona y no se puede deshacer.
+create table if not exists public.reto_comodines (
+  participante_id uuid primary key references public.reto_participantes(id),
+  fecha date not null,
+  creado timestamptz not null default now()
+);
+alter table public.reto_comodines enable row level security;
+create policy reto_comodines_leer on public.reto_comodines for select to anon, authenticated using (true);
+create policy reto_comodines_usar on public.reto_comodines for insert to anon, authenticated with check (true);
+revoke all on public.reto_comodines from anon, authenticated;
+grant select, insert on public.reto_comodines to anon, authenticated;
+notify pgrst, 'reload schema';

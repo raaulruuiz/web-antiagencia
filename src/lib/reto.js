@@ -85,26 +85,34 @@ export function interpretar(texto, redElegida) {
 }
 
 // Bote: cada fallo en un día comprometido suma EUROS_FALLO. Los días que no tocaba publicar nunca cuentan.
-// Comodín: RACHA_COMODIN días comprometidos seguidos cumplidos dan un comodín (uno por reto),
-// que perdona el siguiente fallo sin pagar y sin romper la racha.
+// Comodín (uno por reto): se gana con RACHA_COMODIN días comprometidos seguidos cumplidos. Si no se gasta,
+// perdona solo el siguiente fallo. También se puede gastar a mano en un fallo ya pagado (`comodinUsado`
+// es la fecha de ese fallo, guardada en reto_comodines), y entonces ya no perdona ninguno futuro.
 export const EUROS_FALLO = 5;
 export const RACHA_COMODIN = 7;
 
-export function resumen(dias, revisiones) {
+export function resumen(dias, revisiones, comodinUsado = null) {
   const fechas = diasDelReto();
   const estados = fechas.map(f => estadoDia(dias, revisiones, f));
-  let racha = 0, mejorRacha = 0, fallos = 0, comodin = "pendiente", fechaComodin = null;
+  let racha = 0, mejorRacha = 0, comodin = "pendiente", fechaComodin = null;
   estados.forEach((e, i) => {
     if (e === "ok") {
       racha++;
       mejorRacha = Math.max(mejorRacha, racha);
       if (racha >= RACHA_COMODIN && comodin === "pendiente") { comodin = "disponible"; fechaComodin = fechas[i]; }
     } else if (e === "no") {
-      if (comodin === "disponible") { estados[i] = "perdonado"; comodin = "usado"; fechaComodin = fechas[i]; }
-      else { fallos++; racha = 0; }
+      if (comodin === "disponible" && !comodinUsado) { estados[i] = "perdonado"; comodin = "usado"; fechaComodin = fechas[i]; }
+      else racha = 0;
     }
   });
+  if (comodinUsado && comodin === "disponible") {
+    const i = fechas.findIndex(f => aTexto(f) === comodinUsado);
+    if (i >= 0 && estados[i] === "no") { estados[i] = "perdonado"; comodin = "usado"; fechaComodin = fechas[i]; }
+  }
   const cuenta = e => estados.filter(x => x === e).length;
+  const fallos = cuenta("no");
+  // Último fallo pagado: en el que se gastaría el comodín a mano.
+  const iUltimo = estados.lastIndexOf("no");
   return {
     estados, fallos, racha, mejorRacha, comodin, fechaComodin,
     debe: fallos * EUROS_FALLO,
@@ -112,5 +120,6 @@ export function resumen(dias, revisiones) {
     pendientes: cuenta("pendiente"),
     obligatorios: estados.length - cuenta("libre"),
     faltanComodin: Math.max(0, RACHA_COMODIN - racha),
+    ultimoFallo: iUltimo >= 0 ? fechas[iUltimo] : null,
   };
 }
