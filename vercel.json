@@ -1,6 +1,10 @@
 {
+  "functions": {
+    "api/reto-revision.js": { "maxDuration": 300 }
+  },
   "crons": [
-    { "path": "/api/cuentas-latido", "schedule": "0 7 */2 * *" }
+    { "path": "/api/cuentas-latido", "schedule": "0 7 */2 * *" },
+    { "path": "/api/reto-revision", "schedule": "0 23 * * *" }
   ],
   "redirects": [
     { "source": "/newsletter", "destination": "/", "permanent": false },

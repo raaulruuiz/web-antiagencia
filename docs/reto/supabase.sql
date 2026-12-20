@@ -52,3 +52,8 @@ create policy reto_comodines_usar on public.reto_comodines for insert to anon, a
 revoke all on public.reto_comodines from anon, authenticated;
 grant select, insert on public.reto_comodines to anon, authenticated;
 notify pgrst, 'reload schema';
+
+-- Revisión automática (migración reto_revision_automatica): marca si la hizo el cron y qué encontró.
+alter table public.reto_revisiones add column if not exists auto boolean not null default false;
+alter table public.reto_revisiones add column if not exists detalle text check (char_length(detalle) <= 500);
+notify pgrst, 'reload schema';

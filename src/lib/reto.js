@@ -85,6 +85,7 @@ export function interpretar(texto, redElegida) {
 }
 
 // Bote: cada fallo en un día comprometido suma EUROS_FALLO. Los días que no tocaba publicar nunca cuentan.
+// Castigo: tras un fallo (no perdonado), el siguiente día comprometido pide 2 publicaciones con copy distinto.
 // Comodín (uno por reto): se gana con RACHA_COMODIN días comprometidos seguidos cumplidos. Si no se gasta,
 // perdona solo el siguiente fallo. También se puede gastar a mano en un fallo ya pagado (`comodinUsado`
 // es la fecha de ese fallo, guardada en reto_comodines), y entonces ya no perdona ninguno futuro.
@@ -109,12 +110,21 @@ export function resumen(dias, revisiones, comodinUsado = null) {
     const i = fechas.findIndex(f => aTexto(f) === comodinUsado);
     if (i >= 0 && estados[i] === "no") { estados[i] = "perdonado"; comodin = "usado"; fechaComodin = fechas[i]; }
   }
+  // Publicaciones que pedía cada día (0 si no tocaba).
+  let castigo = false;
+  const requerido = estados.map(e => {
+    if (e === "libre") return 0;
+    const n = castigo ? 2 : 1;
+    if (e === "no") castigo = true;
+    else if (e === "ok" || e === "perdonado") castigo = false;
+    return n;
+  });
   const cuenta = e => estados.filter(x => x === e).length;
   const fallos = cuenta("no");
   // Último fallo pagado: en el que se gastaría el comodín a mano.
   const iUltimo = estados.lastIndexOf("no");
   return {
-    estados, fallos, racha, mejorRacha, comodin, fechaComodin,
+    estados, requerido, fallos, racha, mejorRacha, comodin, fechaComodin,
     debe: fallos * EUROS_FALLO,
     cumplidos: cuenta("ok"),
     pendientes: cuenta("pendiente"),

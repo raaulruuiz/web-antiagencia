@@ -22,7 +22,7 @@ export default function Reto() {
   async function cargar() {
     const [p, r, c] = await Promise.all([
       supabase.from("reto_participantes").select("*").eq("reto", CONFIG.id).order("creado"),
-      supabase.from("reto_revisiones").select("participante_id,fecha,resultado"),
+      supabase.from("reto_revisiones").select("participante_id,fecha,resultado,auto,detalle"),
       supabase.from("reto_comodines").select("participante_id,fecha"),
     ]);
     if (!c.error) setComodines(Object.fromEntries(c.data.map(x => [x.participante_id, x.fecha])));
@@ -49,7 +49,7 @@ export default function Reto() {
   async function marcar(valor) {
     const { id, fecha } = revisando;
     const { error: e } = await supabase.from("reto_revisiones")
-      .upsert({ participante_id: id, fecha, resultado: valor, actualizado: new Date().toISOString() });
+      .upsert({ participante_id: id, fecha, resultado: valor, auto: false, detalle: null, actualizado: new Date().toISOString() });
     if (e) { alertaSuave(setError, "No se ha podido guardar la revisión."); return; }
     setRevisando(null);
     cargar();
@@ -78,7 +78,10 @@ export default function Reto() {
         {participantes?.map(p => (
           <Participante key={p.id} p={p} revisiones={porPersona[p.id] || {}} comodinUsado={comodines[p.id]}
             onGastar={r => setGastando({ p, r })}
-            onRevisar={f => setRevisando({ id: p.id, fecha: aTexto(f), p, f })} />
+            onRevisar={(f, requerido) => setRevisando({
+              id: p.id, fecha: aTexto(f), p, f, requerido,
+              rev: revisiones.find(x => x.participante_id === p.id && x.fecha === aTexto(f)),
+            })} />
         ))}
 
         {participantes && <Registro participantes={participantes} onGuardado={cargar} />}
@@ -104,7 +107,12 @@ export default function Reto() {
         <div className="velo" onClick={() => setRevisando(null)}>
           <div className="dialogo" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true">
             <h2>{revisando.p.nombre} · {larga(revisando.f)}</h2>
-            <p className="sub">¿Ha publicado ese día en al menos una de sus redes?</p>
+            <p className="sub" style={{ marginBottom: 8 }}>
+              {revisando.requerido > 1
+                ? "Ese día le tocaba publicar 2 veces (castigo por el fallo anterior): 2 publicaciones con copy distinto, en la misma red o en otras."
+                : "¿Ha publicado ese día en al menos una de sus redes?"}
+            </p>
+            {revisando.rev?.auto && <p className="sub" style={{ margin: "0 0 8px", fontSize: ".85rem" }}>Revisión automática: {revisando.rev.detalle}</p>}
             <div className="chips">
               {revisando.p.redes.map(r => <a key={r.url} className="chip" href={r.url} target="_blank" rel="noopener noreferrer">Ver {REDES[r.red]?.nombre} ↗</a>)}
             </div>
@@ -157,8 +165,9 @@ function Participante({ p, revisiones, comodinUsado, onRevisar, onGastar }) {
           const clases = ["celda", e, aTexto(f) === hoyTexto && "hoy", revisable && "marcable"].filter(Boolean).join(" ");
           return (
             <button key={i} type="button" className={clases} disabled={!revisable}
-              title={`Día ${i + 1} · ${larga(f)}`} onClick={() => onRevisar(f)}>
+              title={`Día ${i + 1} · ${larga(f)}`} onClick={() => onRevisar(f, r.requerido[i])}>
               <span className="num">{f.getDate()}</span>
+              {r.requerido[i] > 1 && <span className="doble" title="Castigo: 2 publicaciones">×2</span>}
               {e === "libre" && <span className="linea" />}
               {e === "ok" && <span className="ico">✓</span>}
               {e === "no" && <span className="ico">✗</span>}
@@ -173,6 +182,7 @@ function Participante({ p, revisiones, comodinUsado, onRevisar, onGastar }) {
         <span><i style={{ color: "var(--rojo)" }}>✗</i>No cumplido</span>
         <span><span className="lin" />No tocaba publicar</span>
         <span><i style={{ color: "var(--morado-claro)" }}>★</i>Fallo perdonado con comodín</span>
+        <span><i style={{ color: "var(--ambar)" }}>×2</i>Castigo: 2 publicaciones</span>
         <span><i style={{ color: "var(--ambar)" }}>●</i>Por revisar</span>
       </div>
     </section>
@@ -356,6 +366,7 @@ const CSS = `
 .reto .celda{ position:relative; aspect-ratio:1/.85; border-radius:10px; background:#161618; border:1px solid var(--borde); display:flex; align-items:center; justify-content:center; font-size:.75rem; color:var(--suave); padding:0; }
 .reto .celda .num{ position:absolute; top:5px; left:7px; font-size:.7rem; }
 .reto .celda .ico{ font-size:1.35rem; line-height:1; }
+.reto .celda .doble{ position:absolute; top:4px; right:6px; font-size:.68rem; font-weight:700; color:var(--ambar); }
 .reto .celda.vacia{ background:transparent; border:0; }
 .reto .celda .linea{ width:60%; height:4px; border-radius:2px; background:var(--azul); }
 .reto .celda.ok{ background:rgba(34,197,94,.12); border-color:rgba(34,197,94,.5); }
