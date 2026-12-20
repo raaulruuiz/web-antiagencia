@@ -83,3 +83,34 @@ export function interpretar(texto, redElegida) {
   if (!REDES[redElegida]) return { usuario, error: "Elige la red" };
   return { red: redElegida, usuario, url: REDES[redElegida].url(usuario) };
 }
+
+// Bote: cada fallo en un día comprometido suma EUROS_FALLO. Los días que no tocaba publicar nunca cuentan.
+// Comodín: RACHA_COMODIN días comprometidos seguidos cumplidos dan un comodín (uno por reto),
+// que perdona el siguiente fallo sin pagar y sin romper la racha.
+export const EUROS_FALLO = 5;
+export const RACHA_COMODIN = 7;
+
+export function resumen(dias, revisiones) {
+  const fechas = diasDelReto();
+  const estados = fechas.map(f => estadoDia(dias, revisiones, f));
+  let racha = 0, mejorRacha = 0, fallos = 0, comodin = "pendiente", fechaComodin = null;
+  estados.forEach((e, i) => {
+    if (e === "ok") {
+      racha++;
+      mejorRacha = Math.max(mejorRacha, racha);
+      if (racha >= RACHA_COMODIN && comodin === "pendiente") { comodin = "disponible"; fechaComodin = fechas[i]; }
+    } else if (e === "no") {
+      if (comodin === "disponible") { estados[i] = "perdonado"; comodin = "usado"; fechaComodin = fechas[i]; }
+      else { fallos++; racha = 0; }
+    }
+  });
+  const cuenta = e => estados.filter(x => x === e).length;
+  return {
+    estados, fallos, racha, mejorRacha, comodin, fechaComodin,
+    debe: fallos * EUROS_FALLO,
+    cumplidos: cuenta("ok"),
+    pendientes: cuenta("pendiente"),
+    obligatorios: estados.length - cuenta("libre"),
+    faltanComodin: Math.max(0, RACHA_COMODIN - racha),
+  };
+}

@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/lib/supabaseClient";
 import {
-  CONFIG, REDES, SEMANA, aTexto, corta, larga, diasDelReto, estadoDia, hoy, interpretar,
-  INICIO, FIN, ULTIMA_REVISION,
+  CONFIG, REDES, SEMANA, aTexto, corta, larga, diasDelReto, hoy, interpretar,
+  INICIO, FIN, ULTIMA_REVISION, EUROS_FALLO, RACHA_COMODIN, resumen,
 } from "@/lib/reto";
 
 // /reto: reto de publicar en redes 30 días (Raúl y una amiga). Sin login: cualquiera con el enlace
@@ -68,8 +68,12 @@ export default function Reto() {
             <div className="regla"><b>Revisión diaria</b>Cada día a las 00:00 se revisa el día anterior. La última, el {corta(ULTIMA_REVISION)} (día 31).</div>
             <div className="regla"><b>Basta con una red</b>Solo cuentan tus días y tus redes. Publicar en al menos una de ellas = día cumplido.</div>
             <div className="regla"><b>Sin cambios</b>Al guardar, tu configuración queda bloqueada.</div>
+            <div className="regla"><b>Bote</b>Cada fallo en un día que te tocaba son {EUROS_FALLO} € al bote. Los días que no te tocaba no cuentan.</div>
+            <div className="regla"><b>Comodín</b>{RACHA_COMODIN} días seguidos cumplidos te dan un comodín (uno por reto) que perdona tu siguiente fallo.</div>
           </div>
         </section>
+
+        {participantes?.length > 0 && <Bote participantes={participantes} porPersona={porPersona} />}
 
         {error && <p className="error">{error}</p>}
         {participantes === null && <p className="sub">Cargando…</p>}
@@ -108,14 +112,8 @@ function alertaSuave(setError, texto) {
 
 function Participante({ p, revisiones, onRevisar }) {
   const dias = diasDelReto();
-  const estados = dias.map(f => estadoDia(p.dias, revisiones, f));
-  const cuenta = e => estados.filter(x => x === e).length;
-  const obligatorios = estados.length - cuenta("libre");
-  let racha = 0;
-  for (let i = estados.length - 1; i >= 0; i--) {
-    if (["libre", "futuro", "pendiente"].includes(estados[i])) continue;
-    if (estados[i] === "ok") racha++; else break;
-  }
+  const r = resumen(p.dias, revisiones);
+  const { estados } = r;
   const hueco = (INICIO.getDay() + 6) % 7;
   const hoyTexto = aTexto(hoy());
 
@@ -127,18 +125,20 @@ function Participante({ p, revisiones, onRevisar }) {
         {p.redes.map(r => <a key={r.url} className="chip" href={r.url} target="_blank" rel="noopener noreferrer">{REDES[r.red]?.nombre} · @{r.usuario}</a>)}
       </div>
       <div className="stats">
-        <div className="stat"><b style={{ color: "var(--verde)" }}>{cuenta("ok")}</b><span>cumplidos</span></div>
-        <div className="stat"><b style={{ color: "var(--rojo)" }}>{cuenta("no")}</b><span>fallados</span></div>
-        <div className="stat"><b>{obligatorios}</b><span>días obligatorios</span></div>
-        <div className="stat"><b>{racha}</b><span>racha actual</span></div>
-        {cuenta("pendiente") > 0 && <div className="stat"><b style={{ color: "var(--ambar)" }}>{cuenta("pendiente")}</b><span>por revisar</span></div>}
+        <div className="stat"><b style={{ color: "var(--verde)" }}>{r.cumplidos}</b><span>cumplidos</span></div>
+        <div className="stat"><b style={{ color: "var(--rojo)" }}>{r.fallos}</b><span>fallados</span></div>
+        <div className="stat"><b>{r.obligatorios}</b><span>días obligatorios</span></div>
+        <div className="stat"><b>{r.racha}</b><span>racha actual</span></div>
+        <div className="stat"><b style={{ color: r.debe ? "var(--rojo)" : undefined }}>{r.debe} €</b><span>al bote</span></div>
+        {r.pendientes > 0 && <div className="stat"><b style={{ color: "var(--ambar)" }}>{r.pendientes}</b><span>por revisar</span></div>}
       </div>
+      <Comodin r={r} />
       <div className="cal">
         {SEMANA.map(([, n]) => <div key={n} className="cab">{n}</div>)}
         {Array.from({ length: hueco }, (_, i) => <div key={`v${i}`} className="celda vacia" />)}
         {dias.map((f, i) => {
           const e = estados[i];
-          const revisable = ["pendiente", "ok", "no"].includes(e);
+          const revisable = ["pendiente", "ok", "no", "perdonado"].includes(e);
           const clases = ["celda", e, aTexto(f) === hoyTexto && "hoy", revisable && "marcable"].filter(Boolean).join(" ");
           return (
             <button key={i} type="button" className={clases} disabled={!revisable}
@@ -147,6 +147,7 @@ function Participante({ p, revisiones, onRevisar }) {
               {e === "libre" && <span className="linea" />}
               {e === "ok" && <span className="ico">✓</span>}
               {e === "no" && <span className="ico">✗</span>}
+              {e === "perdonado" && <span className="ico">★</span>}
               {e === "pendiente" && <span className="ico">revisar</span>}
             </button>
           );
@@ -156,7 +157,49 @@ function Participante({ p, revisiones, onRevisar }) {
         <span><i style={{ color: "var(--verde)" }}>✓</i>Cumplido</span>
         <span><i style={{ color: "var(--rojo)" }}>✗</i>No cumplido</span>
         <span><span className="lin" />No tocaba publicar</span>
+        <span><i style={{ color: "var(--morado-claro)" }}>★</i>Fallo perdonado con comodín</span>
         <span><i style={{ color: "var(--ambar)" }}>●</i>Por revisar</span>
+      </div>
+    </section>
+  );
+}
+
+function Comodin({ r }) {
+  let texto;
+  if (r.comodin === "disponible") texto = `★ Comodín conseguido el ${corta(r.fechaComodin)}: perdonará su próximo fallo.`;
+  else if (r.comodin === "usado") texto = `★ Comodín usado el ${corta(r.fechaComodin)}.`;
+  else texto = `Comodín: le faltan ${r.faltanComodin} de ${RACHA_COMODIN} días seguidos cumplidos.`;
+  const progreso = r.comodin === "pendiente" ? (RACHA_COMODIN - r.faltanComodin) / RACHA_COMODIN : 1;
+  return (
+    <div className={`comodin ${r.comodin}`}>
+      <span>{texto}</span>
+      {r.comodin === "pendiente" && <span className="barra"><span style={{ width: `${progreso * 100}%` }} /></span>}
+    </div>
+  );
+}
+
+function Bote({ participantes, porPersona }) {
+  const filas = participantes.map(p => ({ p, r: resumen(p.dias, porPersona[p.id] || {}) }));
+  const total = filas.reduce((s, f) => s + f.r.debe, 0);
+  const max = Math.max(...filas.map(f => f.r.debe), EUROS_FALLO);
+  return (
+    <section className="carta bote">
+      <div className="bote-total">
+        <span className="sub" style={{ margin: 0 }}>En el bote</span>
+        <b>{total} €</b>
+      </div>
+      <div className="bote-filas">
+        {filas.map(({ p, r }) => (
+          <div key={p.id} className="bote-fila">
+            <span className="bote-nombre">{p.nombre}</span>
+            <span className="bote-barra"><span style={{ width: `${(r.debe / max) * 100}%` }} /></span>
+            <span className="bote-cifra">{r.debe} €</span>
+            <span className="bote-extra">
+              {r.fallos} {r.fallos === 1 ? "fallo" : "fallos"} · racha {r.racha}
+              {r.comodin === "disponible" ? " · ★ comodín" : r.comodin === "usado" ? " · ★ usado" : ""}
+            </span>
+          </div>
+        ))}
       </div>
     </section>
   );
@@ -271,7 +314,7 @@ function Registro({ participantes, onGuardado }) {
 }
 
 const CSS = `
-.reto { --azul:#0067FD; --morado:#7000FF; --fondo:#121212; --carta:#1c1c1e; --borde:#2c2c2e; --texto:#f5f5f7; --suave:#9a9aa0; --verde:#22c55e; --rojo:#ef4444; --ambar:#f59e0b;
+.reto { --azul:#0067FD; --morado:#7000FF; --fondo:#121212; --carta:#1c1c1e; --borde:#2c2c2e; --texto:#f5f5f7; --suave:#9a9aa0; --verde:#22c55e; --rojo:#ef4444; --ambar:#f59e0b; --morado-claro:#a98bff;
   min-height:100vh; background:var(--fondo); color:var(--texto); font-family:Rubik, system-ui, sans-serif; }
 .reto *{ box-sizing:border-box; }
 .reto main{ max-width:980px; margin:0 auto; padding:32px 20px 80px; }
@@ -325,6 +368,22 @@ const CSS = `
 .reto .celda.pendiente .ico{ color:var(--ambar); font-size:.8rem; }
 .reto .celda.marcable{ cursor:pointer; }
 .reto .celda.hoy{ outline:2px solid var(--morado); outline-offset:1px; }
+.reto .celda.perdonado{ background:rgba(112,0,255,.14); border-color:rgba(160,110,255,.6); }
+.reto .celda.perdonado .ico{ color:var(--morado-claro); }
+.reto .comodin{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; font-size:.85rem; color:var(--suave); margin:-4px 0 14px; }
+.reto .comodin.disponible,.reto .comodin.usado{ color:var(--morado-claro); }
+.reto .barra{ flex:1; min-width:120px; max-width:220px; height:6px; border-radius:3px; background:#2a2a2d; overflow:hidden; }
+.reto .barra span,.reto .bote-barra span{ display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,var(--azul),var(--morado)); }
+.reto .bote{ display:grid; grid-template-columns:minmax(0,180px) minmax(0,1fr); gap:20px; align-items:center; }
+.reto .bote-total b{ display:block; font-size:2.6rem; line-height:1.1; }
+.reto .bote-filas{ display:grid; gap:12px; }
+.reto .bote-fila{ display:grid; grid-template-columns:minmax(0,110px) minmax(0,1fr) 60px; gap:4px 12px; align-items:center; }
+.reto .bote-nombre{ font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.reto .bote-barra{ height:10px; border-radius:5px; background:#2a2a2d; overflow:hidden; }
+.reto .bote-barra span{ background:var(--rojo); }
+.reto .bote-cifra{ text-align:right; font-weight:700; }
+.reto .bote-extra{ grid-column:2/-1; font-size:.8rem; color:var(--suave); }
+@media (max-width:560px){ .reto .bote{ grid-template-columns:1fr; } }
 .reto .leyenda{ display:flex; gap:16px; flex-wrap:wrap; font-size:.8rem; color:var(--suave); margin-top:12px; }
 .reto .leyenda i{ font-style:normal; margin-right:4px; }
 .reto .lin{ display:inline-block; width:16px; height:4px; border-radius:2px; background:var(--azul); vertical-align:middle; margin-right:4px; }
