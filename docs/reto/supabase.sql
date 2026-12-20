@@ -1,4 +1,4 @@
--- Tablas del reto de 30 días (/reto). Pegar una vez en Supabase > SQL Editor.
+-- Tablas del reto de 30 días (/reto). Aplicado el 20-12-2026 como migración reto_30_dias.
 -- Cualquiera con el enlace puede apuntarse y revisar, pero nadie puede editar ni borrar a un participante.
 
 create table if not exists public.reto_participantes (
@@ -33,5 +33,9 @@ create policy reto_revisiones_crear on public.reto_revisiones for insert to anon
 create policy reto_revisiones_corregir on public.reto_revisiones for update to anon, authenticated
   using (true) with check (fecha < (now() at time zone 'Europe/Madrid')::date);
 
+revoke all on public.reto_participantes from anon, authenticated;
+revoke all on public.reto_revisiones from anon, authenticated;
 grant select, insert on public.reto_participantes to anon, authenticated;
 grant select, insert, update on public.reto_revisiones to anon, authenticated;
+
+notify pgrst, 'reload schema';
