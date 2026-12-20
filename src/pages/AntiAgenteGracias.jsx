@@ -17,10 +17,6 @@ export default function AntiAgenteGracias() {
     window.scrollTo(0, 0);
   }, []);
 
-  useEffect(() => {
-    window.umami?.track("anti-agente-lista", utm);
-  }, [utm]);
-
   return (
     <>
       <Helmet>

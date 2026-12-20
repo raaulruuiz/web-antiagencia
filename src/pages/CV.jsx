@@ -194,15 +194,13 @@ export function CVPagina({ cv }) {
   const { pantallas: PANTALLAS, pdf: PDF, textos } = cv;
   const [i, setI] = useState(0);
 
-  const abrirPdf = (pantalla) => {
-    window.umami?.track("cv-pdf", { pantalla, idioma: cv.idioma });
+  const abrirPdf = () => {
     window.open(PDF, "_blank", "noopener");
   };
 
   const siguiente = () => {
     setI((x) => {
       const n = Math.min(PANTALLAS.length - 1, x + 1);
-      window.umami?.track("cv-pantalla", { pantalla: n + 1, idioma: cv.idioma });
       return n;
     });
     window.scrollTo(0, 0);
@@ -226,7 +224,7 @@ export function CVPagina({ cv }) {
         <main className="cv-main">
           <Pantalla key={i} datos={PANTALLAS[i]} textos={textos} numero={i + 1} onSiguiente={siguiente} onPdf={abrirPdf} />
         </main>
-        <a href={PDF} target="_blank" rel="noopener" className="cv-pdf-sutil" onClick={() => window.umami?.track("cv-pdf", { pantalla: i + 1, sutil: true, idioma: cv.idioma })}>
+        <a href={PDF} target="_blank" rel="noopener" className="cv-pdf-sutil">
           {textos.pdfSutil}
         </a>
       </div>

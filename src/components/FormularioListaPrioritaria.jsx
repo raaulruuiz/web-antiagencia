@@ -75,7 +75,6 @@ export default function FormularioListaPrioritaria({
       });
       const j = await r.json().catch(() => ({}));
       if (r.ok && j.success) {
-        window.umami?.track?.("anti-agente-apuntado");
         onEnviado?.();
         return;
       }

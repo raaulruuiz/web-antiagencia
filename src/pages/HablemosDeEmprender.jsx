@@ -15,7 +15,6 @@ export default function HablemosDeEmprender() {
     document.head.appendChild(style);
 
     window.ml_webform_success_42311315 = function () {
-      window.umami?.track('registro-hablemos-de-emprender');
       try {
         window.top.location.href = "https://antiagencia.es/gracias-podcast";
       } catch (e) {

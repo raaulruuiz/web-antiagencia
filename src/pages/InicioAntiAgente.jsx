@@ -101,7 +101,6 @@ function FormularioEmail({ onEnviado, idCampo = "ml-email" }) {
     if (errReserva) return setError(mensajeFallo(errReserva));
     if (!data?.ok) return setFase("agotadas");
     apuntarEnMailerLite(email.trim());
-    window.umami?.track?.("anti-agente-apuntado");
     avisarPlazaReservada();
     onEnviado?.();
   };

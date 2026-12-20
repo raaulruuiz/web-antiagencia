@@ -15,7 +15,6 @@ export default function CapsuleDigital() {
     document.head.appendChild(style);
 
     window.ml_webform_success_42311315 = function () {
-      window.umami?.track('registro-capsula-digital');
       try {
         window.top.location.href = "https://antiagencia.es/gracias-podcast";
       } catch (e) {

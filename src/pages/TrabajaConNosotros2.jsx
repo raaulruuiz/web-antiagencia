@@ -133,7 +133,6 @@ export default function TrabajaConNosotros2() {
     document.head.appendChild(style);
 
     window.ml_webform_success_38800152 = function () {
-      window.umami?.track('registro-presupuesto-tcn2');
       const $ = window.ml_jQuery || window.jQuery;
       if ($) {
         $('.ml-subscribe-form-38800152 .row-success').show();

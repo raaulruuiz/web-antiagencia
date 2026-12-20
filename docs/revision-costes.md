@@ -77,5 +77,5 @@ herramientas más caras y las 5 tareas con más horas. La copia a `raul@antiagen
 
 ## Eventos
 
-Esta API no manda eventos de Umami: los manda la página. Lo que deja rastro es MailerLite (`revision_completada`
+La revisión queda registrada en MailerLite (`revision_completada`
 pasa de `no` a `si`) y el email de aviso a Raúl.

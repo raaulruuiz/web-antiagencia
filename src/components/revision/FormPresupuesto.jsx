@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { TEXTOS_REVISION as T } from "@/config/revisionCostes.textos";
-import { claseBoton, claseEtiqueta, claseInput, enviarRevision, rellenar, track } from "@/components/revision/comun";
+import { claseBoton, claseEtiqueta, claseInput, enviarRevision, rellenar } from "@/components/revision/comun";
 
 // «Pedir presupuesto»: nombre y teléfono (el email y la ref ya los tenemos de la revisión).
 // La API lo guarda en MailerLite y lo pasa al grupo «Pidió presupuesto», cuyo aviso le llega a Raúl.
@@ -42,7 +42,6 @@ export default function FormPresupuesto({ email, refRevision, origen = "gracias"
     const r = await enviarRevision({ fase: "presupuesto", email, ref: refRevision, nombre: limpio, telefono: telefono.trim(), origen });
     setEnviando(false);
     if (r.ok) {
-      track("revision-presupuesto", { origen });
       setHecho({ nombre: limpio, telefono: telefono.trim() });
       return;
     }

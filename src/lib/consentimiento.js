@@ -1,7 +1,6 @@
 // Consentimiento de cookies (LSSI-CE art. 22.2).
 // Meta Pixel, Google Tag Manager, Google Ads y Hotjar NO se cargan hasta que
-// el visitante pulsa «Aceptar» en el banner. Umami (sin cookies) va en index.html
-// y se carga siempre. Si alguien retira el consentimiento, se borran las cookies
+// el visitante pulsa «Aceptar» en el banner. Si alguien retira el consentimiento, se borran las cookies
 // de esas herramientas y se recarga la página para que dejen de ejecutarse.
 
 export const COOKIE_CONSENTIMIENTO = "cookie_consent"; // "accepted" | "rejected"

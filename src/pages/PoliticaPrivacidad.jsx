@@ -124,7 +124,7 @@ export default function PoliticaPrivacidad() {
             <Tratamiento
               titulo="f) Analítica, medición y publicidad"
               datos="datos de navegación: páginas visitadas, origen de la visita, dispositivo y navegador, interacciones y, en el caso de herramientas de terceros con cookies, identificadores online y la dirección IP."
-              finalidad="saber cuántas personas visitan la web y qué funciona (Umami, sin cookies, y nuestro recuento propio de páginas vistas); y, solo si aceptas las cookies, medir campañas y mostrar publicidad (Meta Pixel, y Google Ads a través de Google Tag Manager) y analizar cómo se usa la web (Hotjar). No usamos Google Analytics."
+              finalidad="saber cuántas personas visitan la web y qué funciona (recuento propio de páginas vistas); y, solo si aceptas las cookies, medir campañas y mostrar publicidad (Meta Pixel, y Google Ads a través de Google Tag Manager) y analizar cómo se usa la web (Hotjar). No usamos Google Analytics."
               base="interés legítimo en conocer el uso de la web de forma agregada (art. 6.1.f RGPD) para la estadística que no guarda nada en tu navegador; tu consentimiento (art. 6.1.a RGPD y art. 22.2 LSSI-CE) para las herramientas que usan cookies o identificadores. Hasta que no pulsas «Aceptar» en el aviso de cookies, esas herramientas no se cargan."
               conservacion="la estadística sin cookies, de forma agregada, mientras sea útil; las cookies, según los plazos de la Política de Cookies; lo que guarda cada proveedor, según sus condiciones."
             />
@@ -148,7 +148,7 @@ export default function PoliticaPrivacidad() {
               <li><B>Google</B> (Google Ireland Ltd.): correo electrónico (Gmail / Google Workspace), Google Calendar y Google Meet para las reservas, y Google Tag Manager y Google Ads para medir los anuncios, si aceptas las cookies.</li>
               <li><B>Supabase</B> (Supabase Inc., EE. UU.): base de datos de la web, de las reservas y de las cuentas de acceso, alojada en la Unión Europea (París).</li>
               <li><B>Vercel</B> (Vercel Inc., EE. UU.): alojamiento de la web.</li>
-              <li><B>Railway</B> (Railway Corp., EE. UU.): servidores de nuestras automatizaciones (reservas, avisos y recuento de visitas) y de nuestra analítica Umami, que instalamos nosotros y no usa cookies, alojados en la Unión Europea (Países Bajos).</li>
+              <li><B>Railway</B> (Railway Corp., EE. UU.): servidores de nuestras automatizaciones (reservas, avisos y recuento de visitas), alojados en la Unión Europea (Países Bajos).</li>
               <li><B>Meta</B> (Meta Platforms Ireland Ltd.): Meta Pixel, si aceptas las cookies.</li>
               <li><B>Hotjar</B> (Hotjar Ltd., Malta): análisis de uso de la web, si aceptas las cookies.</li>
               <li><B>Stripe</B> (Stripe Payments Europe Ltd., Irlanda): pagos, cuando compras algo a través de un enlace de pago.</li>

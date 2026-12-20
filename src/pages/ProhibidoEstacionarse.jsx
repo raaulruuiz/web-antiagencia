@@ -15,7 +15,6 @@ export default function ProhibidoEstacionarse() {
     document.head.appendChild(style);
 
     window.ml_webform_success_42311315 = function () {
-      window.umami?.track('registro-prohibido-estacionarse');
       try {
         window.top.location.href = "https://antiagencia.es/gracias-podcast";
       } catch (e) {

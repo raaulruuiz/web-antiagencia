@@ -5,9 +5,9 @@ import { ArrowLeft, ArrowRight, Building2, Clock, CreditCard, Loader2, Mail } fr
 import { TEXTOS_REVISION as T } from "@/config/revisionCostes.textos";
 import { CONFIG_CALCULADORA } from "@/config/calculadoraAhorro.config";
 import { CONFIG_REVISION, eurosHoraDesdeSueldo } from "@/config/revisionCostes.config";
-import { calcularAhorro, tramoAhorroMensual } from "@/lib/calculadoraAhorro/calcularAhorro";
+import { calcularAhorro } from "@/lib/calculadoraAhorro/calcularAhorro";
 import { calcularHoras } from "@/lib/revisionCostes/calcularHoras";
-import { Marco, Selector, claseBoton, claseBotonSec, claseEtiqueta, claseInput, enviarRevision, guardarResultado, idCorto, leerUtmUrl, rellenar, sinMovimiento, track } from "./comun";
+import { Marco, Selector, claseBoton, claseBotonSec, claseEtiqueta, claseInput, enviarRevision, guardarResultado, idCorto, leerUtmUrl, rellenar, sinMovimiento } from "./comun";
 import PasoCuotas, { leerDecimal, precioATexto } from "./PasoCuotas";
 import PasoHoras from "./PasoHoras";
 
@@ -21,7 +21,6 @@ const PASOS = [
   { id: "email", titulo: H.pasoEmail.titulo, Icono: Mail },
 ];
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const tramoHoras = (h) => (h <= 0 ? "0" : h < 100 ? "<100" : h <= 500 ? "100-500" : h <= 1000 ? "500-1000" : ">1000");
 let contadorUid = 0;
 
 // origen: de qué página viene (campo revision_origen en MailerLite). titulo/intro: para otras páginas.
@@ -78,13 +77,11 @@ export default function HerramientaRevision({ origen = "revision", titulo = H.ti
   const anadirCatalogo = (h) => {
     if (filas.some((f) => f.catalogoId === h.id)) return;
     setFilas((fs) => [...fs, { uid: ++contadorUid, catalogoId: h.id, nombre: h.nombre, categoria: h.categoria, modelo: h.modelo, precio: precioATexto(h.precioOrientativo), periodo: h.periodo || "mes", usuarios: "1", orientativo: h.precioOrientativo !== null }]);
-    track("revision-herramienta-anadida", { herramienta: h.id });
   };
   const anadirOtra = () => {
     const uid = ++contadorUid;
     setFilas((fs) => [...fs, { uid, catalogoId: null, nombre: "", categoria: "otra", modelo: "fijo", precio: "", periodo: "mes", usuarios: "1", orientativo: false }]);
     setEnfocarUid(uid);
-    track("revision-herramienta-anadida", { herramienta: "otra" });
   };
   const cambiarFila = (uid, c) => setFilas((fs) => fs.map((f) => (f.uid === uid ? { ...f, ...c } : f)));
   const quitarFila = (uid) => setFilas((fs) => fs.filter((f) => f.uid !== uid));
@@ -92,7 +89,6 @@ export default function HerramientaRevision({ origen = "revision", titulo = H.ti
   const irAPaso = (i) => {
     setPaso(i);
     setErrorEnvio("");
-    track("revision-paso", { paso: PASOS[i].id });
     // Al cambiar de paso: arriba del formulario y foco en el título, para teclado y lector de pantalla.
     requestAnimationFrame(() => {
       document.getElementById("form")?.scrollIntoView({ behavior: sinMovimiento() ? "auto" : "smooth", block: "start" });
@@ -150,12 +146,7 @@ export default function HerramientaRevision({ origen = "revision", titulo = H.ti
       setErrorEnvio(r.error === "red" ? T.errores.red : T.errores.servidor);
       return;
     }
-    track("revision-resultado", {
-      gasto: tramoAhorroMensual(resumen.gastoMensual),
-      ahorro: tramoAhorroMensual(resumen.ahorroAnualMax / 12),
-      horas: tramoHoras(resumen.horasAnuales),
-      herramientas: filas.length,
-    });
+
     const d = r.datos || {};
     const resultado = { ...resumen, ref, email: limpio, nombreTareaTop: horasCalc.tareaTop?.nombre || "", informe: d.informe === true };
     guardarResultado(resultado);

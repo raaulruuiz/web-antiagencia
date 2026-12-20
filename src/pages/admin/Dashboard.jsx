@@ -111,19 +111,6 @@ export default function Dashboard() {
     <div className="p-4 md:p-8 max-w-5xl">
       <h1 className="text-white text-2xl font-semibold mb-6">Dashboard</h1>
 
-      {/* Umami Analytics */}
-      <section className="mb-8">
-        <h2 className="text-zinc-400 text-xs font-semibold uppercase tracking-widest mb-3">
-          Analytics
-        </h2>
-        <iframe
-          src="https://umami-production-e9a9.up.railway.app/share/88a492b8d9a2c72c/AntiAgencia"
-          className="w-full rounded-xl border border-zinc-800"
-          style={{ height: '800px' }}
-          title="Umami Analytics"
-        />
-      </section>
-
       {/* Filtros para MailerLite + A/B */}
       <div className="flex flex-wrap gap-3 mb-8">
         <select

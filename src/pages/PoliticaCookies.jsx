@@ -100,7 +100,7 @@ export default function PoliticaCookies() {
           <Seccion titulo="2. Cómo funciona tu consentimiento">
             <p>La primera vez que entras te mostramos un aviso con dos botones al mismo nivel: <B>Aceptar</B> y <B>Rechazar</B>.</p>
             <ul className="space-y-2 list-disc list-inside pl-2">
-              <li>Mientras no elijas, y si rechazas, <B>no se carga ninguna herramienta de terceros que use cookies</B> (Meta, Google Tag Manager, Google Ads ni Hotjar). Solo funcionan las cookies técnicas y la estadística sin cookies (Umami).</li>
+              <li>Mientras no elijas, y si rechazas, <B>no se carga ninguna herramienta de terceros que use cookies</B> (Meta, Google Tag Manager, Google Ads ni Hotjar). Solo funcionan las cookies técnicas y la estadística sin cookies.</li>
               <li>Si aceptas, se cargan esas herramientas y pueden guardar las cookies que se detallan en el apartado 4.</li>
               <li>Seguir navegando o hacer scroll <B>no</B> cuenta como aceptar.</li>
               <li>Guardamos tu elección durante 30 días. Pasado ese tiempo, te volvemos a preguntar.</li>
@@ -115,7 +115,7 @@ export default function PoliticaCookies() {
               ["aa-biblioteca-theme", "Antiagencia", "Recordar si prefieres ver la Biblioteca en modo claro u oscuro.", "Hasta que lo borres"],
               ["sb-…-auth-token", "Antiagencia (Supabase)", "Mantener la sesión de las personas con acceso a las áreas privadas.", "Hasta que cierres la sesión"],
             ]} />
-            <p><B>Umami</B> es nuestra herramienta de estadística. La tenemos instalada en nuestro propio servidor, no usa cookies ni guarda nada en tu navegador y solo nos da cifras agregadas (visitas, páginas, origen de la visita). Por eso funciona siempre. También contamos las páginas vistas en nuestro propio servidor; si no has aceptado las cookies, ese recuento no guarda nada en tu navegador.</p>
+            <p>Contamos las páginas vistas en nuestro propio servidor; si no has aceptado las cookies, ese recuento no guarda nada en tu navegador.</p>
           </Seccion>
 
           <Seccion titulo="4. Cookies de terceros (solo si las aceptas)">

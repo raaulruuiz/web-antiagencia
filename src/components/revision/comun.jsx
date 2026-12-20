@@ -27,15 +27,6 @@ export const desplazarA = (id) => {
   el.scrollIntoView({ behavior: sinMovimiento() ? "auto" : "smooth", block: "start" });
 };
 
-// Umami: nunca datos personales ni importes exactos.
-export const track = (nombre, datos) => {
-  try {
-    window.umami?.track?.(nombre, datos);
-  } catch {
-    /* analítica bloqueada */
-  }
-};
-
 // Rellena {marcadores}. Si falta alguno (o es vacío), devuelve null para quitar la línea.
 export function rellenar(texto, valores) {
   let falta = false;

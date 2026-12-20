@@ -7,7 +7,7 @@ import { TEXTOS_REVISION as T } from "@/config/revisionCostes.textos";
 import { tarjetasResultado } from "@/lib/revisionCostes/tarjetas";
 import FooterMinimal from "@/components/landing/FooterMinimal";
 import FormPresupuesto from "@/components/revision/FormPresupuesto";
-import { Antetitulo, ESTILOS, Marco, claseBoton, claseBotonSec, euros, leerResultado, numero, rellenar, rubik, sinMovimiento, track } from "@/components/revision/comun";
+import { Antetitulo, ESTILOS, Marco, claseBoton, claseBotonSec, euros, leerResultado, numero, rellenar, rubik, sinMovimiento } from "@/components/revision/comun";
 
 // /revision/gracias: el resultado de la revisión, «Pedir presupuesto» para afinarlo y el aviso del email.
 // Los datos llegan por el estado del router; si recarga, de sessionStorage. Sin datos, vuelta al form.
@@ -148,7 +148,6 @@ export default function RevisionGracias() {
   useEffect(() => {
     window.scrollTo(0, 0);
     tituloRef.current?.focus({ preventScroll: true });
-    track(datos ? "revision-gracias" : "revision-gracias-sin-datos");
   }, [datos]);
 
   const [presupuesto, setPresupuesto] = useState(false);
@@ -238,7 +237,6 @@ export default function RevisionGracias() {
                       type="button"
                       onClick={() => {
                         setPresupuesto(true);
-                        track("revision-pedir-presupuesto");
                       }}
                       aria-expanded={false}
                       aria-controls="rv-presupuesto"

@@ -5,7 +5,7 @@ import { ArrowLeft, Check } from "lucide-react";
 import { TEXTOS_REVISION as T } from "@/config/revisionCostes.textos";
 import FooterMinimal from "@/components/landing/FooterMinimal";
 import FormPresupuesto from "@/components/revision/FormPresupuesto";
-import { Antetitulo, ESTILOS, Marco, claseBotonSec, leerResultado, rubik, track } from "@/components/revision/comun";
+import { Antetitulo, ESTILOS, Marco, claseBotonSec, leerResultado, rubik } from "@/components/revision/comun";
 
 // /revision/presupuesto: a donde llevan el informe por email, el PDF y la bienvenida de MailerLite.
 // El enlace trae ?e=email&r=ref&origen=…; si no, se tira de la revisión guardada en este navegador.
@@ -30,7 +30,6 @@ export default function RevisionPresupuesto() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    track(conDatos ? "revision-presupuesto-pagina" : "revision-presupuesto-sin-datos", { origen });
   }, [conDatos, origen]);
 
   return (

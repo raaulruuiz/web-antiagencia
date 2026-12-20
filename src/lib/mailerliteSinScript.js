@@ -7,8 +7,7 @@
 // lo valida como hacía el script (clases ml-validate-required / ml-validate-email, con
 // el estilo .ml-error que ya trae el CSS de cada formulario) y lo envía por fetch
 // (CORS, sin credenciales): MailerLite responde JSON {success:true} o los errores.
-// Al terminar llama a window.ml_webform_success_<id> si la página lo define (redirecciones,
-// eventos de Umami) y muestra el bloque de éxito (.row-success) del propio formulario.
+// Al terminar llama a window.ml_webform_success_<id> si la página lo define (redirecciones) y muestra el bloque de éxito (.row-success) del propio formulario.
 
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ES_FORM_ML = (f) =>

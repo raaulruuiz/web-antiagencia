@@ -58,7 +58,6 @@ export default function AntiAuditoriaV2() {
     document.head.appendChild(style);
 
     window.ml_webform_success_38800152 = function () {
-      window.umami?.track('registro-anti-auditoria');
       const $ = window.ml_jQuery || window.jQuery;
       if ($) {
         $('.ml-subscribe-form-38800152 .row-success').show();
