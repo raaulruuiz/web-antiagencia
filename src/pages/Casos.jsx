@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -15,7 +15,7 @@ import { Antetitulo, ESTILOS, Marco, claseBoton, desplazarA, rubik, sinMovimient
 const URL = "https://antiagencia.es/casos";
 const TITULO = "Casos: herramientas a medida y lo que ahorran | Antiagencia";
 const DESCRIPCION =
-  "Herramientas a medida que he construido con IA para mi equipo y para clientes, y lo que ahorra cada una: vídeo, agentes, WhatsApp, CRM, apps de Shopify y más.";
+  "Herramientas a medida que he construido con IA para mi equipo y para clientes, y lo que ahorra cada una: vídeo, agentes, WhatsApp, CRM, apps de Shopify y más. Y otras cosas que hago con IA: webs dinámicas, videojuegos y vídeo.";
 const IMAGEN = "https://antiagencia.es/og-image.jpg";
 
 const euros = (n) => `${new Intl.NumberFormat("es-ES", { useGrouping: "always" }).format(n)}\u00a0€`;
@@ -46,6 +46,20 @@ const CASOS = [
     despues: ["Va con la suscripción que ya pagas", "45 agentes coordinados en mi caso"],
     ahorroAnual: 1200,
     notaAhorro: "Solo cuento la suscripción que dejé de pagar. El trabajo que hacen los 45 agentes valdría miles de euros al mes.",
+  },
+  {
+    id: "antiagencia-os",
+    nombre: "Antiagencia OS",
+    sustituye: "Grok Bot",
+    imagen: "/casos/antiagencia-os.webp",
+    alt: "Antiagencia OS: panel de inicio con tareas, bandeja, proyectos en desarrollo, ingresos previstos y la agenda del día",
+    descripcion:
+      "La evolución de Anti-Agente. Un panel donde veo de un vistazo cómo va mi negocio (tareas, bandeja, proyectos, clientes, finanzas, prospección…) y donde trabajan todos mis agentes, sean de ChatGPT, Claude, Muse, Dot… Todos con los datos del negocio delante y en el mismo sitio.",
+    antes: ["Grok Bot: 100 € al mes", "Cada dato y cada agente en una app distinta"],
+    despues: ["Va con las suscripciones que ya pago", "Todo el negocio y todos los agentes en un panel"],
+    ahorroAnual: 1200,
+    sinSumar: true, // mismo ahorro que Anti-Agente: no se duplica en el total
+    notaAhorro: "El mismo que Anti-Agente, del que es la evolución, así que no lo sumo al total.",
   },
   {
     id: "grabador",
@@ -144,7 +158,40 @@ const CASOS = [
 
 const PROPIOS = CASOS.filter((c) => !c.cliente);
 const DE_CLIENTES = CASOS.filter((c) => c.cliente);
-const suma = (lista) => lista.reduce((s, c) => s + c.ahorroAnual, 0);
+const suma = (lista) => lista.reduce((s, c) => s + (c.sinSumar ? 0 : c.ahorroAnual), 0);
+
+// Otras cosas que hago con IA, sin ahorro que contar. Los vídeos se reproducen solos, sin sonido y en bucle, como un GIF.
+const OTRAS = [
+  {
+    id: "webs-dinamicas",
+    nombre: "Webs dinámicas",
+    etiqueta: "Webs",
+    video: "/casos/web-dinamica.mp4",
+    imagen: "/casos/web-dinamica.webp",
+    alt: "Propuesta de web para una tienda de mamparas: al hacer scroll se mide el baño, se monta la mampara pieza a pieza y la escena gira en 3D",
+    descripcion:
+      "Webs que se mueven y cambian según haces scroll, totalmente distintas a las que estás acostumbrado a ver. En esta propuesta para una tienda de mamparas, el baño se mide, la mampara se monta pieza a pieza y al final puedes configurarla tú.",
+  },
+  {
+    id: "videojuegos",
+    nombre: "Videojuegos personalizados",
+    etiqueta: "Juegos",
+    imagen: "/casos/videojuego.webp",
+    alt: "Videojuego de rol en pixel art: un personaje junto a dos carretas, un caballo y una hoguera, con mapa, inventario y barras de vida",
+    descripcion:
+      "Juegos hechos a medida, con su historia, sus personajes y su mundo: para una marca, una campaña, un evento o simplemente porque te apetece tener el tuyo.",
+  },
+  {
+    id: "contenido-ia",
+    nombre: "Contenido con IA",
+    etiqueta: "Vídeo",
+    video: "/casos/contenido-ia.mp4",
+    imagen: "/casos/contenido-ia.webp",
+    alt: "Fragmento de anime hecho con IA: una mano en una pared de piedra, un símbolo de fuego y un personaje de espaldas en un túnel",
+    descripcion:
+      "Vídeos, animaciones e imágenes generados con IA, con el estilo que necesites. Este fragmento de anime está hecho de principio a fin con IA.",
+  },
+];
 
 const aparecer = (retraso = 0) =>
   sinMovimiento()
@@ -241,6 +288,70 @@ function Seccion({ titulo, texto, casos }) {
   );
 }
 
+// Vídeo en bucle que solo se descarga y se reproduce cuando está a la vista.
+// Con movimiento reducido no arranca solo: se muestran los controles.
+function VideoBucle({ src, poster, alt }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || sinMovimiento() || !("IntersectionObserver" in window)) return;
+    const obs = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) v.play().catch(() => {});
+      else v.pause();
+    }, { threshold: 0.25 });
+    obs.observe(v);
+    return () => obs.disconnect();
+  }, []);
+  return (
+    <video
+      ref={ref}
+      src={src}
+      poster={poster}
+      aria-label={alt}
+      muted
+      loop
+      playsInline
+      preload="none"
+      controls={sinMovimiento()}
+      className="w-full aspect-video object-cover object-top"
+    />
+  );
+}
+
+function Otras() {
+  return (
+    <section id="otras" aria-labelledby="otras-h2" className="px-5 pb-14 sm:pb-20 scroll-mt-6">
+      <div className="max-w-6xl mx-auto">
+        <motion.div {...aparecer()} className="mb-8 max-w-3xl">
+          <Antetitulo className="mb-4">Más allá del ahorro</Antetitulo>
+          <h2 id="otras-h2" className="text-3xl sm:text-4xl font-bold leading-[1.05] mb-3">Otras cosas que desarrollo con IA</h2>
+          <p className="text-lg text-white/75">Aquí no hay cuotas que dejar de pagar. Son proyectos distintos que también hago con IA, por si tienes una idea en la cabeza.</p>
+        </motion.div>
+        <div className="grid md:grid-cols-3 gap-5">
+          {OTRAS.map((o, i) => (
+            <motion.article key={o.id} id={o.id} {...aparecer(i * 0.06)} className="min-w-0 scroll-mt-6">
+              <Marco className="h-full" interior="flex flex-col overflow-hidden">
+                <div className="relative bg-[#0d0d12] overflow-hidden">
+                  {o.video ? (
+                    <VideoBucle src={o.video} poster={o.imagen} alt={o.alt} />
+                  ) : (
+                    <img src={o.imagen} alt={o.alt} loading="lazy" decoding="async" className="w-full aspect-video object-cover" />
+                  )}
+                </div>
+                <div className="px-5 sm:px-6 py-6 flex flex-col gap-3 flex-1 min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8fb8ff]">{o.etiqueta}</p>
+                  <h3 className="text-2xl font-bold text-white">{o.nombre}</h3>
+                  <p className="text-white/75 leading-relaxed">{o.descripcion}</p>
+                </div>
+              </Marco>
+            </motion.article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function Casos() {
   const { hash } = useLocation();
   // Enlaces directos a un caso (/casos#anti-editor) o a la revisión (/casos#form).
@@ -294,17 +405,20 @@ export default function Casos() {
                 </h1>
                 <div className="space-y-4 text-lg sm:text-xl text-white/80 leading-relaxed mb-8">
                   <p>
-                    Antes de ofrecértelo a ti, lo probé conmigo y con mi equipo: cinco herramientas hechas con IA que sustituyen programas por los
+                    Antes de ofrecértelo a ti, lo probé conmigo y con mi equipo: seis herramientas hechas con IA que sustituyen programas por los
                     que pagaba cada mes.
                   </p>
                   <p>
                     Cuando vi que funcionaba, empecé a hacerlo para clientes: herramientas de WhatsApp, CRMs conectados a la web y apps de Shopify
                     que sustituyen las que ya pagaban. Hacen lo que de verdad se usa, se adaptan a cómo trabaja cada uno y no suben de precio.
                   </p>
+                  <p>
+                    Y no todo es ahorrar: al final tienes <a href="#otras" onClick={(e) => { e.preventDefault(); desplazarA("otras"); }} className="underline decoration-white/30 underline-offset-4 hover:decoration-white">otras cosas que hago con IA</a>, como webs dinámicas, videojuegos y vídeo.
+                  </p>
                 </div>
               </div>
               <div className="grid md:grid-cols-2 gap-5">
-                <Total etiqueta="Lo que me ahorro yo al año" valor={suma(PROPIOS)} nota="Con mis cinco herramientas" />
+                <Total etiqueta="Lo que me ahorro yo al año" valor={suma(PROPIOS)} nota="Antiagencia OS no suma: es la evolución de Anti-Agente" />
                 <Total etiqueta="Lo que ahorran mis clientes al año" valor={suma(DE_CLIENTES)} nota="En los cuatro casos de abajo (WhatsApp, con un envío al mes)" />
               </div>
               <BotonForm className="mt-8 w-full sm:w-auto sm:min-w-[16rem]">¿Cuánto podrías ahorrar tú?</BotonForm>
@@ -313,6 +427,8 @@ export default function Casos() {
 
           <Seccion titulo="Para mí y mi equipo" texto="Lo que uso cada día en Antiagencia." casos={PROPIOS} />
           <Seccion titulo="Para clientes" texto="Algunos de los proyectos a medida que he hecho para tiendas y negocios." casos={DE_CLIENTES} />
+
+          <Otras />
 
           {/* La misma revisión de la portada: el último paso pide el email y lleva a /revision/gracias */}
           <div className="relative border-y border-white/[0.06] bg-[#0f0f13]">
