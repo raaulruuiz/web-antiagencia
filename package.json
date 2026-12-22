@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "test:calculadora": "node --test src/lib/calculadoraAhorro/calcularAhorro.test.js",
     "test:revision": "node --test api/_revisionCostes.test.js",
-    "test:horas": "node --test src/lib/revisionCostes/calcularHoras.test.js"
+    "test:horas": "node --test src/lib/revisionCostes/calcularHoras.test.js",
+    "test:campos": "node --test src/lib/revisionCostes/validar.test.js"
   },
   "dependencies": {
     "@hello-pangea/dnd": "^17.0.0",

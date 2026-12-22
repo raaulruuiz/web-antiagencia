@@ -54,7 +54,7 @@ export const TEXTOS_REVISION = {
       etiquetaSueldo: "¿Cuánto ganas al mes? (tu sueldo, a ojo)",
       etiquetaHorasDia: "¿Cuántas horas trabajas al día de media?",
       valorHora: "Tu hora vale unos {eurosHora}.",
-      sinSueldo: "Si no pones lo que ganas, cuento {eurosHora} la hora.",
+      sinSueldo: "Con eso calculo lo que vale tu hora.",
     },
     pasoNegocio: {
       titulo: "Tu negocio",
@@ -92,6 +92,9 @@ export const TEXTOS_REVISION = {
     tarjetaAhorro: {
       etiqueta: "Podrías ahorrar al año",
       rango: "{ahorroMin} – {ahorroMax}",
+      // En pequeño: de cuánto a cuánto pasan sus cuotas (las horas no cuentan en el ahorro).
+      pagas: "Hoy pagas en cuotas",
+      pagarias: "Pagarías",
       equivalencia: "Hasta {equivalencia} que te quedan en el bolsillo.",
       sueldo: "Casi {meses} meses de tu sueldo que te quedan en el bolsillo.",
     },
@@ -210,6 +213,17 @@ export const TEXTOS_REVISION = {
     despedida: "Disfruta la vida. Raúl.",
   },
   errores: {
+    // Campos obligatorios de los pasos 1 a 3 (todo lo que no pone «opcional»).
+    sinCuotas: "Añade al menos una cuota para seguir.",
+    nombreCuota: "Ponle un nombre.",
+    precio: "Pon lo que pagas. Si es gratis, quítala.",
+    usuarios: "Pon cuántos usuarios pagas.",
+    sinTareas: "Pon las horas de al menos una tarea. Si no haces nada a mano, pon un 0.",
+    horasTarea: "Pon solo el número de horas.",
+    sueldo: "Pon lo que ganas al mes, aunque sea a ojo.",
+    horasDia: "Pon un número de horas entre 1 y 24.",
+    sector: "Elige a qué te dedicas.",
+    tamano: "Elige cuántos sois.",
     email: "Ese email tiene pinta de llevar una errata. ¿Lo revisas?",
     privacidad: "Te falta marcar la casilla de privacidad. Lo pide la ley.",
     red: "No ha llegado. Puede ser la conexión. Prueba otra vez.",

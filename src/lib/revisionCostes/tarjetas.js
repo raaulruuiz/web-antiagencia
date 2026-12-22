@@ -50,6 +50,12 @@ export function tarjetasResultado(datos, config = CONFIG_REVISION) {
     },
   ].filter(Boolean);
   const totalCoste = filasCoste.reduce((s, f) => s + f.valor, 0);
+  // De cuánto a cuánto pasan las cuotas. Se resta sobre las cifras ya redondeadas que se enseñan, para que cuadre.
+  // Solo cuotas: el ahorro no cuenta las horas.
+  const cuotasDespues = (ahorro) => euros(Math.max(0, Math.round(datos.gastoAnual) - Math.round(ahorro || 0)));
+  const cambioCuotas = conAhorro && conCuotas
+    ? { antes: euros(datos.gastoAnual), despues: [...new Set([cuotasDespues(datos.ahorroAnualMax), cuotasDespues(datos.ahorroAnualMin)])].join(" – ") }
+    : null;
   const masCaros = (lista, campo) =>
     (lista || [])
       .filter((x) => x[campo] > 0)
@@ -68,6 +74,7 @@ export function tarjetasResultado(datos, config = CONFIG_REVISION) {
       : [],
     fraseAhorro: comparar(datos?.ahorroAnualMax, G.tarjetaAhorro.sueldo, G.tarjetaAhorro.equivalencia),
     rangoAhorro: conAhorro ? rellenar(G.tarjetaAhorro.rango, { ahorroMin: euros(datos.ahorroAnualMin), ahorroMax: euros(datos.ahorroAnualMax) }) : null,
+    cambioCuotas,
     cuotas: masCaros(datos?.herramientas, "costeAnual"),
     tareas: masCaros(datos?.tareas, "horasAnuales"),
   };

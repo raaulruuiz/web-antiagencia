@@ -115,15 +115,20 @@ export const claseInput = (error) =>
     error ? "border-[#ff7a8a]" : "border-white/15"
   }`;
 
-export function Selector({ children, className = "", ...resto }) {
+export function Selector({ children, className = "", error = false, ...resto }) {
   return (
     <div className={`relative ${className}`}>
-      <select {...resto} className={`${claseInput(false)} appearance-none pr-10 cursor-pointer [&>option]:bg-[#16161d]`}>
+      <select {...resto} aria-invalid={error ? "true" : undefined} className={`${claseInput(error)} appearance-none pr-10 cursor-pointer [&>option]:bg-[#16161d]`}>
         {children}
       </select>
       <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/60" />
     </div>
   );
+}
+
+// Aviso debajo de un campo. El campo lo enlaza con aria-describedby={id}.
+export function AvisoCampo({ id, children, className = "" }) {
+  return children ? <p id={id} className={`mt-1.5 text-sm text-[#ff9aa6] ${className}`}>{children}</p> : null;
 }
 
 export const claseEtiqueta = "block text-sm font-medium text-white/80 mb-1.5";

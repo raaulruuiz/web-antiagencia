@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, Check, ChevronDown, FileText, MailCheck, MailWarning } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, FileText, MailCheck, MailWarning } from "lucide-react";
 import { TEXTOS_REVISION as T } from "@/config/revisionCostes.textos";
 import { tarjetasResultado } from "@/lib/revisionCostes/tarjetas";
 import FooterMinimal from "@/components/landing/FooterMinimal";
@@ -123,7 +123,7 @@ function TarjetaCoste({ filas, total, frase }) {
 }
 
 // Tarjeta del ahorro: estilo propio (relleno morado, brillo y borde vivo) para que destaque.
-function TarjetaAhorro({ etiqueta, valor, formato, retraso, frase }) {
+function TarjetaAhorro({ etiqueta, valor, formato, retraso, frase, cambio }) {
   const [hecho, setHecho] = useState(sinMovimiento());
   return (
     <div className="relative rounded-2xl p-[2px] bg-gradient-to-br from-[#5c9dff] via-[#a87bff] to-[#7000FF] shadow-[0_30px_100px_-30px_rgba(168,123,255,.9)]">
@@ -131,9 +131,27 @@ function TarjetaAhorro({ etiqueta, valor, formato, retraso, frase }) {
         <div aria-hidden="true" className="absolute -top-24 -right-16 w-72 h-72 rounded-full opacity-50 blur-3xl" style={{ background: "radial-gradient(closest-side, #a87bff, transparent)" }} />
         <div aria-hidden="true" className="absolute inset-0 rv-rejilla opacity-40" />
         <p className="relative text-xs font-bold uppercase tracking-[0.22em] text-[#e3d1ff] mb-3">{etiqueta}</p>
-        <p className="relative text-4xl sm:text-6xl font-extrabold leading-tight text-white drop-shadow-[0_0_24px_rgba(201,166,255,.6)]">
-          <Contador valor={valor} formato={formato} retraso={retraso} onFin={() => setHecho(true)} />
-        </p>
+        <div className="relative flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+          <p className="text-4xl sm:text-6xl font-extrabold leading-tight text-white drop-shadow-[0_0_24px_rgba(201,166,255,.6)]">
+            <Contador valor={valor} formato={formato} retraso={retraso} onFin={() => setHecho(true)} />
+          </p>
+          {/* En pequeño, de cuánto a cuánto pasan las cuotas: así no se confunde lo que paga con lo que ahorra */}
+          {cambio && (
+            <dl className={`flex flex-wrap items-end gap-x-4 gap-y-2 min-w-0 tabular-nums transition-opacity duration-700 motion-reduce:transition-none ${hecho ? "opacity-100" : "opacity-0"}`}>
+              <div>
+                <dt className="text-xs text-white/70 mb-0.5">{G.tarjetaAhorro.pagas}</dt>
+                <dd className="text-lg sm:text-xl font-semibold text-white/70 whitespace-nowrap"><s className="decoration-2 decoration-[#ff9aa6]">{cambio.antes}</s></dd>
+              </div>
+              <div className="flex items-end gap-x-4">
+                <ArrowRight aria-hidden="true" className="w-5 h-5 mb-1 flex-shrink-0 text-[#e3d1ff]" />
+                <div>
+                  <dt className="text-xs text-white/70 mb-0.5">{G.tarjetaAhorro.pagarias}</dt>
+                  <dd className="text-lg sm:text-xl font-semibold text-white whitespace-nowrap">{cambio.despues}</dd>
+                </div>
+              </div>
+            </dl>
+          )}
+        </div>
         {frase && <p className={`relative mt-4 text-lg sm:text-xl text-white/90 transition-opacity duration-700 motion-reduce:transition-none ${hecho ? "opacity-100" : "opacity-0"}`}>{frase}</p>}
       </div>
     </div>
@@ -156,7 +174,7 @@ export default function RevisionGracias() {
     if (presupuesto) presupuestoRef.current?.scrollIntoView({ behavior: sinMovimiento() ? "auto" : "smooth", block: "nearest" });
   }, [presupuesto]);
 
-  const { conHoras, conAhorro, filasCoste, totalCoste, fraseCoste, frasesHoras, fraseAhorro, cuotas, tareas } = tarjetasResultado(datos);
+  const { conHoras, conAhorro, filasCoste, totalCoste, fraseCoste, frasesHoras, fraseAhorro, cambioCuotas, cuotas, tareas } = tarjetasResultado(datos);
   const texto = (plantilla, valores) => rellenar(plantilla, valores);
   const aparecer = sinMovimiento() ? {} : { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5 } };
 
@@ -208,6 +226,7 @@ export default function RevisionGracias() {
                       // Sube el máximo y el mínimo a la vez, en su proporción.
                       formato={(n) => texto(G.tarjetaAhorro.rango, { ahorroMin: euros((n * datos.ahorroAnualMin) / datos.ahorroAnualMax), ahorroMax: euros(n) })}
                       frase={fraseAhorro}
+                      cambio={cambioCuotas}
                     />
                   )}
                 </div>
