@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Check as IconoCheck, Plus, Search, Trash2 } from "lucide-react";
 import { TEXTOS_REVISION as T } from "@/config/revisionCostes.textos";
 import { CATALOGO_HERRAMIENTAS } from "@/config/calculadoraAhorro.catalogo";
-import { claseBotonSec, claseEtiqueta, claseInput, euros, Selector } from "./comun";
+import { leerDecimal } from "@/lib/revisionCostes/validar";
+import { AvisoCampo, claseBotonSec, claseEtiqueta, claseInput, euros, Selector } from "./comun";
 
 const normalizar = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const VISIBLES = 12;
@@ -14,22 +15,17 @@ const CATALOGO = [...CATALOGO_HERRAMIENTAS].sort((a, b) => {
 });
 
 export const precioATexto = (p) => (p === null || p === undefined ? "" : String(p).replace(".", ","));
-// Acepta «12,5», «12.5» y miles a la española («1.200» o «1.200,50» son mil doscientos, no 1,2).
-export const leerDecimal = (v) => {
-  let t = String(v ?? "").trim().replace(/\s/g, "");
-  if (/^\d{1,3}(\.\d{3})+(,\d*)?$/.test(t)) t = t.replace(/\./g, "");
-  t = t.replace(",", ".");
-  return t === "" ? NaN : Number(t);
-};
 
-function Fila({ f, costeAnual, onCambiar, onQuitar, enfocar }) {
+// errores: los del paso al pulsar «Siguiente» (ver validar.js).
+function Fila({ f, errores, costeAnual, onCambiar, onQuitar, enfocar }) {
   const id = (c) => `rv-${c}-${f.uid}`;
   const nombreRef = useRef(null);
   useEffect(() => {
     if (enfocar) nombreRef.current?.focus();
   }, [enfocar]);
-  const precioMal = f.precio !== "" && !(leerDecimal(f.precio) >= 0);
-  const usuariosMal = f.modelo === "por_usuario" && f.usuarios !== "" && !(Number.isInteger(leerDecimal(f.usuarios)) && leerDecimal(f.usuarios) >= 1);
+  const error = (c) => errores[`${c}-${f.uid}`];
+  const precioMal = Boolean(error("precio")) || (f.precio !== "" && !(leerDecimal(f.precio) >= 0));
+  const usuariosMal = Boolean(error("usuarios")) || (f.modelo === "por_usuario" && f.usuarios !== "" && !(Number.isInteger(leerDecimal(f.usuarios)) && leerDecimal(f.usuarios) >= 1));
   const nombreVisible = f.nombre || "Herramienta sin nombre";
 
   return (
@@ -40,7 +36,8 @@ function Fila({ f, costeAnual, onCambiar, onQuitar, enfocar }) {
         ) : (
           <div className="flex-1 min-w-0">
             <label htmlFor={id("nombre")} className={claseEtiqueta}>Nombre</label>
-            <input ref={nombreRef} id={id("nombre")} type="text" maxLength={60} value={f.nombre} placeholder="Ej.: programa de nóminas" onChange={(e) => onCambiar({ nombre: e.target.value })} className={claseInput(false)} />
+            <input ref={nombreRef} id={id("nombre")} type="text" maxLength={60} value={f.nombre} placeholder="Ej.: programa de nóminas" onChange={(e) => onCambiar({ nombre: e.target.value })} aria-required="true" aria-invalid={error("nombre") ? "true" : undefined} aria-describedby={error("nombre") ? id("error-nombre") : undefined} className={claseInput(error("nombre"))} />
+            <AvisoCampo id={id("error-nombre")}>{error("nombre")}</AvisoCampo>
           </div>
         )}
         <button type="button" onClick={onQuitar} aria-label={`Quitar ${nombreVisible}`} className="flex-shrink-0 w-11 h-11 inline-flex items-center justify-center rounded-xl text-white/70 hover:text-white hover:bg-white/[0.08] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5c9dff]">
@@ -60,12 +57,14 @@ function Fila({ f, costeAnual, onCambiar, onQuitar, enfocar }) {
               value={f.precio}
               placeholder="Pon el tuyo"
               onChange={(e) => onCambiar({ precio: e.target.value, orientativo: false })}
+              aria-required="true"
               aria-invalid={precioMal ? "true" : undefined}
-              aria-describedby={f.orientativo ? id("orientativo") : undefined}
+              aria-describedby={error("precio") ? id("error-precio") : f.orientativo ? id("orientativo") : undefined}
               className={`${claseInput(precioMal)} pr-8 tabular-nums`}
             />
             <span aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 text-white/55">€</span>
           </div>
+          <AvisoCampo id={id("error-precio")}>{error("precio")}</AvisoCampo>
         </div>
         <div>
           <label htmlFor={id("periodo")} className={claseEtiqueta}>Cada</label>
@@ -77,7 +76,8 @@ function Fila({ f, costeAnual, onCambiar, onQuitar, enfocar }) {
         {f.modelo === "por_usuario" && (
           <div className="col-span-2 sm:col-span-1 sm:w-28">
             <label htmlFor={id("usuarios")} className={claseEtiqueta}>Usuarios</label>
-            <input id={id("usuarios")} type="text" inputMode="numeric" autoComplete="off" value={f.usuarios} onChange={(e) => onCambiar({ usuarios: e.target.value })} aria-invalid={usuariosMal ? "true" : undefined} className={`${claseInput(usuariosMal)} tabular-nums`} />
+            <input id={id("usuarios")} type="text" inputMode="numeric" autoComplete="off" value={f.usuarios} onChange={(e) => onCambiar({ usuarios: e.target.value })} aria-required="true" aria-invalid={usuariosMal ? "true" : undefined} aria-describedby={error("usuarios") ? id("error-usuarios") : undefined} className={`${claseInput(usuariosMal)} tabular-nums`} />
+            <AvisoCampo id={id("error-usuarios")}>{error("usuarios")}</AvisoCampo>
           </div>
         )}
       </div>
@@ -90,7 +90,7 @@ function Fila({ f, costeAnual, onCambiar, onQuitar, enfocar }) {
   );
 }
 
-export default function PasoCuotas({ filas, costes, onAnadirCatalogo, onAnadirOtra, onCambiar, onQuitar, enfocarUid }) {
+export default function PasoCuotas({ filas, costes, onAnadirCatalogo, onAnadirOtra, onCambiar, onQuitar, enfocarUid, errores = {} }) {
   const [busqueda, setBusqueda] = useState("");
   const [verTodas, setVerTodas] = useState(false);
   const anadidas = useMemo(() => new Set(filas.map((f) => f.catalogoId).filter(Boolean)), [filas]);
@@ -105,8 +105,9 @@ export default function PasoCuotas({ filas, costes, onAnadirCatalogo, onAnadirOt
       <label htmlFor="rv-busqueda" className={claseEtiqueta}>Busca o elige una herramienta</label>
       <div className="relative mb-3">
         <Search aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-white/50" />
-        <input id="rv-busqueda" type="search" autoComplete="off" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Ej.: CRM, reservas, email…" className={`${claseInput(false)} pl-11`} />
+        <input id="rv-busqueda" type="search" autoComplete="off" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Ej.: CRM, reservas, email…" aria-invalid={errores.cuotas ? "true" : undefined} aria-describedby={errores.cuotas ? "rv-error-cuotas" : undefined} className={`${claseInput(errores.cuotas)} pl-11`} />
       </div>
+      <AvisoCampo id="rv-error-cuotas" className="-mt-1 mb-3">{errores.cuotas}</AvisoCampo>
 
       <ul className="flex flex-wrap gap-2 mb-3" aria-label="Herramientas frecuentes">
         {chips.map((h) => {
@@ -145,7 +146,7 @@ export default function PasoCuotas({ filas, costes, onAnadirCatalogo, onAnadirOt
       ) : (
         <ul className="space-y-3" aria-label="Tus cuotas">
           {filas.map((f, i) => (
-            <Fila key={f.uid} f={f} costeAnual={costes[i] || 0} enfocar={enfocarUid === f.uid} onCambiar={(c) => onCambiar(f.uid, c)} onQuitar={() => onQuitar(f.uid)} />
+            <Fila key={f.uid} f={f} errores={errores} costeAnual={costes[i] || 0} enfocar={enfocarUid === f.uid} onCambiar={(c) => onCambiar(f.uid, c)} onQuitar={() => onQuitar(f.uid)} />
           ))}
         </ul>
       )}

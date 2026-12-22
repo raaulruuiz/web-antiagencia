@@ -146,15 +146,37 @@ export function construirPdf(resumen, { urlPresupuesto } = {}) {
   if (t.conAhorro) {
     fuente(12);
     const frase = t.fraseAhorro ? lineas(t.fraseAhorro, anchoTexto) : [];
-    const alto = 34 + frase.length * 6.2;
+    const altoCambio = t.cambioCuotas ? 9 : 0;
+    const alto = 34 + altoCambio + frase.length * 6.2;
     espacio(alto);
     tarjeta(alto, { relleno: C.moradoFondo, borde: C.morado, grosor: 0.8 });
     etiqueta(G.tarjetaAhorro.etiqueta, y + 11, C.moradoEtiqueta);
     fuente(28, 'bold', C.texto);
     escribir(t.rangoAhorro, MARGEN + DENTRO, y + 24);
+    // En pequeño: lo que paga hoy en cuotas, tachado, y lo que pagaría.
+    if (t.cambioCuotas) {
+      const yy = y + 33;
+      let x = MARGEN + DENTRO;
+      const trozo = (texto, estilo, color) => {
+        fuente(11, estilo, color);
+        escribir(texto, x, yy);
+        const ancho = doc.getTextWidth(limpio(texto));
+        x += ancho + 2;
+        return ancho;
+      };
+      trozo(`${G.tarjetaAhorro.pagas}:`, 'normal', C.moradoEtiqueta);
+      const xAntes = x;
+      const anchoAntes = trozo(t.cambioCuotas.antes, 'bold', C.moradoEtiqueta);
+      doc.setDrawColor('#ff9aa6');
+      doc.setLineWidth(0.5);
+      doc.line(xAntes - 0.5, yy - 1.3, xAntes + anchoAntes + 0.5, yy - 1.3);
+      x += 4;
+      trozo(`${G.tarjetaAhorro.pagarias}:`, 'normal', C.moradoEtiqueta);
+      trozo(t.cambioCuotas.despues, 'bold', C.texto);
+    }
     if (frase.length) {
       fuente(12, 'normal', C.texto);
-      escribir(frase, MARGEN + DENTRO, y + 33);
+      escribir(frase, MARGEN + DENTRO, y + 33 + altoCambio);
     }
     y += alto + 6;
   }

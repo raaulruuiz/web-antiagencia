@@ -7,8 +7,9 @@ import { CONFIG_CALCULADORA } from "@/config/calculadoraAhorro.config";
 import { CONFIG_REVISION, eurosHoraDesdeSueldo } from "@/config/revisionCostes.config";
 import { calcularAhorro } from "@/lib/calculadoraAhorro/calcularAhorro";
 import { calcularHoras } from "@/lib/revisionCostes/calcularHoras";
-import { Marco, Selector, claseBoton, claseBotonSec, claseEtiqueta, claseInput, enviarRevision, guardarResultado, idCorto, leerUtmUrl, rellenar, sinMovimiento } from "./comun";
-import PasoCuotas, { leerDecimal, precioATexto } from "./PasoCuotas";
+import { erroresCuotas, erroresHoras, erroresNegocio, leerDecimal } from "@/lib/revisionCostes/validar";
+import { AvisoCampo, Marco, Selector, claseBoton, claseBotonSec, claseEtiqueta, claseInput, enviarRevision, guardarResultado, idCorto, leerUtmUrl, rellenar, sinMovimiento } from "./comun";
+import PasoCuotas, { precioATexto } from "./PasoCuotas";
 import PasoHoras from "./PasoHoras";
 
 // Formulario de la revisión en 4 pasos. El último pide el email: sin él no se ve el resultado.
@@ -43,6 +44,9 @@ export default function HerramientaRevision({ origen = "revision", titulo = H.ti
   const [errores, setErrores] = useState({});
   const [errorEnvio, setErrorEnvio] = useState("");
   const [enviando, setEnviando] = useState(false);
+  // Pasos en los que ya ha pulsado «Siguiente»: a partir de ahí se enseña lo que falta.
+  const [revisados, setRevisados] = useState({});
+  const formRef = useRef(null);
   const tituloRef = useRef(null);
   const emailRef = useRef(null);
   const aceptaRef = useRef(null);
@@ -154,6 +158,20 @@ export default function HerramientaRevision({ origen = "revision", titulo = H.ti
   };
 
   const actual = PASOS[paso];
+  // Lo que falta en el paso actual (el del email se valida al enviar). Se recalcula al escribir: el aviso se va solo.
+  const faltan =
+    actual.id === "cuotas" ? erroresCuotas(filas)
+    : actual.id === "horas" ? erroresHoras({ idsTareas: CONFIG_REVISION.tareas.map((t) => t.id), horas, otra, sueldo, horasDia })
+    : actual.id === "negocio" ? erroresNegocio({ sector, tamano })
+    : {};
+  const erroresPaso = revisados[actual.id] ? faltan : {};
+  const siguiente = (e) => {
+    e.preventDefault();
+    if (Object.keys(faltan).length === 0) return irAPaso(paso + 1);
+    setRevisados((r) => ({ ...r, [actual.id]: true }));
+    // Foco en el primer campo que falta, ya marcado.
+    requestAnimationFrame(() => formRef.current?.querySelector('[aria-invalid="true"]')?.focus());
+  };
   const ultimo = paso === PASOS.length - 1;
   const textoPaso = rellenar(H.paso, { n: paso + 1, total: PASOS.length });
   const id = (c) => `rv-form-${c}`;
@@ -192,7 +210,8 @@ export default function HerramientaRevision({ origen = "revision", titulo = H.ti
           </div>
 
           <form
-            onSubmit={ultimo ? enviar : (e) => { e.preventDefault(); irAPaso(paso + 1); }}
+            ref={formRef}
+            onSubmit={ultimo ? enviar : siguiente}
             // Intro en un campo de los pasos 1 a 3 (p. ej. el buscador) no salta de paso: solo el botón.
             onKeyDown={(e) => { if (!ultimo && e.key === "Enter" && e.target.tagName === "INPUT") e.preventDefault(); }}
             noValidate
@@ -208,26 +227,28 @@ export default function HerramientaRevision({ origen = "revision", titulo = H.ti
                 transition={{ duration: 0.25 }}
               >
                 {actual.id === "cuotas" && (
-                  <PasoCuotas filas={filas} costes={ahorro.herramientas.map((h) => h.costeAnual)} onAnadirCatalogo={anadirCatalogo} onAnadirOtra={anadirOtra} onCambiar={cambiarFila} onQuitar={quitarFila} enfocarUid={enfocarUid} />
+                  <PasoCuotas filas={filas} costes={ahorro.herramientas.map((h) => h.costeAnual)} onAnadirCatalogo={anadirCatalogo} onAnadirOtra={anadirOtra} onCambiar={cambiarFila} onQuitar={quitarFila} enfocarUid={enfocarUid} errores={erroresPaso} />
                 )}
                 {actual.id === "horas" && (
-                  <PasoHoras horas={horas} onHoras={(k, v) => setHoras((h) => ({ ...h, [k]: v }))} otra={otra} onOtra={(c) => setOtra((o) => ({ ...o, ...c }))} sueldo={sueldo} onSueldo={setSueldo} horasDia={horasDia} onHorasDia={setHorasDia} eurosHora={valorHora} conSueldo={desdeSueldo !== null} />
+                  <PasoHoras horas={horas} onHoras={(k, v) => setHoras((h) => ({ ...h, [k]: v }))} otra={otra} onOtra={(c) => setOtra((o) => ({ ...o, ...c }))} sueldo={sueldo} onSueldo={setSueldo} horasDia={horasDia} onHorasDia={setHorasDia} eurosHora={valorHora} conSueldo={desdeSueldo !== null} errores={erroresPaso} />
                 )}
                 {actual.id === "negocio" && (
                   <div className="grid sm:grid-cols-2 gap-4 mt-4">
                     <div>
                       <label htmlFor="rv-sector" className={claseEtiqueta}>{H.pasoNegocio.sector}</label>
-                      <Selector id="rv-sector" value={sector} onChange={(e) => setSector(e.target.value)}>
+                      <Selector id="rv-sector" error={Boolean(erroresPaso.sector)} aria-required="true" aria-describedby={erroresPaso.sector ? "rv-error-sector" : undefined} value={sector} onChange={(e) => setSector(e.target.value)}>
                         <option value="">Elige…</option>
                         {CONFIG_CALCULADORA.sectores.map((s) => <option key={s.id} value={s.id}>{s.etiqueta}</option>)}
                       </Selector>
+                      <AvisoCampo id="rv-error-sector">{erroresPaso.sector}</AvisoCampo>
                     </div>
                     <div>
                       <label htmlFor="rv-tamano" className={claseEtiqueta}>{H.pasoNegocio.tamano}</label>
-                      <Selector id="rv-tamano" value={tamano} onChange={(e) => setTamano(e.target.value)}>
+                      <Selector id="rv-tamano" error={Boolean(erroresPaso.tamano)} aria-required="true" aria-describedby={erroresPaso.tamano ? "rv-error-tamano" : undefined} value={tamano} onChange={(e) => setTamano(e.target.value)}>
                         <option value="">Elige…</option>
                         {CONFIG_CALCULADORA.tamanos.map((s) => <option key={s.id} value={s.id}>{s.etiqueta}</option>)}
                       </Selector>
+                      <AvisoCampo id="rv-error-tamano">{erroresPaso.tamano}</AvisoCampo>
                     </div>
                     <div className="sm:col-span-2">
                       <label htmlFor="rv-odia" className={claseEtiqueta}>{H.pasoNegocio.tareaOdia} <span className="text-white/55">(opcional)</span></label>
