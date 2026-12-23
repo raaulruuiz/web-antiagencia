@@ -104,7 +104,7 @@ const CASOS = [
     imagen: "/casos/japones.webp",
     alt: "App para aprender japonés: temario por bloques como fundamentos y viajar por Japón, con Dot, el profesor de IA",
     descripcion:
-      "Una app para aprender japonés que se adapta en tiempo real a mi progreso. No es un curso programado: va cambiando según cómo avanzo. Tiene un profesor de IA con el que puedo hablar, que me corrige, me guía y es el que adapta todo el aprendizaje a mi ritmo.",
+      "Una app para aprender japonés que se adapta en tiempo real a mi progreso y a lo que quiero conseguir: hablar y leer, no escribir. No es un curso programado: va cambiando según cómo avanzo. Tiene un profesor de IA con el que puedo hablar, que me corrige, me guía y es el que adapta todo el aprendizaje a mi ritmo.",
     antes: ["Academia: de 70 a 110 € al mes", "Super Duolingo: unos 100 € al año", "Un temario igual para todos"],
     despues: ["Un profesor de IA con el que hablo", "Las lecciones se adaptan a mi progreso"],
     ahorroAnual: 900,
