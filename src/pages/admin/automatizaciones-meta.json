@@ -1,16 +1,5 @@
 [
   {
-    "id": "calendar-tareas",
-    "nombre": "Tareas de reuniones",
-    "descripcion": "Crea tareas en Notion para las reuniones y reuniones de venta del día desde Google Calendar. Se ejecuta cada día a las 06:00.",
-    "tipo": "cron",
-    "schedule": "Diario · 06:00",
-    "apps": [
-      "Google Calendar",
-      "Notion"
-    ]
-  },
-  {
     "id": "triaje-email",
     "nombre": "Triaje de email",
     "descripcion": "Marca automáticamente como leídos los emails de remitentes conocidos (DMARC, mailer-daemon, Skool, Circle) y los registra en Notion. Se ejecuta cada 10 minutos.",
@@ -77,16 +66,6 @@
     ]
   },
   {
-    "id": "renombrar-dia",
-    "nombre": "Renombrar entrada diaria",
-    "descripcion": "Renombra la entrada del día en Notion con la fecha de hoy. Se ejecuta cada día a las 03:00.",
-    "tipo": "cron",
-    "schedule": "Diario · 03:00",
-    "apps": [
-      "Notion"
-    ]
-  },
-  {
     "id": "meta-discord",
     "nombre": "Métricas Meta Ads diarias",
     "descripcion": "Obtiene las métricas del día directamente desde la API de Meta Ads (configuración de cuentas en Google Sheets) y las publica en Discord. Se ejecuta cada día a las 00:15.",
@@ -148,17 +127,6 @@
     ]
   },
   {
-    "id": "tracking-prospeccion-mensual",
-    "nombre": "Tracking prospección mensual",
-    "descripcion": "Agrega las métricas semanales de prospección en un resumen mensual y envía informe por email. Se ejecuta el día 1 de cada mes.",
-    "tipo": "cron",
-    "schedule": "Mensual · día 1",
-    "apps": [
-      "Notion",
-      "Gmail"
-    ]
-  },
-  {
     "id": "tracking-finanzas-trimestral",
     "nombre": "Tracking finanzas trimestral",
     "descripcion": "Agrega los datos financieros mensuales en un resumen trimestral y envía informe por email y Discord. Se ejecuta el día 1 de enero, abril, julio y octubre.",
@@ -176,29 +144,6 @@
     "descripcion": "Agrega las métricas mensuales de prospección en un resumen trimestral y envía informe por email. Se ejecuta el día 1 de enero, abril, julio y octubre.",
     "tipo": "cron",
     "schedule": "Trimestral · día 1",
-    "apps": [
-      "Notion",
-      "Gmail"
-    ]
-  },
-  {
-    "id": "tracking-finanzas-anual",
-    "nombre": "Tracking finanzas anual",
-    "descripcion": "Agrega los datos trimestrales en un resumen financiero anual y envía informe por email y Discord. Se ejecuta el 1 de enero.",
-    "tipo": "cron",
-    "schedule": "Anual · 1 enero",
-    "apps": [
-      "Notion",
-      "Gmail",
-      "Discord"
-    ]
-  },
-  {
-    "id": "tracking-prospeccion-anual",
-    "nombre": "Tracking prospección anual",
-    "descripcion": "Agrega las métricas trimestrales en un resumen anual de prospección y envía informe por email. Se ejecuta el 1 de enero.",
-    "tipo": "cron",
-    "schedule": "Anual · 1 enero",
     "apps": [
       "Notion",
       "Gmail"
