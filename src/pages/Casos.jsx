@@ -62,6 +62,18 @@ const CASOS = [
     notaAhorro: "El mismo que Anti-Agente, del que es la evolución, así que no lo sumo al total.",
   },
   {
+    id: "equipo-humano",
+    nombre: "Equipo de agentes de IA",
+    sustituye: "un equipo humano",
+    imagen: "/casos/equipo-humano.webp",
+    alt: "Ilustración de un equipo de tres personas: web, email marketing y anuncios",
+    descripcion:
+      "Sustituí un equipo de 3 personas que se encargaban de la web, el email marketing y los anuncios por agentes de IA que hacen el mismo trabajo, supervisados por mí.",
+    antes: ["1.500 € al mes por persona: 4.500 € al mes", "Coordinar y controlar a un equipo humano"],
+    despues: ["Va con las suscripciones que ya pago", "Un equipo que trabaja 24 horas sin parar"],
+    ahorroAnual: 54000,
+  },
+  {
     id: "grabador",
     nombre: "Grabador de pantalla",
     sustituye: "Loom",
@@ -417,7 +429,7 @@ export default function Casos() {
                 </h1>
                 <div className="space-y-4 text-lg sm:text-xl text-white/80 leading-relaxed mb-8">
                   <p>
-                    Antes de ofrecértelo a ti, lo probé conmigo y con mi equipo: siete herramientas hechas con IA que sustituyen programas por los
+                    Antes de ofrecértelo a ti, lo probé conmigo y con mi equipo: ocho herramientas hechas con IA que sustituyen programas por los
                     que pagaba cada mes.
                   </p>
                   <p>
