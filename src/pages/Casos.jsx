@@ -98,6 +98,19 @@ const CASOS = [
     ahorroAnual: 1380,
   },
   {
+    id: "japones",
+    nombre: "App para aprender japonés",
+    sustituye: "Duolingo o una academia",
+    imagen: "/casos/japones.webp",
+    alt: "App para aprender japonés: temario por bloques como fundamentos y viajar por Japón, con Dot, el profesor de IA",
+    descripcion:
+      "Una app para aprender japonés que se adapta en tiempo real a mi progreso. No es un curso programado: va cambiando según cómo avanzo. Tiene un profesor de IA con el que puedo hablar, que me corrige, me guía y es el que adapta todo el aprendizaje a mi ritmo.",
+    antes: ["Academia: de 70 a 110 € al mes", "Super Duolingo: unos 100 € al año", "Un temario igual para todos"],
+    despues: ["Un profesor de IA con el que hablo", "Las lecciones se adaptan a mi progreso"],
+    ahorroAnual: 900,
+    notaAhorro: "Frente a una academia con 2 horas de clase a la semana (unos 90 € al mes, de septiembre a junio). Frente a Duolingo serían unos 100 € al año.",
+  },
+  {
     id: "apps-shopify",
     nombre: "Apps a medida para Shopify",
     sustituye: "las apps de pago de la tienda",
@@ -405,7 +418,7 @@ export default function Casos() {
                 </h1>
                 <div className="space-y-4 text-lg sm:text-xl text-white/80 leading-relaxed mb-8">
                   <p>
-                    Antes de ofrecértelo a ti, lo probé conmigo y con mi equipo: seis herramientas hechas con IA que sustituyen programas por los
+                    Antes de ofrecértelo a ti, lo probé conmigo y con mi equipo: siete herramientas hechas con IA que sustituyen programas por los
                     que pagaba cada mes.
                   </p>
                   <p>
