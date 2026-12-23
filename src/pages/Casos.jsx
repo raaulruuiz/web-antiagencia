@@ -115,11 +115,10 @@ const CASOS = [
     nombre: "Apps a medida para Shopify",
     sustituye: "las apps de pago de la tienda",
     cliente: true,
-    clientes: true,
     imagen: "/casos/apps-shopify.webp",
     alt: "Lista de 14 apps de Shopify desinstaladas en la tienda de un cliente: regalos, descuentos, muestras de color, carrito, colecciones y más",
     descripcion:
-      "Desarrollo apps a medida para tiendas Shopify que sustituyen las apps que ya pagan cada mes: regalos con la compra, descuentos, muestras de color, carrito deslizante, colecciones automáticas… Lo he hecho para varias tiendas. En la imagen, las 14 apps que dejó de pagar una de ellas.",
+      "Apps a medida para una tienda Shopify que sustituyen las apps que pagaba cada mes: regalos con la compra, descuentos, muestras de color, carrito deslizante, colecciones automáticas… En la imagen, las 14 apps que dejó de pagar.",
     antes: ["14 apps de pago: unos 193 € al mes", "Cada app con su cuota, sus límites y su código en la tienda"],
     despues: ["Funciones a medida, hechas para esa tienda", "Sin cuotas por app"],
     ahorroAnual: 2300,
