@@ -3,9 +3,9 @@
 // Marcadores {gastoAnual}, {ahorroMin}, {ahorroMax}, {horasAnuales}, {valorHoras}, {nombreTareaTop}: se rellenan en código.
 export const TEXTOS_REVISION = {
   meta: {
-    titulo: "Revisión de cuotas y horas gratis | Antiagencia",
+    titulo: "Antiagencia | Desarrollo con IA para empresas",
     descripcion:
-      "Suma lo que pagas en apps y cuotas y las horas que se te van en tareas a mano. Mira cuánto podrías dejar de pagar con herramientas a medida que son tuyas.",
+      "Creamos herramientas a medida con IA para que tu empresa ahorre horas de trabajo y deje de pagar programas que no necesita.",
   },
   hero: {
     antetitulo: "¿Cuántas apps pagas al mes?",
