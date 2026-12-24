@@ -112,6 +112,8 @@ describe('MailerLite', () => {
     const base = { fase: 'presupuesto', email: 'Ana@Ejemplo.es', ref: 'ref42', nombre: '  Ana\nLópez ', telefono: '600 123 456' };
     assert.deepEqual(validarPeticion(base).datos, { fase: 'presupuesto', email: 'ana@ejemplo.es', ref: 'ref42', nombre: 'Ana López', telefono: '600123456', origen: 'gracias' });
     assert.deepEqual(validarPeticion({ ...base, ref: '' }), { error: 'ref' });
+    // Sin revisión (/recurso-dot): vale sin ref si acepta la privacidad.
+    assert.deepEqual(validarPeticion({ ...base, ref: '', acepta: true, origen: 'recurso-dot' }).datos, { fase: 'presupuesto', email: 'ana@ejemplo.es', ref: '', nombre: 'Ana López', telefono: '600123456', origen: 'recurso-dot' });
     assert.deepEqual(validarPeticion({ ...base, nombre: ' ' }), { error: 'nombre' });
     assert.deepEqual(validarPeticion({ ...base, telefono: '123' }), { error: 'telefono' });
     assert.deepEqual(validarPeticion({ ...base, email: 'no' }), { error: 'email' });
@@ -415,6 +417,34 @@ describe('handler', () => {
       const r = await llamar(PRESU);
       assert.deepEqual(r.cuerpo, { ok: true, prueba: true });
       assert.match(llamadas[0].cuerpo.subject, /^PRUEBA · NUEVA SOLICITUD DE PRESUPUESTO/);
+    });
+
+    describe('sin revisión (/recurso-dot)', () => {
+      const SIN = { fase: 'presupuesto', email: 'ana@ejemplo.es', acepta: true, nombre: 'Ana', telefono: '600 123 456', origen: 'recurso-dot' };
+
+      test('email nuevo: se crea en «Pidió presupuesto» con nombre y teléfono', async () => {
+        respuestas[`${SUB}/ana%40ejemplo.es`] = respuesta(404);
+        const r = await llamar(SIN);
+        assert.deepEqual([r.statusCode, r.cuerpo], [200, { ok: true }]);
+        assert.deepEqual(llamadas.map((l) => `${l.metodo} ${l.url.replace(SUB, '')}`), ['GET /ana%40ejemplo.es', 'POST ']);
+        assert.deepEqual(llamadas[1].cuerpo, { email: 'ana@ejemplo.es', fields: { name: 'Ana', phone: '600123456', revision_origen: 'recurso-dot' }, groups: ['182583916586075220'] });
+      });
+
+      test('email que ya existe: no toca la ficha y avisa a Raúl por email', async () => {
+        respuestas[`${SUB}/ana%40ejemplo.es`] = ficha({ fields: {} });
+        const r = await llamar(SIN);
+        assert.deepEqual([r.statusCode, r.cuerpo], [200, { ok: true }]);
+        assert.ok(llamadas.filter((l) => l.url.includes('mailerlite')).every((l) => l.metodo === 'GET'));
+        const aviso = llamadas.find((l) => l.url.includes('resend'));
+        assert.equal(aviso.cuerpo.to, 'raul@antiagencia.es');
+        assert.match(aviso.cuerpo.subject, /desde recurso-dot, sin revisión/);
+      });
+
+      test('sin aceptar la privacidad → 400 ref', async () => {
+        const r = await llamar({ ...SIN, acepta: false });
+        assert.deepEqual([r.statusCode, r.cuerpo], [400, { error: 'ref' }]);
+        assert.equal(llamadas.length, 0);
+      });
     });
 
     test('aviso de respaldo con los datos de la revisión', () => {

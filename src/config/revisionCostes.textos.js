@@ -123,6 +123,9 @@ export const TEXTOS_REVISION = {
       paginaTitulo: "Pide tu presupuesto",
       paginaIntro: "Con tu revisión ya sé por dónde se te va el dinero. Ahora te digo el número exacto y lo que te puedes quitar.",
       paginaSinDatos: "Este enlace no trae tu email. Rellena el form, mira tus números y pide el presupuesto desde ahí.",
+      // Sin revisión (p. ej. /recurso-dot): el form pide también el email y la privacidad.
+      email: "Tu email",
+      notaSinRevision: "El teléfono solo lo uso para llamarte. El presupuesto te llega por email.",
     },
     avisoEmail: "Te he mandado el informe a tu email. Si no lo ves, mira en promociones o en spam.",
     avisoSinEmail: "No he podido mandarte el informe por email. Haz una captura de esta pantalla y, si pides presupuesto, te lo paso cuando te llame.",
