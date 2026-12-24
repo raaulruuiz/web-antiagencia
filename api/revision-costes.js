@@ -61,6 +61,7 @@ async function mailerLite(metodo, ruta, cuerpo) {
 async function pedirPresupuesto(datos, res) {
   const grupoPresupuesto = process.env.MAILERLITE_GRUPO_PRESUPUESTO || GRUPO_PRESUPUESTO;
   const ficha = await mailerLite('GET', `/subscribers/${encodeURIComponent(datos.email)}`);
+  if (!datos.ref) return pedirPresupuestoSinRevision(datos, ficha, grupoPresupuesto, res);
   if (ficha.status === 404) return res.status(400).json({ error: 'ref' });
   if (!ficha.ok || !ficha.datos?.id) return res.status(502).json({ error: 'mailerlite' });
   const campos = ficha.datos.fields || {};
@@ -83,6 +84,24 @@ async function pedirPresupuesto(datos, res) {
     if (!fuera.ok && fuera.status !== 404) console.error('revision-costes: no se pudo sacar del grupo de revisión', fuera.status);
   }
   return res.status(200).json({ ok: true });
+}
+
+// Sin revisión (p. ej. /recurso-dot) nada prueba que el email sea suyo, así que no se toca una ficha que ya existe:
+// si es nuevo, se crea con nombre y teléfono en «Pidió presupuesto» (su webhook avisa a Raúl);
+// si ya estaba en MailerLite, solo se avisa a Raúl por email.
+async function pedirPresupuestoSinRevision(datos, ficha, grupoPresupuesto, res) {
+  if (ficha.status === 404) {
+    const alta = await mailerLite('POST', '/subscribers', {
+      email: datos.email,
+      fields: { name: datos.nombre, phone: datos.telefono, revision_origen: datos.origen },
+      groups: [String(grupoPresupuesto)],
+    });
+    return alta.ok ? res.status(200).json({ ok: true }) : res.status(502).json({ error: 'mailerlite' });
+  }
+  if (!ficha.ok) return res.status(502).json({ error: 'mailerlite' });
+  const aviso = construirAvisoPresupuesto(datos, ficha.datos?.fields || {});
+  const enviado = await enviarEmail({ to: RAUL, reply_to: datos.email, subject: aviso.asunto, html: aviso.html, text: aviso.texto });
+  return enviado ? res.status(200).json({ ok: true }) : res.status(502).json({ error: 'aviso' });
 }
 
 async function enviarEmail(mensaje) {

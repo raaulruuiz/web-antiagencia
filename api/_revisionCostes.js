@@ -104,9 +104,10 @@ export function validarPeticion(cuerpo) {
   const email = validarEmail(cuerpo.email);
   if (!email) return { error: 'email' };
   // Pedir presupuesto: ya aceptó la privacidad al dejar el email; la ref prueba que la revisión es suya.
+  // Sin revisión (p. ej. /recurso-dot) no hay ref: entonces tiene que aceptar la privacidad aquí.
   if (fase === 'presupuesto') {
     const ref = limpiarRef(cuerpo.ref);
-    if (!ref) return { error: 'ref' };
+    if (!ref && cuerpo.acepta !== true) return { error: 'ref' };
     const nombre = texto(cuerpo.nombre, MAX_NOMBRE);
     if (!nombre) return { error: 'nombre' };
     const telefono = validarTelefono(cuerpo.telefono);
@@ -286,14 +287,16 @@ export function construirAvisoPresupuesto(datos, campos = {}) {
     ['Nombre', datos.nombre],
     ['Teléfono', datos.telefono],
     ['Email', datos.email],
-    ['Ref', datos.ref],
+    ['Ref', datos.ref || '—'],
+    ['Origen', datos.origen || '—'],
     ['Gasto anual', campos.revision_gasto_anual != null ? euros(campos.revision_gasto_anual) : '—'],
     ['Ahorro anual', campos.revision_ahorro_min != null ? `${euros(campos.revision_ahorro_min)} – ${euros(campos.revision_ahorro_max ?? 0)}` : '—'],
     ['Horas a mano al año', campos.revision_horas_anuales != null ? formatoNumero(campos.revision_horas_anuales) : '—'],
     ['Sector', campos.revision_sector || '—'],
     ['Detalle', campos.revision_detalle || '—'],
   ];
-  const asunto = `NUEVA SOLICITUD DE PRESUPUESTO · ${datos.nombre} · ${datos.telefono} (ya lo había pedido antes)`;
+  const motivo = datos.ref ? 'ya lo había pedido antes' : `desde ${datos.origen || 'la web'}, sin revisión`;
+  const asunto = `NUEVA SOLICITUD DE PRESUPUESTO · ${datos.nombre} · ${datos.telefono} (${motivo})`;
   const html = '<table cellpadding="4" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:14px">'
     + filas.map(([k, x]) => `<tr><td style="border:1px solid #ddd"><strong>${escapar(k)}</strong></td><td style="border:1px solid #ddd">${escapar(x)}</td></tr>`).join('')
     + '</table>';
