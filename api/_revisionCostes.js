@@ -102,11 +102,12 @@ export function validarPeticion(cuerpo) {
   const { fase } = cuerpo;
   if (fase !== 'alta' && fase !== 'revision' && fase !== 'presupuesto') return { error: 'fase' };
   const email = validarEmail(cuerpo.email);
-  if (!email) return { error: 'email' };
   // Pedir presupuesto: ya aceptó la privacidad al dejar el email; la ref prueba que la revisión es suya.
-  // Sin revisión (p. ej. /recurso-dot) no hay ref: entonces tiene que aceptar la privacidad aquí.
+  // Sin revisión (p. ej. /recurso-dot) no hay ref: acepta la privacidad al enviar, y el email es opcional
+  // (solo viene si el enlace lo trae; el form solo pide nombre y teléfono).
   if (fase === 'presupuesto') {
     const ref = limpiarRef(cuerpo.ref);
+    if (ref && !email) return { error: 'email' };
     if (!ref && cuerpo.acepta !== true) return { error: 'ref' };
     const nombre = texto(cuerpo.nombre, MAX_NOMBRE);
     if (!nombre) return { error: 'nombre' };
@@ -114,6 +115,7 @@ export function validarPeticion(cuerpo) {
     if (!telefono) return { error: 'telefono' };
     return { datos: { fase, email, ref, nombre, telefono, origen: texto(cuerpo.origen) || 'gracias' } };
   }
+  if (!email) return { error: 'email' };
   if (cuerpo.acepta !== true) return { error: 'acepta' };
   if (fase === 'alta') return { datos: { fase, email, origen: texto(cuerpo.origen) || 'revision', utm: limpiarUtm(cuerpo.utm) } };
   const resumen = normalizarResumen(cuerpo.resumen);
@@ -286,7 +288,7 @@ export function construirAvisoPresupuesto(datos, campos = {}) {
   const filas = [
     ['Nombre', datos.nombre],
     ['Teléfono', datos.telefono],
-    ['Email', datos.email],
+    ['Email', datos.email || '—'],
     ['Ref', datos.ref || '—'],
     ['Origen', datos.origen || '—'],
     ['Gasto anual', campos.revision_gasto_anual != null ? euros(campos.revision_gasto_anual) : '—'],

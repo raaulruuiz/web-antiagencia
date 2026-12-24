@@ -440,6 +440,22 @@ describe('handler', () => {
         assert.match(aviso.cuerpo.subject, /desde recurso-dot, sin revisión/);
       });
 
+      test('sin email (desde el PDF): solo avisa a Raúl, sin tocar MailerLite', async () => {
+        const { email: _fuera, ...sinEmail } = SIN;
+        const r = await llamar(sinEmail);
+        assert.deepEqual([r.statusCode, r.cuerpo], [200, { ok: true }]);
+        assert.equal(llamadas.filter((l) => l.url.includes('mailerlite')).length, 0);
+        const aviso = llamadas.find((l) => l.url.includes('resend'));
+        assert.equal(aviso.cuerpo.to, 'raul@antiagencia.es');
+        assert.equal(aviso.cuerpo.reply_to, undefined);
+        assert.match(aviso.cuerpo.text, /Email: —/);
+      });
+
+      test('con ref pero sin email → 400 email', async () => {
+        const r = await llamar({ fase: 'presupuesto', ref: 'abc', nombre: 'Ana', telefono: '600123456' });
+        assert.deepEqual([r.statusCode, r.cuerpo], [400, { error: 'email' }]);
+      });
+
       test('sin aceptar la privacidad → 400 ref', async () => {
         const r = await llamar({ ...SIN, acepta: false });
         assert.deepEqual([r.statusCode, r.cuerpo], [400, { error: 'ref' }]);
