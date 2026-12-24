@@ -60,6 +60,8 @@ async function mailerLite(metodo, ruta, cuerpo) {
 // Orden: datos primero (para que el webhook ya los lleve), luego el grupo nuevo, luego fuera del de revisión.
 async function pedirPresupuesto(datos, res) {
   const grupoPresupuesto = process.env.MAILERLITE_GRUPO_PRESUPUESTO || GRUPO_PRESUPUESTO;
+  // Sin email (p. ej. /recurso-dot abierto desde el PDF): no hay ficha que crear; solo se avisa a Raúl.
+  if (!datos.email) return avisarSinEmail(datos, res);
   const ficha = await mailerLite('GET', `/subscribers/${encodeURIComponent(datos.email)}`);
   if (!datos.ref) return pedirPresupuestoSinRevision(datos, ficha, grupoPresupuesto, res);
   if (ficha.status === 404) return res.status(400).json({ error: 'ref' });
@@ -104,6 +106,12 @@ async function pedirPresupuestoSinRevision(datos, ficha, grupoPresupuesto, res) 
   return enviado ? res.status(200).json({ ok: true }) : res.status(502).json({ error: 'aviso' });
 }
 
+async function avisarSinEmail(datos, res) {
+  const aviso = construirAvisoPresupuesto(datos);
+  const enviado = await enviarEmail({ to: RAUL, subject: aviso.asunto, html: aviso.html, text: aviso.texto });
+  return enviado ? res.status(200).json({ ok: true }) : res.status(502).json({ error: 'aviso' });
+}
+
 async function enviarEmail(mensaje) {
   if (!process.env.RESEND_API_KEY) return false;
   try {
@@ -141,7 +149,7 @@ export default async function handler(req, res) {
     if (!prueba) return pedirPresupuesto(datos, res);
     // Borrador de Vercel: sin MailerLite, el aviso sale por email marcado como prueba.
     const aviso = construirAvisoPresupuesto(datos);
-    await enviarEmail({ to: RAUL, reply_to: datos.email, subject: `PRUEBA · ${aviso.asunto}`, html: aviso.html, text: aviso.texto });
+    await enviarEmail({ to: RAUL, ...(datos.email && { reply_to: datos.email }), subject: `PRUEBA · ${aviso.asunto}`, html: aviso.html, text: aviso.texto });
     return res.status(200).json({ ok: true, prueba: true });
   }
   if (!prueba && !(await altaMailerLite(datos))) return res.status(502).json({ error: 'mailerlite' });

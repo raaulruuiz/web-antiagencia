@@ -2,16 +2,15 @@ import React, { useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowDown, FileDown } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import FooterMinimal from "@/components/landing/FooterMinimal";
 import FormPresupuesto from "@/components/revision/FormPresupuesto";
-import { Antetitulo, ESTILOS, Marco, claseBoton, claseBotonSec, desplazarA, rubik, sinMovimiento } from "@/components/revision/comun";
+import { Antetitulo, ESTILOS, Marco, claseBoton, desplazarA, rubik, sinMovimiento } from "@/components/revision/comun";
 
 // Landing /recurso-dot: a donde lleva el CTA de la guía en PDF del panel (Antiagencia OS y Dot).
 // Mismo aspecto que /calculadora. El presupuesto usa el mismo form que /revision/gracias, sin revisión
-// (pide email y privacidad) y con origen «recurso-dot». Si el enlace trae ?e=email, lo rellena.
+// (solo nombre y teléfono) y con origen «recurso-dot». Si el enlace trae ?e=email, lo manda con la petición.
 const URL = "https://antiagencia.es/recurso-dot";
-const PDF = "/recursos/panel-dot.pdf";
 
 const aparecer = (retraso = 0) =>
   sinMovimiento()
@@ -79,10 +78,6 @@ export default function RecursoDot() {
                   Pedir presupuesto
                   <ArrowDown aria-hidden="true" className="w-5 h-5" />
                 </button>
-                <a href={PDF} target="_blank" rel="noopener" className={`${claseBotonSec} w-full sm:w-auto min-h-[48px]`}>
-                  <FileDown aria-hidden="true" className="w-5 h-5" />
-                  Descargar la guía (PDF)
-                </a>
               </div>
             </motion.div>
           </section>
