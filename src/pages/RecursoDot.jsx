@@ -64,7 +64,7 @@ export default function RecursoDot() {
               </h1>
               <div className="space-y-4 text-lg sm:text-xl text-white/80 leading-relaxed mb-7 max-w-3xl">
                 <p>
-                  Yo llevo mi negocio desde mi propio panel, Antiagencia OS. Ahí trabajan varios agentes de IA, coordinados por Dot, que se reparten el trabajo con tarjetas de tareas.
+                  Yo llevo mi negocio desde mi propio panel, Antiagencia OS. Ahí trabajan varios agentes de IA, como Dot, que se reparten el trabajo con tarjetas de tareas.
                 </p>
                 <p>
                   Todo se conecta por MCP: conecto las apps que uso (email, calendario, Instagram, facturación…) y cualquier agente puede usarlas.
