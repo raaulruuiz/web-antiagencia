@@ -11,6 +11,8 @@ export const TOPE_EUROS = 10_000_000;
 export const TOPE_HORAS = 100_000;
 export const TOPE_EUROS_HORA = 10_000;
 export const URL_PRESUPUESTO = 'https://antiagencia.es/revision/presupuesto';
+export const URL_PERMISO = 'https://antiagencia.es/revision/permiso';
+export const VERSION_PERMISOS = TEXTOS_REVISION.herramienta.pasoEmail.permisos.version;
 // Texto con la lista de herramientas y tareas para MailerLite (campo revision_detalle).
 export const MAX_DETALLE = 1000;
 export const MAX_NOMBRE = 80;
@@ -96,11 +98,19 @@ export function validarTelefono(t) {
   return (s.startsWith('+') ? '+' : '') + cifras;
 }
 
+// Permisos opcionales de la casilla: 'si', 'no' o 'desconocido'. Solo vale lo contestado con el texto vigente:
+// una pestaña vieja o una llamada sin versión queda en 'desconocido', nunca en 'si'.
+export function leerPermisos(cuerpo) {
+  const vigente = cuerpo.versionPermisos === VERSION_PERMISOS;
+  const leer = (v) => (vigente && typeof v === 'boolean' ? (v ? 'si' : 'no') : 'desconocido');
+  return { comercial: leer(cuerpo.comercial), newsletter: leer(cuerpo.newsletter), version: vigente ? VERSION_PERMISOS : '' };
+}
+
 // Devuelve { error } o { datos } con todo ya validado y recortado.
 export function validarPeticion(cuerpo) {
   if (!cuerpo || typeof cuerpo !== 'object' || Array.isArray(cuerpo)) return { error: 'cuerpo' };
   const { fase } = cuerpo;
-  if (fase !== 'alta' && fase !== 'revision' && fase !== 'presupuesto') return { error: 'fase' };
+  if (fase !== 'alta' && fase !== 'revision' && fase !== 'presupuesto' && fase !== 'retirar') return { error: 'fase' };
   const email = validarEmail(cuerpo.email);
   // Pedir presupuesto: ya aceptó la privacidad al dejar el email; la ref prueba que la revisión es suya.
   // Sin revisión (p. ej. /recurso-dot) no hay ref: acepta la privacidad al enviar, y el email es opcional
@@ -116,12 +126,17 @@ export function validarPeticion(cuerpo) {
     return { datos: { fase, email, ref, nombre, telefono, origen: texto(cuerpo.origen) || 'gracias' } };
   }
   if (!email) return { error: 'email' };
+  // Retirar el permiso comercial: la ref prueba que el enlace es suyo.
+  if (fase === 'retirar') {
+    const ref = limpiarRef(cuerpo.ref);
+    return ref ? { datos: { fase, email, ref } } : { error: 'ref' };
+  }
   if (cuerpo.acepta !== true) return { error: 'acepta' };
-  if (fase === 'alta') return { datos: { fase, email, origen: texto(cuerpo.origen) || 'revision', utm: limpiarUtm(cuerpo.utm) } };
+  if (fase === 'alta') return { datos: { fase, email, origen: texto(cuerpo.origen) || 'revision', utm: limpiarUtm(cuerpo.utm), permisos: leerPermisos(cuerpo) } };
   const resumen = normalizarResumen(cuerpo.resumen);
   if (!resumen) return { error: 'resumen' };
   // Desde dic-2026 la landing manda todo de una vez (fase «revision»): el origen viene aquí. «alta» se mantiene por compatibilidad.
-  return { datos: { fase, email, ref: limpiarRef(cuerpo.ref), origen: texto(cuerpo.origen) || 'revision', utm: limpiarUtm(cuerpo.utm), resumen } };
+  return { datos: { fase, email, ref: limpiarRef(cuerpo.ref), origen: texto(cuerpo.origen) || 'revision', utm: limpiarUtm(cuerpo.utm), permisos: leerPermisos(cuerpo), resumen } };
 }
 
 const redondear = (n) => (n == null ? null : Math.round(n));
@@ -158,8 +173,51 @@ export function detalleRevision(r, max = MAX_DETALLE) {
   return todo.length <= max ? todo : `${todo.slice(0, max - 1).trimEnd()}…`;
 }
 
-export function cuerpoMailerLite(datos, grupo) {
-  return { email: datos.email, groups: [String(grupo)], fields: camposMailerLite(datos) };
+// Lo contestado en ESTA revisión (revision_*, se pisa cada vez) y, aparte, el permiso que sigue vigente
+// (permiso_*, solo se escribe al dar un sí): no marcar hoy no borra un permiso anterior, ni lo hereda esta revisión.
+export function camposPermisos(datos, fecha) {
+  const { comercial, newsletter, version } = datos.permisos;
+  const prueba = [fecha, `texto ${version}`, `origen ${datos.origen}`, `ref ${datos.ref || '-'}`].join(' · ');
+  return {
+    revision_comercial: comercial,
+    revision_newsletter: newsletter,
+    revision_permisos_fecha: fecha,
+    revision_permisos_version: version || '-',
+    ...(comercial === 'si' && { permiso_comercial: 'si', permiso_comercial_prueba: prueba }),
+    ...(newsletter === 'si' && { permiso_newsletter_prueba: prueba }),
+  };
+}
+
+// La newsletter diaria va a todos los suscriptores activos de MailerLite. Por eso quien no la pide se guarda como
+// «unconfirmed» y sin grupo: queda su ficha, pero no recibe ni la bienvenida ni la newsletter.
+export function altaNueva(datos, grupo, fecha) {
+  const quiere = datos.permisos.newsletter === 'si';
+  return {
+    email: datos.email,
+    status: quiere ? 'active' : 'unconfirmed',
+    ...(quiere && { groups: [String(grupo)] }),
+    fields: { ...camposMailerLite(datos), ...camposPermisos(datos, fecha) },
+  };
+}
+
+// Quien ya estaba: solo campos. El estado cambia únicamente de «unconfirmed» a «active» si pide la newsletter;
+// las bajas se respetan siempre y un activo sigue como estaba (sus permisos anteriores son independientes).
+export function cambiosFicha(datos, estado, fecha) {
+  return {
+    ...(estado === 'unconfirmed' && datos.permisos.newsletter === 'si' && { status: 'active' }),
+    fields: { ...camposMailerLite(datos), ...camposPermisos(datos, fecha) },
+  };
+}
+
+const TEXTO_PERMISO = { si: 'SÍ', no: 'NO', retirado: 'RETIRADO' };
+export const textoPermiso = (v) => TEXTO_PERMISO[v] || 'DESCONOCIDO';
+
+// Permiso comercial en vigor según la ficha, con su prueba.
+export function permisoVigente(campos = {}) {
+  const v = campos.permiso_comercial;
+  if (v === 'si') return `SÍ (${campos.permiso_comercial_prueba || 'sin prueba'})`;
+  if (v === 'retirado') return `RETIRADO (${campos.permiso_comercial_retirado || 'sin fecha'})`;
+  return 'NO CONSTA';
 }
 
 const FORMATO_NUMERO = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' });
@@ -201,6 +259,10 @@ export function rellenar(plantilla, valores) {
     .trim();
 }
 
+export function urlPermiso(email, ref) {
+  return `${URL_PERMISO}?${new URLSearchParams({ e: email, r: ref })}`;
+}
+
 // Enlace del informe, el PDF y la bienvenida: abre el formulario de presupuesto con su email y su ref.
 export function urlPresupuesto(email, ref, origen = 'informe') {
   const q = new URLSearchParams({ origen });
@@ -224,7 +286,7 @@ function tablaTexto(titulo, filas) {
   return filas.length ? `\n${titulo}\n${filas.map((f) => `- ${f[0]}: ${f[1]}`).join('\n')}\n` : '';
 }
 
-export function construirInforme(resumen, ref, textos = TEXTOS_REVISION.informe, { conPdf = false, email = '' } = {}) {
+export function construirInforme(resumen, ref, textos = TEXTOS_REVISION.informe, { conPdf = false, email = '', comercial = false } = {}) {
   // {pdf} solo tiene valor si el PDF va adjunto: si no, la frase que lo menciona desaparece.
   const valores = { ...valoresMarcadores(resumen), pdf: conPdf ? 'adjunto' : '' };
   const parrafos = (textos.parrafos || []).map((p) => rellenar(p, valores)).filter(Boolean);
@@ -232,6 +294,7 @@ export function construirInforme(resumen, ref, textos = TEXTOS_REVISION.informe,
   const cta = rellenar(textos.cta, valores) || 'Pedir presupuesto';
   const despedida = rellenar(textos.despedida, valores);
   const url = urlPresupuesto(email, ref);
+  const permiso = comercial && email && ref && textos.permiso ? { texto: textos.permiso, url: urlPermiso(email, ref) } : null;
   const herramientas = [...resumen.herramientas].sort(porMayor('costeAnual')).slice(0, 8).map((h) => [h.nombre, `${euros(h.costeAnual)}/año`]);
   const tareas = [...resumen.tareas].sort(porMayor('horasAnuales')).slice(0, 5).map((t) => [t.nombre, `${formatoNumero(t.horasAnuales)} h/año`]);
 
@@ -245,6 +308,7 @@ export function construirInforme(resumen, ref, textos = TEXTOS_REVISION.informe,
     + tablaHtml('Tus herramientas más caras', ['Herramienta', 'Coste'], herramientas)
     + tablaHtml('Lo que más horas te quita', ['Tarea', 'Horas'], tareas)
     + (despedida ? `<p style="margin:28px 0 0">${escapar(despedida)}</p>` : '')
+    + (permiso ? `<p style="margin:28px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#555555">${escapar(permiso.texto)}: <a href="${escapar(permiso.url)}" style="color:#555555">quitar el permiso</a>.</p>` : '')
     + '</div></body></html>';
 
   const textoPlano = [
@@ -252,17 +316,29 @@ export function construirInforme(resumen, ref, textos = TEXTOS_REVISION.informe,
     `${cta}: ${url}`,
     tablaTexto('Tus herramientas más caras', herramientas) + tablaTexto('Lo que más horas te quita', tareas),
     despedida,
+    permiso ? `${permiso.texto}: ${permiso.url}` : '',
   ].map((b) => b.trim()).filter(Boolean).join('\n\n');
 
   return { asunto, html, texto: textoPlano };
 }
 
+const ESTADOS = { active: 'Activo', unconfirmed: 'Sin newsletter', unsubscribed: 'De baja (no se reactiva)', bounced: 'Rebotado (no se reactiva)', junk: 'Marcó spam (no se reactiva)' };
+
 // Copia para Raúl cuando alguien entra en la lista: todo el resumen, sin adornos.
 // El asunto empieza distinto que el de «pidió presupuesto» para distinguirlos de un vistazo.
-export function construirAviso(email, ref, resumen) {
+// permisos: lo contestado en esta revisión; ficha: { estado, campos } de MailerLite antes de guardarla (si ya existía).
+export function construirAviso(email, ref, resumen, { permisos = {}, fecha = '', origen = '', ficha = null } = {}) {
   const v = (n, f) => (n == null ? '—' : f(n));
   const filas = [
     ['Email', email],
+    ['Tipo', 'Alta en la calculadora (no es una solicitud de presupuesto)'],
+    ['Contacto comercial (esta revisión)', textoPermiso(permisos.comercial)],
+    ['Newsletter (esta revisión)', textoPermiso(permisos.newsletter)],
+    ['Prueba', [fecha, `texto ${permisos.version || 'desconocido'}`, `origen ${origen || '—'}`].filter(Boolean).join(' · ')],
+    ...(ficha ? [
+      ['Ya estaba en MailerLite', ESTADOS[ficha.estado] || ficha.estado || '—'],
+      ['Permiso comercial de antes', permisoVigente(ficha.campos)],
+    ] : []),
     ['Ref', ref || '—'],
     ['Sector', resumen.sector || '—'],
     ['Tamaño', resumen.tamano || '—'],
@@ -284,13 +360,14 @@ export function construirAviso(email, ref, resumen) {
 }
 
 // Respaldo: si ya estaba en «Pidió presupuesto», MailerLite no vuelve a avisar (solo avisa al entrar), así que avisa la web.
-export function construirAvisoPresupuesto(datos, campos = {}) {
+export function construirAvisoPresupuesto(datos, campos = {}, { repetido = true } = {}) {
   const filas = [
     ['Nombre', datos.nombre],
     ['Teléfono', datos.telefono],
     ['Email', datos.email || '—'],
     ['Ref', datos.ref || '—'],
     ['Origen', datos.origen || '—'],
+    ['Contacto comercial', permisoVigente(campos)],
     ['Gasto anual', campos.revision_gasto_anual != null ? euros(campos.revision_gasto_anual) : '—'],
     ['Ahorro anual', campos.revision_ahorro_min != null ? `${euros(campos.revision_ahorro_min)} – ${euros(campos.revision_ahorro_max ?? 0)}` : '—'],
     ['Horas a mano al año', campos.revision_horas_anuales != null ? formatoNumero(campos.revision_horas_anuales) : '—'],
@@ -298,9 +375,14 @@ export function construirAvisoPresupuesto(datos, campos = {}) {
     ['Detalle', campos.revision_detalle || '—'],
   ];
   const motivo = datos.ref ? 'ya lo había pedido antes' : `desde ${datos.origen || 'la web'}, sin revisión`;
-  const asunto = `NUEVA SOLICITUD DE PRESUPUESTO · ${datos.nombre} · ${datos.telefono} (${motivo})`;
+  const asunto = `NUEVA SOLICITUD DE PRESUPUESTO · ${datos.nombre} · ${datos.telefono}${repetido || !datos.ref ? ` (${motivo})` : ' · Revisión de cuotas'}`;
   const html = '<table cellpadding="4" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:14px">'
     + filas.map(([k, x]) => `<tr><td style="border:1px solid #ddd"><strong>${escapar(k)}</strong></td><td style="border:1px solid #ddd">${escapar(x)}</td></tr>`).join('')
     + '</table>';
   return { asunto: texto(asunto, 200), html, texto: filas.map(([k, x]) => `${k}: ${x}`).join('\n') };
+}
+
+export function construirAvisoRetirada(email, fecha) {
+  const t = `${email} ha retirado el permiso de contacto comercial el ${fecha}. No le escribas sobre su revisión ni le propongas mejoras. Lo demás (newsletter, presupuesto) sigue igual.`;
+  return { asunto: `PERMISO RETIRADO · ${email}`, html: `<p style="font-family:Arial,Helvetica,sans-serif;font-size:14px">${escapar(t)}</p>`, texto: t };
 }

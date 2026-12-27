@@ -89,6 +89,7 @@ const Calculadora = lazy(() => import('./pages/Calculadora'));
 const RecursoDot = lazy(() => import('./pages/RecursoDot'));
 const RevisionGracias = lazy(() => import('./pages/RevisionGracias'));
 const RevisionPresupuesto = lazy(() => import('./pages/RevisionPresupuesto'));
+const RevisionPermiso = lazy(() => import('./pages/RevisionPermiso'));
 import { supabase } from '@/lib/supabaseClient';
 
 import { trackPageView } from './lib/pageTracker';
@@ -282,6 +283,7 @@ const AuthenticatedApp = () => {
       <Route path="/recurso-dot" element={<PixelLayout><RecursoDot /></PixelLayout>} />
       <Route path="/revision/gracias" element={<RevisionGracias />} />
       <Route path="/revision/presupuesto" element={<RevisionPresupuesto />} />
+      <Route path="/revision/permiso" element={<RevisionPermiso />} />
       <Route path="/podcasts" element={<Podcasts />} />
       <Route path="/podcasts/page/:page" element={<Podcasts />} />
       <Route path="/podcasts/:slug" element={<PodcastPostPage />} />

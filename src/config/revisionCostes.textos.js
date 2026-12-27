@@ -35,7 +35,7 @@ export const TEXTOS_REVISION = {
     suscripcion: "Rellenar el form es gratis, darse de baja, también.",
   },
   rgpd:
-    "Para cumplir con el RGPD (Reglamento General de Protección de Datos) y que sepas que tus datos están seguros, tienes que leer y aceptar la política de privacidad. Tu email se guarda en MailerLite, el proveedor que uso para mandar emails, y el informe de tu revisión te lo mando por email. MailerLite también cumple con el RGPD, así que todo está protegido y amparado por la ley.",
+    "Para cumplir con el RGPD (Reglamento General de Protección de Datos) y que sepas que tus datos están seguros, tienes que leer y aceptar la política de privacidad. Tu email se guarda en MailerLite, el proveedor que uso para mandar emails, y el informe de tu revisión te lo mando por email. Las dos casillas opcionales son eso, opcionales. Si no las marcas, te llega solo el informe. MailerLite también cumple con el RGPD, así que todo está protegido y amparado por la ley.",
   herramienta: {
     titulo: "Tu revisión",
     intro: "Lo que pagas y lo que haces a mano. A ojo vale. Con una aproximación ya se ve por dónde se te va el dinero.",
@@ -65,6 +65,14 @@ export const TEXTOS_REVISION = {
     pasoEmail: {
       titulo: "¿A dónde te mando tu resultado?",
       texto: "Pon tu email y ves tu resultado al momento. Te llega también por email, para que lo tengas a mano.",
+      // Permisos opcionales, sin marcar y separados. Si cambia una sola palabra de estas dos frases, cambia también
+      // la versión: se guarda con cada permiso como prueba de lo que se aceptó.
+      permisos: {
+        version: "2026-12-27",
+        comercial: "Quiero que Raúl, de Antiagencia, me contacte por email para comentar mi revisión y proponerme posibles mejoras para mi negocio",
+        newsletter: "Quiero recibir también la newsletter diaria de Raúl, con consejos, historias y ofertas de sus servicios",
+        opcional: "(opcional)",
+      },
     },
     siguiente: "Siguiente",
     anterior: "Atrás",
@@ -213,7 +221,20 @@ export const TEXTOS_REVISION = {
       "Y si estás pensando «ahora no tengo tiempo», justo por eso tienes que hacerlo, para recuperar tiempo.",
     ],
     cta: "Pedir presupuesto",
+    // Solo sale si marcó la casilla de contacto comercial.
+    permiso: "Me has dado permiso para escribirte sobre tu revisión y proponerte mejoras. Si cambias de idea, lo quitas aquí",
     despedida: "Disfruta la vida. Raúl.",
+  },
+  // /revision/permiso: retirar el permiso de contacto comercial (enlace del informe).
+  retirar: {
+    titulo: "Quitar el permiso",
+    intro: "Me diste permiso para escribirte por email sobre tu revisión y proponerte mejoras. Si ya no quieres, púlsalo y no te escribo más sobre eso.",
+    nota: "Esto no toca nada más. Si estás en la newsletter, esa se quita con el enlace de baja que llevan todos sus emails.",
+    boton: "Quitar el permiso",
+    enviando: "Quitando…",
+    hecho: "Hecho. No te escribo más sobre tu revisión.",
+    error: "No he podido quitarlo desde aquí. Escríbeme a raul@antiagencia.es y lo quito yo.",
+    sinDatos: "A este enlace le falta algo. Escríbeme a raul@antiagencia.es y lo quito yo.",
   },
   errores: {
     // Campos obligatorios de los pasos 1 a 3 (todo lo que no pone «opcional»).

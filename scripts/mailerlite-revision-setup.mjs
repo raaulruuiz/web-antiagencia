@@ -17,6 +17,15 @@ const CAMPOS = [
   ['revision_horas_anuales', 'number'],
   ['revision_sector', 'text'],
   ['revision_tamano', 'text'],
+  ['revision_detalle', 'text'],
+  ['revision_comercial', 'text'],
+  ['revision_newsletter', 'text'],
+  ['revision_permisos_fecha', 'text'],
+  ['revision_permisos_version', 'text'],
+  ['permiso_comercial', 'text'],
+  ['permiso_comercial_prueba', 'text'],
+  ['permiso_comercial_retirado', 'text'],
+  ['permiso_newsletter_prueba', 'text'],
 ];
 
 const prueba = process.argv.includes('--dry-run');

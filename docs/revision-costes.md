@@ -63,8 +63,38 @@ y 20 tareas (el resto se ignora). `ref` solo admite `A-Z a-z 0-9 _ -` (64 como m
 | `502 { error: "mailerlite" }` | MailerLite ha fallado: no se manda ningún email. |
 | `503 { error: "sin-destino" }` | Faltan `MAILERLITE_API_KEY` o `MAILERLITE_GRUPO_REVISION`. |
 
-MailerLite: `POST /api/subscribers` (upsert) con el grupo. En la revisión, `revision_completada: "si"`, `revision_origen`
+MailerLite: `GET` de la ficha y después `POST` (nueva) o `PUT` (ya estaba); el grupo, solo con newsletter. En la revisión, `revision_completada: "si"`, `revision_origen`
 y el resto de campos redondeados (los vacíos no se mandan, para no borrar nada). En el alta suelta, `revision_completada: "no"`.
+
+## Permisos opcionales (desde el 27-12-2026)
+
+En el paso del email hay dos casillas opcionales, separadas y sin marcar: contacto comercial de Raúl y newsletter diaria.
+El informe llega igual sin ninguna. La landing manda `comercial`, `newsletter` (booleanos) y `versionPermisos`; si la
+versión no es la vigente, se guarda `desconocido`, nunca `si`. Si cambia el texto de una casilla, hay que cambiar
+`permisos.version` en `revisionCostes.textos.js`.
+
+La newsletter de MailerLite se envía a **todos los suscriptores activos**, no a un grupo. Por eso:
+
+| Quién | Qué pasa en MailerLite |
+| --- | --- |
+| Nuevo, sin casilla de newsletter | `unconfirmed` y sin grupo: ni bienvenida ni newsletter |
+| Nuevo, con newsletter | `active` y grupo de la revisión, que manda la bienvenida |
+| Ya estaba activo | Sigue activo. Entra en el grupo solo si marca la newsletter |
+| De baja, rebotado o spam | Recibe el informe, pero no se reactiva |
+
+| Campo de MailerLite | Qué es |
+| --- | --- |
+| `revision_comercial`, `revision_newsletter` | Lo contestado en la última revisión: `si`, `no` o `desconocido`. Vacío: anterior al cambio, desconocido |
+| `revision_permisos_fecha`, `revision_permisos_version` | Cuándo y con qué texto |
+| `permiso_comercial` | Permiso en vigor: `si`, `retirado` o vacío (no consta). **Es el que hay que mirar antes de escribir** |
+| `permiso_comercial_prueba`, `permiso_newsletter_prueba` | Fecha, versión del texto, origen y ref del último sí |
+| `permiso_comercial_retirado` | Fecha de la retirada |
+
+No marcar la casilla en una revisión nueva no borra un permiso anterior ni lo hereda esa revisión: el aviso enseña los dos.
+Retirar: `/revision/permiso?e=…&r=…` (enlace del informe si dio permiso) → `{ fase: "retirar", email, ref }`. Solo toca ese permiso.
+
+Pedir presupuesto es otra cosa: no da permiso comercial ni suscribe. Si la persona no está activa en MailerLite, el aviso
+lo manda la web por Resend, porque no está comprobado que el webhook del grupo salte con `unconfirmed` (puede llegar doble).
 
 ## Informe por email
 
