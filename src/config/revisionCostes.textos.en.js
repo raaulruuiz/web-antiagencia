@@ -1,5 +1,5 @@
-// Textos en inglés del formulario de la revisión (lo usa /cases). Mismas claves que revisionCostes.textos.js.
-// `nombres` traduce por id solo lo que se ve en pantalla: a la API y al informe van los nombres en español.
+// Textos en inglés de la revisión para quien entra por /cases: formulario, resultado, presupuesto, email y PDF. Mismas claves que revisionCostes.textos.js.
+// `nombres` traduce por id lo que ve el visitante: a la API, a MailerLite y a los avisos de Raúl van los nombres en español.
 export const TEXTOS_REVISION_EN = {
   hero: {
     botonEmail: "I want my review",
@@ -40,6 +40,88 @@ export const TEXTOS_REVISION_EN = {
     siguiente: "Next",
     anterior: "Back",
     paso: "Step {n} of {total}",
+  },
+  gracias: {
+    meta: { titulo: "Your subscriptions and hours review | Antiagencia" },
+    antetitulo: "Your review",
+    titulo: "Your numbers",
+    tarjetaCoste: {
+      etiqueta: "What it costs you per year",
+      cuotas: "Your tool subscriptions",
+      horas: "Your hours of manual work ({horas} h at {eurosHora} an hour)",
+      total: "Total per year",
+      sueldo: "That's {meses} months of your salary.",
+      equivalencia: "That's {equivalencia}.",
+    },
+    tarjetaHoras: {
+      etiqueta: "Hours a year on manual tasks",
+      dias: "That's {dias} full working days.",
+      meses: "Around {meses} months a year doing things you shouldn't have to do.",
+    },
+    tarjetaAhorro: {
+      etiqueta: "You could save per year",
+      rango: "{ahorroMin} – {ahorroMax}",
+      pagas: "You now pay in subscriptions",
+      pagarias: "You'd pay",
+      equivalencia: "Up to {equivalencia} that stay in your pocket.",
+      sueldo: "Almost {meses} months of your salary that stay in your pocket.",
+    },
+    cierre:
+      "This is an estimate. Some subscriptions can be dropped and others aren't worth touching. If you want your exact number and to know how much you can really cut, ask me for a quote.",
+    tituloComoFunciona: "How it works",
+    comoFunciona: [
+      "It's not a half-hour video call to talk you into anything.",
+      "I call you on the phone today or tomorrow. It's quick: I ask you 3 questions.",
+      "I send you the quote in writing. You accept it or turn it down. That's it.",
+    ],
+    ctaPresupuesto: "Get a quote",
+    presupuesto: {
+      titulo: "Who should I call?",
+      nombre: "Your name",
+      telefono: "Your phone (with country code)",
+      enviar: "Get my quote",
+      enviando: "Sending…",
+      nota: "I already have your email ({email}). I only use your phone number to call you.",
+      hecho: "Done, {nombre}. I'll call you today or tomorrow on {telefono}. If you see a call you don't recognise, it's me.",
+      errorNombre: "Tell me your name, so I know who to ask for.",
+      errorTelefono: "That phone number looks like it has a typo. Can you check it?",
+      errorRef: "I can't find your review with that email. Fill in the form again and ask for the quote from your result.",
+      paginaTitulo: "Get your quote",
+      paginaIntro: "With your review I already know where your money is going. Now I'll tell you the exact number and what you can cut.",
+      paginaSinDatos: "This link doesn't include your email. Fill in the form, look at your numbers and ask for the quote from there.",
+      notaSinRevision: "I only use your phone number to call you. By sending it you accept the",
+      privacidad: "privacy policy",
+    },
+    avisoEmail: "I've sent the report to your email. If you can't see it, check your promotions or spam folder.",
+    avisoSinEmail: "I couldn't send you the report by email. Take a screenshot of this page and, if you ask for a quote, I'll pass it on when I call you.",
+    sinDatos: "I can't find your review in this browser. Fill in the form again and you'll have it in a moment.",
+    volver: "Back to the form",
+    tituloCuotas: "What you pay the most for",
+    tituloTareas: "Where most of your hours go",
+    porAno: "/year",
+  },
+  informe: {
+    asunto: "Your subscriptions and hours review",
+    parrafos: [
+      "Hi.",
+      "I'm Raúl. Here are your numbers, as promised. They're also in the {pdf} PDF.",
+      "You pay {gastoAnual} a year in subscriptions.",
+      "And you spend {horasAnuales} hours a year on tasks you do by hand. Counting what your hour is worth, that's another {valorHoras}.",
+      "Total: {totalAnual} a year.",
+      "From what you've entered, you could save between {ahorroMin} and {ahorroMax} a year in subscriptions with custom-built tools. They'd be yours and adapted to your business, with all its quirks.",
+      "The first task I'd look at is “{nombreTareaTop}”.",
+      "This is a range. To know what can really be cut, I need to look at your case.",
+      "If you want the exact number, ask me for a quote. It's not a video call to sell you anything: I call you on the phone today or tomorrow, ask you 3 questions and send you the quote in writing.",
+      "You accept it or turn it down. That's it. (Doing nothing is also an option.)",
+      "And if you're thinking “I don't have time right now”, that's exactly why you need to do it, to get your time back.",
+    ],
+    pdfAdjunto: "attached",
+    cta: "Get a quote",
+    despedida: "Enjoy life. Raúl.",
+    tablaHerramientas: ["Your most expensive tools", "Tool", "Cost"],
+    tablaTareas: ["What takes up most of your hours", "Task", "Hours"],
+    porAno: "/year",
+    nombrePdf: "your-subscriptions-and-hours-review.pdf",
   },
   errores: {
     sinCuotas: "Add at least one subscription to continue.",
@@ -106,6 +188,17 @@ export const TEXTOS_REVISION_EN = {
     stock: "Stock or warehouse software",
     sector: "Software for your industry (clinic, gym…)",
     sumup: "SumUp / POS",
+  },
+  // Nombres que pone el código cuando el visitante no escribe ninguno, por su texto en español.
+  sinNombre: { "Otra tarea": "Another task", "Sin nombre": "Unnamed tool" },
+  // Por su texto en español de CONFIG_REVISION.equivalencias.
+  equivalencias: {
+    "semanas de vacaciones en la playa": "weeks of holidays at the beach",
+    "meses de alquiler": "months of rent",
+    "meses de cuota de autónomo": "months of Spanish self-employed fees",
+    "recibos de la luz": "electricity bills",
+    "cenas fuera para dos": "dinners out for two",
+    "cafés": "coffees",
   },
   tareas: {
     mensajes: "Answering the same WhatsApp messages or emails",

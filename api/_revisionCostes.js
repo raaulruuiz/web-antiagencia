@@ -1,6 +1,6 @@
 // Lógica pura de la «Revisión de cuotas y horas» (validación, campos de MailerLite y emails).
 // El guion bajo evita que Vercel la publique como ruta; así se puede probar sin red.
-import { TEXTOS_REVISION } from '../src/config/revisionCostes.textos.js';
+import { FORMATOS, TEXTOS, traducirResumen } from '../src/lib/revisionCostes/idioma.js';
 
 export const MAX_BYTES = 20 * 1024;
 export const MAX_HERRAMIENTAS = 40;
@@ -121,7 +121,7 @@ export function validarPeticion(cuerpo) {
   const resumen = normalizarResumen(cuerpo.resumen);
   if (!resumen) return { error: 'resumen' };
   // Desde dic-2026 la landing manda todo de una vez (fase «revision»): el origen viene aquí. «alta» se mantiene por compatibilidad.
-  return { datos: { fase, email, ref: limpiarRef(cuerpo.ref), origen: texto(cuerpo.origen) || 'revision', utm: limpiarUtm(cuerpo.utm), resumen } };
+  return { datos: { fase, email, ref: limpiarRef(cuerpo.ref), origen: texto(cuerpo.origen) || 'revision', utm: limpiarUtm(cuerpo.utm), resumen, ...(cuerpo.idioma === 'en' && { idioma: 'en' }) } };
 }
 
 const redondear = (n) => (n == null ? null : Math.round(n));
@@ -174,16 +174,16 @@ export function tareaTop(resumen) {
 }
 
 // Un 0 o un dato que falta no dicen nada en el informe: esa frase se quita.
-export function valoresMarcadores(resumen) {
+export function valoresMarcadores(resumen, { euros: aEuros, numero: aNumero } = { euros, numero: formatoNumero }) {
   const siHay = (n, f) => (n != null && n > 0 ? f(n) : '');
   return {
-    gastoAnual: siHay(resumen.gastoAnual, euros),
-    ahorroMin: siHay(resumen.ahorroAnualMin, euros),
-    ahorroMax: siHay(resumen.ahorroAnualMax, euros),
-    horasAnuales: siHay(resumen.horasAnuales, formatoNumero),
-    valorHoras: siHay(resumen.valorHorasAnual, euros),
+    gastoAnual: siHay(resumen.gastoAnual, aEuros),
+    ahorroMin: siHay(resumen.ahorroAnualMin, aEuros),
+    ahorroMax: siHay(resumen.ahorroAnualMax, aEuros),
+    horasAnuales: siHay(resumen.horasAnuales, aNumero),
+    valorHoras: siHay(resumen.valorHorasAnual, aEuros),
     // Solo si hay cuotas y horas: si falta una, el total repetiría la otra cifra.
-    totalAnual: resumen.gastoAnual > 0 && resumen.valorHorasAnual > 0 ? euros(resumen.gastoAnual + resumen.valorHorasAnual) : '',
+    totalAnual: resumen.gastoAnual > 0 && resumen.valorHorasAnual > 0 ? aEuros(resumen.gastoAnual + resumen.valorHorasAnual) : '',
     nombreTareaTop: tareaTop(resumen),
   };
 }
@@ -202,10 +202,11 @@ export function rellenar(plantilla, valores) {
 }
 
 // Enlace del informe, el PDF y la bienvenida: abre el formulario de presupuesto con su email y su ref.
-export function urlPresupuesto(email, ref, origen = 'informe') {
+export function urlPresupuesto(email, ref, origen = 'informe', idioma = 'es') {
   const q = new URLSearchParams({ origen });
   if (email) q.set('e', email);
   if (ref) q.set('r', ref);
+  if (idioma === 'en') q.set('idioma', 'en');
   return `${URL_PRESUPUESTO}?${q}`;
 }
 
@@ -224,33 +225,40 @@ function tablaTexto(titulo, filas) {
   return filas.length ? `\n${titulo}\n${filas.map((f) => `- ${f[0]}: ${f[1]}`).join('\n')}\n` : '';
 }
 
-export function construirInforme(resumen, ref, textos = TEXTOS_REVISION.informe, { conPdf = false, email = '' } = {}) {
+// idioma «en»: informe en inglés para quien entra por /cases (textos, cifras y nombres de herramientas y tareas).
+export function construirInforme(original, ref, textosPropios, { conPdf = false, email = '', idioma = 'es' } = {}) {
+  const base = TEXTOS[idioma].informe;
+  const textos = textosPropios || base;
+  const formatos = idioma === 'en' ? FORMATOS.en : { euros, numero: formatoNumero };
+  const resumen = traducirResumen(original, idioma);
   // {pdf} solo tiene valor si el PDF va adjunto: si no, la frase que lo menciona desaparece.
-  const valores = { ...valoresMarcadores(resumen), pdf: conPdf ? 'adjunto' : '' };
+  const valores = { ...valoresMarcadores(resumen, formatos), pdf: conPdf ? base.pdfAdjunto : '' };
   const parrafos = (textos.parrafos || []).map((p) => rellenar(p, valores)).filter(Boolean);
-  const asunto = texto(rellenar(textos.asunto, valores) || 'Tu revisión de cuotas y horas', 200);
-  const cta = rellenar(textos.cta, valores) || 'Pedir presupuesto';
+  const asunto = texto(rellenar(textos.asunto, valores) || base.asunto, 200);
+  const cta = rellenar(textos.cta, valores) || base.cta;
   const despedida = rellenar(textos.despedida, valores);
-  const url = urlPresupuesto(email, ref);
-  const herramientas = [...resumen.herramientas].sort(porMayor('costeAnual')).slice(0, 8).map((h) => [h.nombre, `${euros(h.costeAnual)}/año`]);
-  const tareas = [...resumen.tareas].sort(porMayor('horasAnuales')).slice(0, 5).map((t) => [t.nombre, `${formatoNumero(t.horasAnuales)} h/año`]);
+  const url = urlPresupuesto(email, ref, 'informe', idioma);
+  const herramientas = [...resumen.herramientas].sort(porMayor('costeAnual')).slice(0, 8).map((h) => [h.nombre, `${formatos.euros(h.costeAnual)}${base.porAno}`]);
+  const tareas = [...resumen.tareas].sort(porMayor('horasAnuales')).slice(0, 5).map((t) => [t.nombre, `${formatos.numero(t.horasAnuales)} h${base.porAno}`]);
+  const [tituloH, ...columnasH] = base.tablaHerramientas;
+  const [tituloT, ...columnasT] = base.tablaTareas;
 
-  const html = '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+  const html = `<!DOCTYPE html><html lang="${idioma}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`
     + `<title>${escapar(asunto)}</title></head>`
     + '<body style="margin:0;padding:0;background:#ffffff">'
     + '<div style="max-width:600px;margin:0 auto;padding:24px 20px;background:#ffffff;color:#111111;font-family:Georgia,\'Times New Roman\',serif;font-size:17px;line-height:1.6">'
     + parrafos.map((p) => `<p style="margin:0 0 16px">${escapar(p)}</p>`).join('')
     + '<p style="margin:28px 0;text-align:center">'
     + `<a href="${escapar(url)}" style="display:inline-block;background:${AZUL};color:#ffffff;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;padding:14px 24px;border-radius:6px">${escapar(cta)}</a></p>`
-    + tablaHtml('Tus herramientas más caras', ['Herramienta', 'Coste'], herramientas)
-    + tablaHtml('Lo que más horas te quita', ['Tarea', 'Horas'], tareas)
+    + tablaHtml(tituloH, columnasH, herramientas)
+    + tablaHtml(tituloT, columnasT, tareas)
     + (despedida ? `<p style="margin:28px 0 0">${escapar(despedida)}</p>` : '')
     + '</div></body></html>';
 
   const textoPlano = [
     parrafos.join('\n\n'),
     `${cta}: ${url}`,
-    tablaTexto('Tus herramientas más caras', herramientas) + tablaTexto('Lo que más horas te quita', tareas),
+    tablaTexto(tituloH, herramientas) + tablaTexto(tituloT, tareas),
     despedida,
   ].map((b) => b.trim()).filter(Boolean).join('\n\n');
 
@@ -259,10 +267,11 @@ export function construirInforme(resumen, ref, textos = TEXTOS_REVISION.informe,
 
 // Copia para Raúl cuando alguien entra en la lista: todo el resumen, sin adornos.
 // El asunto empieza distinto que el de «pidió presupuesto» para distinguirlos de un vistazo.
-export function construirAviso(email, ref, resumen) {
+export function construirAviso(email, ref, resumen, idioma = 'es') {
   const v = (n, f) => (n == null ? '—' : f(n));
   const filas = [
     ['Email', email],
+    ...(idioma === 'en' ? [['Idioma', 'inglés (viene de /cases)']] : []),
     ['Ref', ref || '—'],
     ['Sector', resumen.sector || '—'],
     ['Tamaño', resumen.tamano || '—'],

@@ -1,18 +1,10 @@
 // Cifras y frases de las tarjetas de resultados de la «Revisión de cuotas y horas».
 // Lógica pura: la usan la página /revision/gracias y el PDF que va adjunto al email (api/_informePdf.js),
 // así los dos dicen exactamente lo mismo.
-import { TEXTOS_REVISION } from "../../config/revisionCostes.textos.js";
 import { CONFIG_REVISION, equivalencia } from "../../config/revisionCostes.config.js";
+import { FORMATOS, TEXTOS, traducirResumen } from "./idioma.js";
 
-const G = TEXTOS_REVISION.gracias;
 export const MAX_LISTA = 5;
-
-const formatoEuros = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", minimumFractionDigits: 0, maximumFractionDigits: 0, useGrouping: "always" });
-const formatoEurosCent = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", minimumFractionDigits: 0, maximumFractionDigits: 2 });
-const formatoNumero = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0, useGrouping: "always" });
-export const euros = (n) => formatoEuros.format(Math.round(Number(n) || 0));
-export const eurosCent = (n) => formatoEurosCent.format(Math.round((Number(n) || 0) * 100) / 100);
-export const numero = (n) => formatoNumero.format(Math.round(Number(n) || 0));
 
 // Sustituye {marcadores}; si falta alguno devuelve null (la frase no se muestra).
 export function rellenar(texto, valores) {
@@ -25,7 +17,10 @@ export function rellenar(texto, valores) {
   return falta ? null : r;
 }
 
-export function tarjetasResultado(datos, config = CONFIG_REVISION) {
+export function tarjetasResultado(resumen, config = CONFIG_REVISION, idioma = "es") {
+  const G = TEXTOS[idioma].gracias;
+  const { euros, eurosCent, numero } = FORMATOS[idioma];
+  const datos = traducirResumen(resumen, idioma);
   const horasDia = datos?.horasDia > 0 ? datos.horasDia : config.horasDiaPorDefecto;
   const diasMes = config.diasLaborablesAno / 12;
   const dias = datos?.horasAnuales > 0 ? Math.round(datos.horasAnuales / horasDia) : 0;
@@ -39,7 +34,7 @@ export function tarjetasResultado(datos, config = CONFIG_REVISION) {
     if (!(euroz > 0)) return null;
     if (sueldo && euroz / sueldo >= 1.5) return rellenar(plantillaSueldo, { meses: numero(euroz / sueldo) });
     const eq = equivalencia(euroz);
-    return eq ? rellenar(plantillaLista, { equivalencia: `${numero(eq.n)} ${eq.nombre}` }) : null;
+    return eq ? rellenar(plantillaLista, { equivalencia: `${numero(eq.n)} ${TEXTOS[idioma].equivalencias?.[eq.nombre] ?? eq.nombre}` }) : null;
   };
   const filasCoste = [
     conCuotas && { id: "cuotas", etiqueta: G.tarjetaCoste.cuotas, valor: datos.gastoAnual },

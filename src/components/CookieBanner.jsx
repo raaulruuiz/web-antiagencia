@@ -36,12 +36,13 @@ const TEXTOS = {
     aceptar: "Accept",
   },
 };
-// Páginas en inglés: el banner sale en inglés.
+// Páginas en inglés (y las de la revisión con ?idioma=en): el banner sale en inglés.
 const RUTAS_EN = ["/cases"];
 
 export default function CookieBanner() {
-  const { pathname } = useLocation();
-  const t = TEXTOS[RUTAS_EN.includes(pathname.toLowerCase().replace(/\/$/, "")) ? "en" : "es"];
+  const { pathname, search } = useLocation();
+  const enIngles = RUTAS_EN.includes(pathname.toLowerCase().replace(/\/$/, "")) || new URLSearchParams(search).get("idioma") === "en";
+  const t = TEXTOS[enIngles ? "en" : "es"];
   const [visible, setVisible] = useState(false);
   const [actual, setActual] = useState(null);
 

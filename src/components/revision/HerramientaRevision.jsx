@@ -24,7 +24,7 @@ const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 let contadorUid = 0;
 
 // origen: de qué página viene (campo revision_origen en MailerLite). titulo/intro: para otras páginas.
-// idioma: «es» o «en» (/cases). Cambia lo que se ve; a la API van siempre los nombres en español, como el informe y /revision/gracias.
+// idioma: «es» o «en» (/cases). Cambia lo que se ve; a la API van siempre los nombres en español y el idioma; el resultado y el informe se traducen después.
 export default function HerramientaRevision({ origen = "revision", idioma = "es", titulo, intro }) {
   const L = IDIOMAS_REVISION[idioma];
   const { T, ui, leer } = L;
@@ -142,7 +142,7 @@ export default function HerramientaRevision({ origen = "revision", idioma = "es"
     const ref = (refRevision.current ||= idCorto());
 
     setEnviando(true);
-    const r = await enviarRevision({ fase: "revision", email: limpio, acepta: true, ref, origen, utm: leerUtmUrl(search), web, resumen });
+    const r = await enviarRevision({ fase: "revision", email: limpio, acepta: true, ref, origen, utm: leerUtmUrl(search), web, resumen, ...(idioma === "en" && { idioma }) });
     setEnviando(false);
     if (!r.ok) {
       // El servidor valida el email más estricto que aquí: se marca el campo, no «ha fallado algo».
@@ -158,7 +158,7 @@ export default function HerramientaRevision({ origen = "revision", idioma = "es"
     const d = r.datos || {};
     const resultado = { ...resumen, ref, email: limpio, nombreTareaTop: horasCalc.tareaTop?.nombre || "", informe: d.informe === true };
     guardarResultado(resultado);
-    navegar("/revision/gracias", { state: { resultado } });
+    navegar(`/revision/gracias${idioma === "en" ? "?idioma=en" : ""}`, { state: { resultado } });
   };
 
   const actual = PASOS[paso];
