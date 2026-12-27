@@ -1,7 +1,7 @@
 // Pruebas de los campos obligatorios y del «de cuánto a cuánto» del ahorro. Ejecutar: npm run test:campos
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { erroresCuotas, erroresHoras, erroresNegocio, leerDecimal } from "./validar.js";
+import { erroresCuotas, erroresHoras, erroresNegocio, leerDecimal, leerDecimalEn } from "./validar.js";
 import { tarjetasResultado } from "./tarjetas.js";
 
 const claves = (e) => Object.keys(e).sort();
@@ -44,4 +44,10 @@ test("cambioCuotas: cuadra con el ahorro y no cuenta las horas", () => {
   assert.equal(plano(tarjetasResultado({ ...datos, ahorroAnualMin: 45 }).cambioCuotas.despues), "195 €");
   assert.equal(tarjetasResultado({ ...datos, ahorroAnualMin: 0, ahorroAnualMax: 0 }).cambioCuotas, null);
   assert.equal(tarjetasResultado(null).cambioCuotas, null);
+});
+
+test("inglés: miles con coma y decimales con punto", () => {
+  for (const [v, n] of [["1,200", 1200], ["1,200.50", 1200.5], ["12.5", 12.5], ["12,5", 12.5], ["13.49", 13.49], ["2000", 2000]]) assert.equal(leerDecimalEn(v), n, v);
+  assert.ok(Number.isNaN(leerDecimalEn("")));
+  assert.deepEqual(erroresCuotas([], { E: { sinCuotas: "Add one" }, leer: leerDecimalEn }), { cuotas: "Add one" });
 });

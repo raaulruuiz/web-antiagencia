@@ -2,7 +2,7 @@ import React from "react";
 
 // Miniatura del Anexo IV (subvención de la Diputación de Granada).
 // Es obligatorio mostrarla en la web: va en el footer de todas las páginas.
-export default function AnexoSubvencion({ className = "" }) {
+export default function AnexoSubvencion({ className = "", texto = "Anexo IV · Diputación de Granada" }) {
   return (
     <a
       href="/subvencion/anexo-iv-diputacion-granada.pdf"
@@ -19,7 +19,7 @@ export default function AnexoSubvencion({ className = "" }) {
         decoding="async"
         className="w-28 h-auto rounded-sm"
       />
-      <span className="text-[10px] text-white/60">Anexo IV · Diputación de Granada</span>
+      <span className="text-[10px] text-white/60">{texto}</span>
     </a>
   );
 }

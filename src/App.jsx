@@ -83,6 +83,7 @@ const BibliotecaItemPublica = lazy(() => import('./pages/BibliotecaItemPublica')
 const CV = lazy(() => import('./pages/CV'));
 const CVEn = lazy(() => import('./pages/CVEn'));
 const Casos = lazy(() => import('./pages/Casos'));
+const Cases = lazy(() => import('./pages/Cases'));
 const RevisionCostes = lazy(() => import('./pages/RevisionCostes'));
 const Calculadora = lazy(() => import('./pages/Calculadora'));
 const RecursoDot = lazy(() => import('./pages/RecursoDot'));
@@ -272,6 +273,8 @@ const AuthenticatedApp = () => {
       <Route path="/cv" element={<CV />} />
       <Route path="/cv-en" element={<CVEn />} />
       <Route path="/casos" element={<Casos />} />
+      {/* La misma página de /casos con los textos en inglés */}
+      <Route path="/cases" element={<Cases />} />
       {/* Revisión de cuotas y horas: candidata a portada (noindex mientras sea borrador) */}
       <Route path="/revision" element={<RevisionCostes />} />
       <Route path="/calculadora" element={<PixelLayout><Calculadora /></PixelLayout>} />

@@ -19,7 +19,33 @@ const partnerLogos = [
   },
 ];
 
-export default function FooterMinimal() {
+const TEXTOS = {
+  es: {
+    privacidad: "Privacidad",
+    avisoLegal: "Aviso Legal",
+    terminos: "Términos de Servicio",
+    cookies: "Política de Cookies",
+    configurar: "Configurar cookies",
+    subvencion: "Subvención Diputación de Granada · Anexo IV",
+    anexo: "Anexo IV · Diputación de Granada",
+    aviso:
+      "AVISO: Los resultados nunca están garantizados. Los resultados de clientes que mostramos son ejemplos de lo que se ha conseguido en el pasado, no promesas de resultados futuros. Cada negocio es distinto y tus resultados dependerán de tu esfuerzo, tus circunstancias y el mercado. Esta web no está afiliada, patrocinada ni respaldada de ningún modo por YouTube, Google, Facebook ni Meta. FACEBOOK es una marca registrada de Meta Platforms, Inc. YOUTUBE es una marca registrada de Google LLC.",
+  },
+  en: {
+    privacidad: "Privacy",
+    avisoLegal: "Legal Notice",
+    terminos: "Terms of Service",
+    cookies: "Cookie Policy",
+    configurar: "Cookie settings",
+    subvencion: "Diputación de Granada grant · Annex IV",
+    anexo: "Annex IV · Diputación de Granada",
+    aviso:
+      "DISCLAIMER: Results are never guaranteed. The client results we show are examples of what has been achieved in the past, not promises of future results. Every business is different and your results will depend on your effort, your circumstances and the market. This website is not affiliated with, sponsored by or endorsed in any way by YouTube, Google, Facebook or Meta. FACEBOOK is a registered trademark of Meta Platforms, Inc. YOUTUBE is a registered trademark of Google LLC.",
+  },
+};
+
+export default function FooterMinimal({ idioma = "es" }) {
+  const t = TEXTOS[idioma];
   return (
     <footer className="bg-[#0a0a0a] text-white">
       {/* Divisor */}
@@ -49,15 +75,15 @@ export default function FooterMinimal() {
 
         {/* Legal links */}
         <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-white/40">
-          <Link to={createPageUrl("PoliticaPrivacidad")} className="hover:text-white transition-colors">Privacidad</Link>
-          <Link to={createPageUrl("AvisoLegal")} className="hover:text-white transition-colors">Aviso Legal</Link>
-          <Link to={createPageUrl("AvisoLegal")} className="hover:text-white transition-colors">Términos de Servicio</Link>
-          <Link to={createPageUrl("PoliticaCookies")} className="hover:text-white transition-colors">Política de Cookies</Link>
-          <ConfigurarCookies className="hover:text-white transition-colors" />
-          <Link to="/subvencion" className="hover:text-white transition-colors">Subvención Diputación de Granada · Anexo IV</Link>
+          <Link to={createPageUrl("PoliticaPrivacidad")} className="hover:text-white transition-colors">{t.privacidad}</Link>
+          <Link to={createPageUrl("AvisoLegal")} className="hover:text-white transition-colors">{t.avisoLegal}</Link>
+          <Link to={createPageUrl("AvisoLegal")} className="hover:text-white transition-colors">{t.terminos}</Link>
+          <Link to={createPageUrl("PoliticaCookies")} className="hover:text-white transition-colors">{t.cookies}</Link>
+          <ConfigurarCookies className="hover:text-white transition-colors">{t.configurar}</ConfigurarCookies>
+          <Link to="/subvencion" className="hover:text-white transition-colors">{t.subvencion}</Link>
         </div>
 
-        <AnexoSubvencion />
+        <AnexoSubvencion texto={t.anexo} />
 
         {/* Copyright */}
         <p className="text-white/25 text-xs font-headline tracking-widest text-center">
@@ -66,8 +92,7 @@ export default function FooterMinimal() {
 
         {/* Disclaimer */}
         <p className="text-white/20 text-[10px] font-body text-center max-w-2xl leading-relaxed">
-          AVISO: Los resultados nunca están garantizados. Los resultados de clientes que mostramos son ejemplos de lo que se ha conseguido en el pasado, no promesas de resultados futuros. Cada negocio es distinto y tus resultados dependerán de tu esfuerzo, tus circunstancias y el mercado.
-          Esta web no está afiliada, patrocinada ni respaldada de ningún modo por YouTube, Google, Facebook ni Meta. FACEBOOK es una marca registrada de Meta Platforms, Inc. YOUTUBE es una marca registrada de Google LLC.
+          {t.aviso}
         </p>
 
       </div>

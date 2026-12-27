@@ -12,13 +12,51 @@ import { Antetitulo, ESTILOS, Marco, claseBoton, desplazarA, rubik, sinMovimient
 // la misma revisión de cuotas y horas (mismo flujo y misma página /revision/gracias).
 // Las cifras son las que da Raúl;
 // la del editor de vídeo supone su ritmo actual de 3 reels al día (~90 al mes).
-const URL = "https://antiagencia.es/casos";
-const TITULO = "Casos: herramientas a medida y lo que ahorran | Antiagencia";
-const DESCRIPCION =
-  "Herramientas a medida que he construido con IA para mi equipo y para clientes, y lo que ahorra cada una: vídeo, agentes, WhatsApp, CRM, apps de Shopify y más. Y otras cosas que hago con IA: webs dinámicas, videojuegos y vídeo.";
+// En inglés está en /cases (Cases.jsx): misma página con los textos de casosDatosEn.js. Al cambiar un texto aquí, cámbialo allí.
+const CASOS_ES = {
+  idioma: "es",
+  url: "https://antiagencia.es/casos",
+  locale: "es_ES",
+  origen: "casos",
+  titulo: "Casos: herramientas a medida y lo que ahorran | Antiagencia",
+  descripcion:
+    "Herramientas a medida que he construido con IA para mi equipo y para clientes, y lo que ahorra cada una: vídeo, agentes, WhatsApp, CRM, apps de Shopify y más. Y otras cosas que hago con IA: webs dinámicas, videojuegos y vídeo.",
+  euros: (n) => `${new Intl.NumberFormat("es-ES", { useGrouping: "always" }).format(n)}\u00a0€`,
+  hero: {
+    antetitulo: "Casos",
+    titular: "Lo que he dejado de pagar desde que me hago mis propias herramientas",
+    p1: "Antes de ofrecértelo a ti, lo probé conmigo y con mi equipo: ocho herramientas hechas con IA que sustituyen programas por los que pagaba cada mes.",
+    p2: "Cuando vi que funcionaba, empecé a hacerlo para clientes: herramientas de WhatsApp, CRMs conectados a la web y apps de Shopify que sustituyen las que ya pagaban. Hacen lo que de verdad se usa, se adaptan a cómo trabaja cada uno y no suben de precio.",
+    p3: ["Y no todo es ahorrar: al final tienes ", "otras cosas que hago con IA", ", como webs dinámicas, videojuegos y vídeo."],
+    totalPropio: "Lo que me ahorro yo al año",
+    notaPropio: "Antiagencia OS no suma: es la evolución de Anti-Agente",
+    totalClientes: "Lo que ahorran mis clientes al año",
+    notaClientes: "En los cuatro casos de abajo (WhatsApp, con un envío al mes)",
+    boton: "¿Cuánto podrías ahorrar tú?",
+  },
+  propios: { titulo: "Para mí y mi equipo", texto: "Lo que uso cada día en Antiagencia." },
+  deClientes: { titulo: "Para clientes", texto: "Algunos de los proyectos a medida que he hecho para tiendas y negocios." },
+  tarjeta: {
+    cliente: "Para un cliente · ",
+    clientes: "Para clientes · ",
+    sustituye: "Sustituye a ",
+    antes: "Antes",
+    ahora: "Ahora",
+    ahorro: "Ahorro al año",
+    boton: "Lo quiero para mi negocio",
+  },
+  otras: {
+    antetitulo: "Más allá del ahorro",
+    titulo: "Otras cosas que desarrollo con IA",
+    texto: "Aquí no hay cuotas que dejar de pagar. Son proyectos distintos que también hago con IA, por si tienes una idea en la cabeza.",
+  },
+  form: {
+    titulo: "¿Y en tu negocio?",
+    intro:
+      "Seguro que pagas alguna herramienta que usas a medias, o haces a mano algo que podría hacerse solo. Apunta lo que pagas y lo que haces a mano, a ojo vale, y te digo cuánto podrías ahorrarte.",
+  },
+};
 const IMAGEN = "https://antiagencia.es/og-image.jpg";
-
-const euros = (n) => `${new Intl.NumberFormat("es-ES", { useGrouping: "always" }).format(n)}\u00a0€`;
 
 const CASOS = [
   {
@@ -180,8 +218,6 @@ const CASOS = [
   },
 ];
 
-const PROPIOS = CASOS.filter((c) => !c.cliente);
-const DE_CLIENTES = CASOS.filter((c) => c.cliente);
 const suma = (lista) => lista.reduce((s, c) => s + (c.sinSumar ? 0 : c.ahorroAnual), 0);
 
 // Otras cosas que hago con IA, sin ahorro que contar. Los vídeos se reproducen solos, sin sonido y en bucle, como un GIF.
@@ -255,7 +291,7 @@ function Columna({ titulo, items, ahora }) {
 }
 
 // ancho: la última tarjeta de una sección impar ocupa toda la fila, con la imagen a la izquierda.
-function Caso({ caso, ancho, indice }) {
+function Caso({ t, caso, ancho, indice }) {
   return (
     <motion.article id={caso.id} {...aparecer(Math.min(indice % 2, 1) * 0.06)} className={`min-w-0 scroll-mt-6 ${ancho ? "md:col-span-2" : ""}`}>
       <Marco className="h-full" interior={`flex flex-col overflow-hidden ${ancho ? "md:flex-row" : ""}`}>
@@ -265,20 +301,20 @@ function Caso({ caso, ancho, indice }) {
         <div className="px-5 sm:px-7 py-6 sm:py-7 flex flex-col gap-5 flex-1 min-w-0">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8fb8ff] mb-1.5">
-              {caso.clientes ? "Para clientes · " : caso.cliente ? "Para un cliente · " : ""}Sustituye a {caso.sustituye}
+              {caso.clientes ? t.tarjeta.clientes : caso.cliente ? t.tarjeta.cliente : ""}{t.tarjeta.sustituye}{caso.sustituye}
             </p>
             <h3 className="text-2xl md:text-3xl font-bold text-white">{caso.nombre}</h3>
           </div>
           <p className="text-lg text-white/75 leading-relaxed">{caso.descripcion}</p>
           <div className="grid sm:grid-cols-2 gap-3">
-            <Columna titulo="Antes" items={caso.antes} />
-            <Columna titulo="Ahora" items={caso.despues} ahora />
+            <Columna titulo={t.tarjeta.antes} items={caso.antes} />
+            <Columna titulo={t.tarjeta.ahora} items={caso.despues} ahora />
           </div>
           <div className="mt-auto pt-4 border-t border-white/10">
-            <p className="text-sm text-white/60">{caso.etiquetaAhorro || "Ahorro al año"}</p>
-            <p className="text-3xl font-bold tabular-nums rv-degradado">{euros(caso.ahorro ?? caso.ahorroAnual)}</p>
+            <p className="text-sm text-white/60">{caso.etiquetaAhorro || t.tarjeta.ahorro}</p>
+            <p className="text-3xl font-bold tabular-nums rv-degradado">{t.euros(caso.ahorro ?? caso.ahorroAnual)}</p>
             {caso.notaAhorro && <p className="text-sm text-white/60 mt-1">{caso.notaAhorro}</p>}
-            <BotonForm className="mt-5 w-full">Lo quiero para mi negocio</BotonForm>
+            <BotonForm className="mt-5 w-full">{t.tarjeta.boton}</BotonForm>
           </div>
         </div>
       </Marco>
@@ -290,13 +326,13 @@ function Total({ etiqueta, valor, nota }) {
   return (
     <Marco interior="px-6 py-5">
       <p className="text-white/75">{etiqueta}</p>
-      <p className="text-4xl md:text-5xl font-bold tabular-nums mt-1 rv-degradado">{euros(valor)}</p>
+      <p className="text-4xl md:text-5xl font-bold tabular-nums mt-1 rv-degradado">{valor}</p>
       {nota && <p className="text-sm text-white/55 mt-1">{nota}</p>}
     </Marco>
   );
 }
 
-function Seccion({ titulo, texto, casos }) {
+function Seccion({ t, titulo, texto, casos }) {
   return (
     <section className="px-5 pb-14 sm:pb-20">
       <div className="max-w-6xl mx-auto">
@@ -305,7 +341,7 @@ function Seccion({ titulo, texto, casos }) {
           <p className="text-lg text-white/75">{texto}</p>
         </motion.div>
         <div className="grid md:grid-cols-2 gap-5">
-          {casos.map((c, i) => <Caso key={c.id} caso={c} indice={i} ancho={casos.length % 2 === 1 && i === casos.length - 1} />)}
+          {casos.map((c, i) => <Caso key={c.id} t={t} caso={c} indice={i} ancho={casos.length % 2 === 1 && i === casos.length - 1} />)}
         </div>
       </div>
     </section>
@@ -342,17 +378,17 @@ function VideoBucle({ src, poster, alt }) {
   );
 }
 
-function Otras() {
+function Otras({ t, items }) {
   return (
     <section id="otras" aria-labelledby="otras-h2" className="px-5 pb-14 sm:pb-20 scroll-mt-6">
       <div className="max-w-6xl mx-auto">
         <motion.div {...aparecer()} className="mb-8 max-w-3xl">
-          <Antetitulo className="mb-4">Más allá del ahorro</Antetitulo>
-          <h2 id="otras-h2" className="text-3xl sm:text-4xl font-bold leading-[1.05] mb-3">Otras cosas que desarrollo con IA</h2>
-          <p className="text-lg text-white/75">Aquí no hay cuotas que dejar de pagar. Son proyectos distintos que también hago con IA, por si tienes una idea en la cabeza.</p>
+          <Antetitulo className="mb-4">{t.otras.antetitulo}</Antetitulo>
+          <h2 id="otras-h2" className="text-3xl sm:text-4xl font-bold leading-[1.05] mb-3">{t.otras.titulo}</h2>
+          <p className="text-lg text-white/75">{t.otras.texto}</p>
         </motion.div>
         <div className="grid md:grid-cols-3 gap-5">
-          {OTRAS.map((o, i) => (
+          {items.map((o, i) => (
             <motion.article key={o.id} id={o.id} {...aparecer(i * 0.06)} className="min-w-0 scroll-mt-6">
               <Marco className="h-full" interior="flex flex-col overflow-hidden">
                 <div className="relative bg-[#0d0d12] overflow-hidden">
@@ -377,6 +413,15 @@ function Otras() {
 }
 
 export default function Casos() {
+  return <CasosPagina t={CASOS_ES} />;
+}
+
+// t: textos de la página en un idioma. t.casos y t.otrasItems (por id) sustituyen a los textos en español de cada tarjeta.
+export function CasosPagina({ t }) {
+  const casos = CASOS.map((c) => ({ ...c, ...t.casos?.[c.id] }));
+  const propios = casos.filter((c) => !c.cliente);
+  const deClientes = casos.filter((c) => c.cliente);
+  const otras = OTRAS.map((o) => ({ ...o, ...t.otrasItems?.[o.id] }));
   const { hash } = useLocation();
   // Enlaces directos a un caso (/casos#anti-editor) o a la revisión (/casos#form).
   useEffect(() => {
@@ -386,17 +431,19 @@ export default function Casos() {
   return (
     <>
       <Helmet>
-        <html lang="es" />
-        <title>{TITULO}</title>
-        <meta name="description" content={DESCRIPCION} />
-        <link rel="canonical" href={URL} />
+        <html lang={t.idioma} />
+        <title>{t.titulo}</title>
+        <meta name="description" content={t.descripcion} />
+        <link rel="canonical" href={t.url} />
+        <link rel="alternate" hrefLang="es" href="https://antiagencia.es/casos" />
+        <link rel="alternate" hrefLang="en" href="https://antiagencia.es/cases" />
         <meta name="theme-color" content="#121212" />
         <meta property="og:type" content="website" />
-        <meta property="og:locale" content="es_ES" />
+        <meta property="og:locale" content={t.locale} />
         <meta property="og:site_name" content="Antiagencia" />
-        <meta property="og:title" content={TITULO} />
-        <meta property="og:description" content={DESCRIPCION} />
-        <meta property="og:url" content={URL} />
+        <meta property="og:title" content={t.titulo} />
+        <meta property="og:description" content={t.descripcion} />
+        <meta property="og:url" content={t.url} />
         <meta property="og:image" content={IMAGEN} />
         <meta name="twitter:card" content="summary_large_image" />
       </Helmet>
@@ -423,49 +470,44 @@ export default function Casos() {
           <section aria-labelledby="casos-h1" className="px-5 pt-6 sm:pt-12 pb-14 sm:pb-20">
             <motion.div {...aparecer()} className="max-w-6xl mx-auto">
               <div className="max-w-3xl">
-                <Antetitulo className="mb-4">Casos</Antetitulo>
+                <Antetitulo className="mb-4">{t.hero.antetitulo}</Antetitulo>
                 <h1 id="casos-h1" className="text-[2.15rem] leading-[1.05] sm:text-5xl xl:text-[3.6rem] font-bold tracking-tight text-white mb-6 break-words">
-                  Lo que he dejado de pagar desde que me hago mis propias herramientas
+                  {t.hero.titular}
                 </h1>
                 <div className="space-y-4 text-lg sm:text-xl text-white/80 leading-relaxed mb-8">
+                  <p>{t.hero.p1}</p>
+                  <p>{t.hero.p2}</p>
                   <p>
-                    Antes de ofrecértelo a ti, lo probé conmigo y con mi equipo: ocho herramientas hechas con IA que sustituyen programas por los
-                    que pagaba cada mes.
-                  </p>
-                  <p>
-                    Cuando vi que funcionaba, empecé a hacerlo para clientes: herramientas de WhatsApp, CRMs conectados a la web y apps de Shopify
-                    que sustituyen las que ya pagaban. Hacen lo que de verdad se usa, se adaptan a cómo trabaja cada uno y no suben de precio.
-                  </p>
-                  <p>
-                    Y no todo es ahorrar: al final tienes <a href="#otras" onClick={(e) => { e.preventDefault(); desplazarA("otras"); }} className="underline decoration-white/30 underline-offset-4 hover:decoration-white">otras cosas que hago con IA</a>, como webs dinámicas, videojuegos y vídeo.
+                    {t.hero.p3[0]}<a href="#otras" onClick={(e) => { e.preventDefault(); desplazarA("otras"); }} className="underline decoration-white/30 underline-offset-4 hover:decoration-white">{t.hero.p3[1]}</a>{t.hero.p3[2]}
                   </p>
                 </div>
               </div>
               <div className="grid md:grid-cols-2 gap-5">
-                <Total etiqueta="Lo que me ahorro yo al año" valor={suma(PROPIOS)} nota="Antiagencia OS no suma: es la evolución de Anti-Agente" />
-                <Total etiqueta="Lo que ahorran mis clientes al año" valor={suma(DE_CLIENTES)} nota="En los cuatro casos de abajo (WhatsApp, con un envío al mes)" />
+                <Total etiqueta={t.hero.totalPropio} valor={t.euros(suma(propios))} nota={t.hero.notaPropio} />
+                <Total etiqueta={t.hero.totalClientes} valor={t.euros(suma(deClientes))} nota={t.hero.notaClientes} />
               </div>
-              <BotonForm className="mt-8 w-full sm:w-auto sm:min-w-[16rem]">¿Cuánto podrías ahorrar tú?</BotonForm>
+              <BotonForm className="mt-8 w-full sm:w-auto sm:min-w-[16rem]">{t.hero.boton}</BotonForm>
             </motion.div>
           </section>
 
-          <Seccion titulo="Para mí y mi equipo" texto="Lo que uso cada día en Antiagencia." casos={PROPIOS} />
-          <Seccion titulo="Para clientes" texto="Algunos de los proyectos a medida que he hecho para tiendas y negocios." casos={DE_CLIENTES} />
+          <Seccion t={t} titulo={t.propios.titulo} texto={t.propios.texto} casos={propios} />
+          <Seccion t={t} titulo={t.deClientes.titulo} texto={t.deClientes.texto} casos={deClientes} />
 
-          <Otras />
+          <Otras t={t} items={otras} />
 
           {/* La misma revisión de la portada: el último paso pide el email y lleva a /revision/gracias */}
           <div className="relative border-y border-white/[0.06] bg-[#0f0f13]">
             <div aria-hidden="true" className="absolute inset-0 rv-rejilla opacity-50" />
             <HerramientaRevision
-              origen="casos"
-              titulo="¿Y en tu negocio?"
-              intro="Seguro que pagas alguna herramienta que usas a medias, o haces a mano algo que podría hacerse solo. Apunta lo que pagas y lo que haces a mano, a ojo vale, y te digo cuánto podrías ahorrarte."
+              origen={t.origen}
+              idioma={t.idioma}
+              titulo={t.form.titulo}
+              intro={t.form.intro}
             />
           </div>
         </main>
 
-        <FooterMinimal />
+        <FooterMinimal idioma={t.idioma} />
       </div>
     </>
   );
