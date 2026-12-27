@@ -2,7 +2,7 @@
 // MailerLite va primero porque el lead es lo que no se puede perder; el email es un extra.
 // Fase «presupuesto» (botón «Pedir presupuesto»): guarda nombre y teléfono y lo pasa al grupo «Pidió presupuesto».
 // El aviso a Raúl lo manda el webhook de ese grupo (repo automatizaciones), con todos los campos de la revisión.
-import { MAX_BYTES, validarPeticion, cuerpoMailerLite, construirInforme, construirAviso, construirAvisoPresupuesto, urlPresupuesto } from './_revisionCostes.js';
+import { MAX_BYTES, validarPeticion, altaNueva, cambiosFicha, construirInforme, construirAviso, construirAvisoPresupuesto, construirAvisoRetirada, urlPresupuesto } from './_revisionCostes.js';
 import { construirPdf } from './_informePdf.js';
 
 const REMITENTE = 'Raúl de Antiagencia <no-reply@auth.antiagencia.es>';
@@ -27,20 +27,6 @@ function tamano(req, cuerpo) {
   return Buffer.byteLength(JSON.stringify(cuerpo ?? ''));
 }
 
-async function altaMailerLite(datos) {
-  try {
-    const r = await fetch('https://connect.mailerlite.com/api/subscribers', {
-      method: 'POST',
-      headers: { authorization: `Bearer ${process.env.MAILERLITE_API_KEY}`, 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify(cuerpoMailerLite(datos, process.env.MAILERLITE_GRUPO_REVISION)),
-      signal: AbortSignal.timeout(ESPERA_MS),
-    });
-    return r.ok;
-  } catch {
-    return false;
-  }
-}
-
 // Llamada a MailerLite que nunca lanza: { ok, status, datos }.
 async function mailerLite(metodo, ruta, cuerpo) {
   try {
@@ -55,6 +41,42 @@ async function mailerLite(metodo, ruta, cuerpo) {
   } catch {
     return { ok: false, status: 0, datos: {} };
   }
+}
+
+// Guarda la revisión y sus permisos. Devuelve { ok, ficha }: ficha es cómo estaba antes, o null si es nueva.
+// Se mira antes si existe porque el estado solo se decide al crear: las bajas no se reactivan.
+async function guardarRevision(datos, fecha) {
+  const grupo = process.env.MAILERLITE_GRUPO_REVISION;
+  const previa = await mailerLite('GET', `/subscribers/${encodeURIComponent(datos.email)}`);
+  if (previa.status === 404) return { ok: (await mailerLite('POST', '/subscribers', altaNueva(datos, grupo, fecha))).ok, ficha: null };
+  if (!previa.ok || !previa.datos?.id) return { ok: false, ficha: null };
+  const estado = previa.datos.status;
+  const id = encodeURIComponent(previa.datos.id);
+  const ficha = { estado, campos: previa.datos.fields || {} };
+  if (!(await mailerLite('PUT', `/subscribers/${id}`, cambiosFicha(datos, estado, fecha))).ok) return { ok: false, ficha };
+  // El grupo lanza la bienvenida con la newsletter: solo si la pide y no está de baja.
+  if (datos.permisos.newsletter === 'si' && (estado === 'active' || estado === 'unconfirmed')) {
+    return { ok: (await mailerLite('POST', `/subscribers/${id}/groups/${encodeURIComponent(grupo)}`)).ok, ficha };
+  }
+  return { ok: true, ficha };
+}
+
+// Retira solo el permiso de contacto comercial: no toca estado, grupos ni newsletter.
+// Vale la ref de la última revisión o la de la revisión en la que dio el permiso (enlace de un informe antiguo).
+async function retirarPermiso(datos, res) {
+  const ficha = await mailerLite('GET', `/subscribers/${encodeURIComponent(datos.email)}`);
+  if (ficha.status === 404) return res.status(400).json({ error: 'ref' });
+  if (!ficha.ok || !ficha.datos?.id) return res.status(502).json({ error: 'mailerlite' });
+  const campos = ficha.datos.fields || {};
+  const esSuya = String(campos.revision_ref || '') === datos.ref || String(campos.permiso_comercial_prueba || '').endsWith(` · ref ${datos.ref}`);
+  if (!esSuya) return res.status(400).json({ error: 'ref' });
+  if (campos.permiso_comercial !== 'si') return res.status(200).json({ ok: true });
+  const fecha = new Date().toISOString();
+  const r = await mailerLite('PUT', `/subscribers/${encodeURIComponent(ficha.datos.id)}`, { fields: { permiso_comercial: 'retirado', permiso_comercial_retirado: fecha } });
+  if (!r.ok) return res.status(502).json({ error: 'mailerlite' });
+  const aviso = construirAvisoRetirada(datos.email, fecha);
+  await enviarEmail({ to: RAUL, subject: aviso.asunto, html: aviso.html, text: aviso.texto });
+  return res.status(200).json({ ok: true });
 }
 
 // Orden: datos primero (para que el webhook ya los lleve), luego el grupo nuevo, luego fuera del de revisión.
@@ -74,12 +96,15 @@ async function pedirPresupuesto(datos, res) {
 
   const actualizada = await mailerLite('PUT', `/subscribers/${id}`, { fields: { name: datos.nombre, phone: datos.telefono } });
   if (!actualizada.ok) return res.status(502).json({ error: 'mailerlite' });
-  if (yaEstaba) {
-    const aviso = construirAvisoPresupuesto(datos, campos);
-    await enviarEmail({ to: RAUL, reply_to: datos.email, subject: aviso.asunto, html: aviso.html, text: aviso.texto });
-  } else if (!(await mailerLite('POST', `/subscribers/${id}/groups/${encodeURIComponent(grupoPresupuesto)}`)).ok) {
-    return res.status(502).json({ error: 'mailerlite' });
+  const enGrupo = yaEstaba || (await mailerLite('POST', `/subscribers/${id}/groups/${encodeURIComponent(grupoPresupuesto)}`)).ok;
+  // El webhook solo es seguro con alguien nuevo en el grupo y activo. Si no (repite, o no pidió la newsletter y está
+  // «unconfirmed»), avisa la web: mejor un aviso doble que perder una solicitud.
+  let avisado = false;
+  if (yaEstaba || ficha.datos.status !== 'active') {
+    const aviso = construirAvisoPresupuesto(datos, campos, { repetido: yaEstaba });
+    avisado = await enviarEmail({ to: RAUL, reply_to: datos.email, subject: aviso.asunto, html: aviso.html, text: aviso.texto });
   }
+  if (!enGrupo && !avisado) return res.status(502).json({ error: 'mailerlite' });
   // Sacarlo del grupo de la revisión es orden, no imprescindible: si falla, el presupuesto ya está pedido.
   if (process.env.MAILERLITE_GRUPO_REVISION) {
     const fuera = await mailerLite('DELETE', `/subscribers/${id}/groups/${encodeURIComponent(process.env.MAILERLITE_GRUPO_REVISION)}`);
@@ -152,7 +177,11 @@ export default async function handler(req, res) {
     await enviarEmail({ to: RAUL, ...(datos.email && { reply_to: datos.email }), subject: `PRUEBA · ${aviso.asunto}`, html: aviso.html, text: aviso.texto });
     return res.status(200).json({ ok: true, prueba: true });
   }
-  if (!prueba && !(await altaMailerLite(datos))) return res.status(502).json({ error: 'mailerlite' });
+  if (datos.fase === 'retirar') return prueba ? res.status(200).json({ ok: true, prueba: true }) : retirarPermiso(datos, res);
+
+  const fecha = new Date().toISOString();
+  const guardada = prueba ? { ok: true, ficha: null } : await guardarRevision(datos, fecha);
+  if (!guardada.ok) return res.status(502).json({ error: 'mailerlite' });
   if (datos.fase === 'alta') return res.status(200).json(prueba ? { ok: true, prueba: true } : { ok: true });
 
   // El PDF es un extra: si falla, el email sale igual, sin adjunto y sin la frase que lo menciona.
@@ -162,10 +191,10 @@ export default async function handler(req, res) {
   } catch (e) {
     console.error('revision-costes: no se pudo generar el PDF', e?.message);
   }
-  const informe = construirInforme(datos.resumen, datos.ref, undefined, { conPdf: Boolean(pdf), email: datos.email });
+  const informe = construirInforme(datos.resumen, datos.ref, undefined, { conPdf: Boolean(pdf), email: datos.email, comercial: datos.permisos.comercial === 'si' });
   const adjuntos = pdf ? { attachments: [{ filename: 'tu-revision-de-cuotas-y-horas.pdf', content: pdf.toString('base64') }] } : {};
   const enviado = await enviarEmail({ to: datos.email, reply_to: RAUL, subject: informe.asunto, html: informe.html, text: informe.texto, ...adjuntos });
-  const aviso = construirAviso(datos.email, datos.ref, datos.resumen);
+  const aviso = construirAviso(datos.email, datos.ref, datos.resumen, { permisos: datos.permisos, fecha, origen: datos.origen, ficha: guardada.ficha });
   // El aviso a Raúl no cambia la respuesta: el lead ya está en MailerLite.
   await enviarEmail({ to: RAUL, reply_to: datos.email, subject: prueba ? `PRUEBA · ${aviso.asunto}` : aviso.asunto, html: aviso.html, text: aviso.texto });
   return res.status(200).json(prueba ? { ok: true, informe: enviado, prueba: true } : { ok: true, informe: enviado });

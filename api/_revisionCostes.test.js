@@ -1,11 +1,14 @@
 import { test, describe, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  validarEmail, texto, numero, limpiarRef, normalizarResumen, validarPeticion, camposMailerLite, cuerpoMailerLite,
+  validarEmail, texto, numero, limpiarRef, normalizarResumen, validarPeticion, camposMailerLite, altaNueva, cambiosFicha, camposPermisos, leerPermisos, permisoVigente, VERSION_PERMISOS,
   euros, rellenar, valoresMarcadores, construirInforme, construirAviso, MAX_HERRAMIENTAS, MAX_TAREAS, TOPE_EUROS,
   validarTelefono, detalleRevision, urlPresupuesto, construirAvisoPresupuesto,
 } from './_revisionCostes.js';
 import handler from './revision-costes.js';
+
+const SIN_PERMISOS = { comercial: 'desconocido', newsletter: 'desconocido', version: '' };
+const FECHA = '2026-12-27T10:00:00.000Z';
 
 const RESUMEN = {
   gastoAnual: 12345.6, gastoMensual: 1028.8, ahorroAnualMin: 3000, ahorroAnualMax: 6000.4,
@@ -70,7 +73,7 @@ describe('validación', () => {
     assert.equal(validarPeticion({ fase: 'alta', email: 'a@b.es', acepta: 'true' }).error, 'acepta');
     assert.equal(validarPeticion({ fase: 'revision', email: 'a@b.es', acepta: true }).error, 'resumen');
     const { datos } = validarPeticion({ fase: 'alta', email: 'a@b.es', acepta: true, origen: 'home\n', utm: { source: 'ig', otra: 'x' } });
-    assert.deepEqual(datos, { fase: 'alta', email: 'a@b.es', origen: 'home', utm: { source: 'ig' } });
+    assert.deepEqual(datos, { fase: 'alta', email: 'a@b.es', origen: 'home', utm: { source: 'ig' }, permisos: SIN_PERMISOS });
     const rev = validarPeticion({ fase: 'revision', email: 'a@b.es', acepta: true, ref: 'r1', origen: 'portada', utm: { campaign: 'x' }, resumen: {} }).datos;
     assert.equal(rev.origen, 'portada');
     assert.deepEqual(rev.utm, { campaign: 'x' });
@@ -81,7 +84,43 @@ describe('validación', () => {
 describe('MailerLite', () => {
   test('campos de alta', () => {
     const { datos } = validarPeticion({ fase: 'alta', email: 'a@b.es', acepta: true, origen: 'landing' });
-    assert.deepEqual(cuerpoMailerLite(datos, 123), { email: 'a@b.es', groups: ['123'], fields: { revision_completada: 'no', revision_origen: 'landing' } });
+    assert.deepEqual(camposMailerLite(datos), { revision_completada: 'no', revision_origen: 'landing' });
+  });
+
+  test('permisos: solo un booleano con el texto vigente cuenta; lo demás es desconocido', () => {
+    const v = VERSION_PERMISOS;
+    assert.deepEqual(leerPermisos({ comercial: true, newsletter: false, versionPermisos: v }), { comercial: 'si', newsletter: 'no', version: v });
+    for (const c of [{}, { comercial: true }, { comercial: true, newsletter: true, versionPermisos: 'otra' }, { comercial: 'true', newsletter: 1, versionPermisos: v }]) {
+      const p = leerPermisos(c);
+      assert.deepEqual([p.comercial, p.newsletter], ['desconocido', 'desconocido'], JSON.stringify(c));
+    }
+  });
+
+  test('un «no» no escribe permiso_*: MailerLite conserva los permisos anteriores', () => {
+    const base = { origen: 'calculadora', ref: 'r1' };
+    const no = camposPermisos({ ...base, permisos: { comercial: 'no', newsletter: 'no', version: 'v' } }, FECHA);
+    assert.deepEqual(no, { revision_comercial: 'no', revision_newsletter: 'no', revision_permisos_fecha: FECHA, revision_permisos_version: 'v' });
+    const si = camposPermisos({ ...base, permisos: { comercial: 'si', newsletter: 'no', version: 'v' } }, FECHA);
+    assert.equal(si.permiso_comercial, 'si');
+    assert.equal(si.permiso_comercial_prueba, `${FECHA} · texto v · origen calculadora · ref r1`);
+    assert.ok(!('permiso_newsletter_prueba' in si));
+  });
+
+  test('estado: solo la newsletter activa; una baja no se reactiva', () => {
+    const con = (newsletter, comercial = 'si') => ({ fase: 'alta', email: 'a@b.es', origen: 'x', permisos: { comercial, newsletter, version: 'v' } });
+    assert.equal(altaNueva(con('si'), 9, FECHA).status, 'active');
+    assert.deepEqual(altaNueva(con('si'), 9, FECHA).groups, ['9']);
+    assert.equal(altaNueva(con('no'), 9, FECHA).status, 'unconfirmed');
+    assert.equal(altaNueva(con('no'), 9, FECHA).groups, undefined);
+    assert.equal(cambiosFicha(con('si'), 'unconfirmed', FECHA).status, 'active');
+    assert.equal(cambiosFicha(con('no'), 'unconfirmed', FECHA).status, undefined);
+    for (const e of ['active', 'unsubscribed', 'bounced', 'junk']) assert.equal(cambiosFicha(con('si'), e, FECHA).status, undefined);
+  });
+
+  test('permiso vigente para los avisos', () => {
+    assert.equal(permisoVigente({}), 'NO CONSTA');
+    assert.equal(permisoVigente({ permiso_comercial: 'si', permiso_comercial_prueba: 'P' }), 'SÍ (P)');
+    assert.equal(permisoVigente({ permiso_comercial: 'retirado', permiso_comercial_retirado: 'F' }), 'RETIRADO (F)');
   });
 
   test('campos de revisión redondeados y sin vacíos', () => {
@@ -251,7 +290,8 @@ describe('handler', () => {
     globalThis.fetch = async (url, opciones) => {
       llamadas.push({ url, opciones, metodo: opciones.method, cuerpo: opciones.body ? JSON.parse(opciones.body) : undefined });
       const r = typeof respuestas[url] === 'function' ? respuestas[url]() : respuestas[url];
-      return r ?? respuesta(200);
+      // Por defecto, quien rellena la calculadora no está todavía en MailerLite.
+      return r ?? respuesta(opciones.method === 'GET' ? 404 : 200);
     };
   });
   afterEach(() => {
@@ -264,21 +304,24 @@ describe('handler', () => {
     const r = await llamar(ALTA);
     assert.equal(r.statusCode, 200);
     assert.deepEqual(r.cuerpo, { ok: true });
-    assert.equal(llamadas.length, 1);
-    const [ml] = llamadas;
+    assert.equal(llamadas.length, 2);
+    const ml = llamadas[1];
     assert.equal(ml.url, 'https://connect.mailerlite.com/api/subscribers');
     assert.equal(ml.opciones.headers.authorization, 'Bearer ml-clave');
-    assert.deepEqual(ml.cuerpo, { email: 'ana@ejemplo.es', groups: ['987'], fields: { revision_completada: 'no', revision_origen: 'landing' } });
+    assert.equal(ml.cuerpo.email, 'ana@ejemplo.es');
+    assert.equal(ml.cuerpo.status, 'unconfirmed');
+    assert.equal(ml.cuerpo.groups, undefined);
+    assert.equal(ml.cuerpo.fields.revision_comercial, 'desconocido');
   });
 
   test('revision ok: MailerLite, informe al usuario y aviso a Raúl', async () => {
     const r = await llamar(REVISION);
     assert.equal(r.statusCode, 200);
     assert.deepEqual(r.cuerpo, { ok: true, informe: true });
-    assert.equal(llamadas.length, 3);
-    assert.equal(llamadas[0].cuerpo.fields.revision_completada, 'si');
-    assert.equal(llamadas[0].cuerpo.fields.revision_gasto_anual, 12346);
-    const [, informe, aviso] = llamadas;
+    assert.equal(llamadas.length, 4);
+    assert.equal(llamadas[1].cuerpo.fields.revision_completada, 'si');
+    assert.equal(llamadas[1].cuerpo.fields.revision_gasto_anual, 12346);
+    const [, , informe, aviso] = llamadas;
     assert.equal(informe.url, 'https://api.resend.com/emails');
     assert.equal(informe.opciones.headers.authorization, 'Bearer re-clave');
     assert.equal(informe.cuerpo.from, 'Raúl de Antiagencia <no-reply@auth.antiagencia.es>');
@@ -363,13 +406,159 @@ describe('handler', () => {
     assert.equal((await llamar(JSON.stringify(ALTA))).statusCode, 200);
     const mal = await llamar({ ...ALTA, acepta: false });
     assert.deepEqual([mal.statusCode, mal.cuerpo], [400, { error: 'acepta' }]);
-    assert.equal(llamadas.length, 1);
+    assert.equal(llamadas.length, 2);
+  });
+
+  // MailerLite de mentira con memoria: omitir campos los conserva, igual que el de verdad.
+  describe('permisos de principio a fin', () => {
+    const API = 'https://connect.mailerlite.com/api/subscribers';
+    let fichas;
+    const correos = () => llamadas.filter((l) => l.url.includes('resend')).map((l) => l.cuerpo);
+    const con = (comercial, newsletter, ref = 'r1') => ({ ...REVISION, ref, origen: 'calculadora', comercial, newsletter, versionPermisos: VERSION_PERMISOS });
+    const existente = (extra) => { fichas['ana@ejemplo.es'] = { id: '55', status: 'active', fields: {}, groups: [], ...extra }; };
+    beforeEach(() => {
+      fichas = {};
+      globalThis.fetch = async (url, opciones) => {
+        const cuerpo = opciones.body ? JSON.parse(opciones.body) : undefined;
+        const { method } = opciones;
+        llamadas.push({ url, metodo: method, cuerpo });
+        if (url.includes('resend')) return respuesta(200);
+        assert.ok(url.startsWith(API), url);
+        const [quien, sub, grupo] = decodeURIComponent(url.slice(API.length + 1)).split('/');
+        const f = Object.values(fichas).find((x) => x.id === quien) || fichas[quien];
+        if (method === 'GET') return f ? respuesta(200, { data: f }) : respuesta(404);
+        if (method === 'POST' && !quien) {
+          assert.equal(fichas[cuerpo.email], undefined, 'POST sobre un correo que ya existe');
+          fichas[cuerpo.email] = { id: '55', status: cuerpo.status, fields: { ...cuerpo.fields }, groups: (cuerpo.groups || []).map((id) => ({ id })) };
+          return respuesta(201, { data: fichas[cuerpo.email] });
+        }
+        if (method === 'PUT') {
+          if (cuerpo.status) f.status = cuerpo.status;
+          Object.assign(f.fields, cuerpo.fields);
+          return respuesta(200, { data: f });
+        }
+        if (method === 'POST' && sub === 'groups') f.groups.push({ id: grupo });
+        if (method === 'DELETE' && sub === 'groups') f.groups = f.groups.filter((g) => g.id !== grupo);
+        return respuesta(200);
+      };
+    });
+
+    test('sin marcar: recibe el informe y no entra en ningún flujo comercial', async () => {
+      const r = await llamar(con(false, false));
+      assert.deepEqual(r.cuerpo, { ok: true, informe: true });
+      const f = fichas['ana@ejemplo.es'];
+      assert.equal(f.status, 'unconfirmed');
+      assert.deepEqual(f.groups, []);
+      assert.equal(f.fields.revision_comercial, 'no');
+      assert.equal(f.fields.permiso_comercial, undefined);
+      const [informe, aviso] = correos();
+      assert.equal(informe.to, 'ana@ejemplo.es');
+      assert.doesNotMatch(informe.text, /revision\/permiso/);
+      assert.match(aviso.text, /Contacto comercial \(esta revisión\): NO/);
+      assert.match(aviso.text, /no es una solicitud de presupuesto/);
+    });
+
+    test('solo contacto comercial: mismo informe, prueba guardada y sin newsletter', async () => {
+      await llamar(con(false, false, 'r0'));
+      const [sin] = correos();
+      fichas = {};
+      llamadas = [];
+      await llamar(con(true, false));
+      const f = fichas['ana@ejemplo.es'];
+      assert.equal(f.status, 'unconfirmed');
+      assert.deepEqual(f.groups, []);
+      assert.equal(f.fields.permiso_comercial, 'si');
+      assert.match(f.fields.permiso_comercial_prueba, new RegExp(`^\\d{4}-\\d\\d-\\d\\dT.* · texto ${VERSION_PERMISOS} · origen calculadora · ref r1$`));
+      const [informe, aviso] = correos();
+      assert.equal(informe.subject, sin.subject);
+      assert.equal(informe.text.split('\n\nMe has dado permiso')[0].replaceAll('r=r1', ''), sin.text.replaceAll('r=r0', ''));
+      assert.equal(informe.attachments.length, 1);
+      assert.match(informe.text, /revision\/permiso\?e=ana%40ejemplo\.es&r=r1/);
+      assert.match(aviso.text, /Contacto comercial \(esta revisión\): SÍ/);
+      assert.match(aviso.text, /Newsletter \(esta revisión\): NO/);
+    });
+
+    test('newsletter: activo y en el grupo que manda la bienvenida, sin permiso comercial', async () => {
+      await llamar(con(false, true));
+      const f = fichas['ana@ejemplo.es'];
+      assert.equal(f.status, 'active');
+      assert.deepEqual(f.groups, [{ id: '987' }]);
+      assert.equal(f.fields.permiso_comercial, undefined);
+      assert.ok(f.fields.permiso_newsletter_prueba);
+    });
+
+    test('autorizó antes y ahora no marca: esta revisión es NO y el permiso anterior se conserva', async () => {
+      await llamar(con(true, false, 'r1'));
+      const prueba = fichas['ana@ejemplo.es'].fields.permiso_comercial_prueba;
+      llamadas = [];
+      await llamar(con(false, false, 'r2'));
+      const f = fichas['ana@ejemplo.es'];
+      assert.equal(f.fields.revision_comercial, 'no');
+      assert.equal(f.fields.permiso_comercial, 'si');
+      assert.equal(f.fields.permiso_comercial_prueba, prueba);
+      assert.deepEqual(f.groups, []);
+      const [informe, aviso] = correos();
+      assert.doesNotMatch(informe.text, /revision\/permiso/);
+      assert.match(aviso.text, /esta revisión\): NO/);
+      assert.match(aviso.text, /Permiso comercial de antes: SÍ \(.*ref r1\)/);
+    });
+
+    test('suscriptor activo de antes que no marca: ni cambia de estado ni entra en el grupo; permiso anterior NO CONSTA', async () => {
+      existente({ groups: [{ id: 'otro' }] });
+      await llamar(con(false, false));
+      const f = fichas['ana@ejemplo.es'];
+      assert.equal(f.status, 'active');
+      assert.deepEqual(f.groups, [{ id: 'otro' }]);
+      assert.match(correos()[1].text, /Permiso comercial de antes: NO CONSTA/);
+    });
+
+    test('dado de baja que marca la newsletter: recibe el informe y sigue de baja', async () => {
+      existente({ status: 'unsubscribed' });
+      const r = await llamar(con(false, true));
+      assert.deepEqual(r.cuerpo, { ok: true, informe: true });
+      assert.equal(fichas['ana@ejemplo.es'].status, 'unsubscribed');
+      assert.deepEqual(fichas['ana@ejemplo.es'].groups, []);
+      assert.match(correos()[1].text, /De baja \(no se reactiva\)/);
+    });
+
+    test('retirar: quita solo el permiso comercial, avisa una vez y vale el enlace de un informe antiguo', async () => {
+      await llamar(con(true, true, 'r1'));
+      await llamar(con(false, false, 'r2'));
+      llamadas = [];
+      const pedir = (ref) => llamar({ fase: 'retirar', email: 'ana@ejemplo.es', ref });
+      assert.deepEqual((await pedir('mala')).cuerpo, { error: 'ref' });
+      assert.equal((await pedir('')).statusCode, 400);
+      assert.equal(fichas['ana@ejemplo.es'].fields.permiso_comercial, 'si');
+      assert.deepEqual((await pedir('r1')).cuerpo, { ok: true });
+      const f = fichas['ana@ejemplo.es'];
+      assert.equal(f.fields.permiso_comercial, 'retirado');
+      assert.ok(f.fields.permiso_comercial_retirado && f.fields.permiso_comercial_prueba && f.fields.permiso_newsletter_prueba);
+      assert.equal(f.status, 'active');
+      assert.deepEqual(f.groups, [{ id: '987' }]);
+      assert.deepEqual((await pedir('r2')).cuerpo, { ok: true });
+      assert.equal(correos().length, 1);
+      assert.match(correos()[0].subject, /^PERMISO RETIRADO/);
+      assert.equal(correos()[0].to, 'raul@antiagencia.es');
+    });
+
+    test('presupuesto de quien no pidió la newsletter: solicitud aparte, avisa la web y no lo suscribe', async () => {
+      await llamar(con(false, false));
+      llamadas = [];
+      const r = await llamar({ fase: 'presupuesto', email: 'ana@ejemplo.es', ref: 'r1', nombre: 'Ana', telefono: '600123456' });
+      assert.deepEqual(r.cuerpo, { ok: true });
+      const f = fichas['ana@ejemplo.es'];
+      assert.equal(f.status, 'unconfirmed');
+      assert.deepEqual(f.groups, [{ id: '182583916586075220' }]);
+      assert.equal(correos().length, 1);
+      assert.equal(correos()[0].subject, 'NUEVA SOLICITUD DE PRESUPUESTO · Ana · 600123456 · Revisión de cuotas');
+      assert.match(correos()[0].text, /Contacto comercial: NO CONSTA/);
+    });
   });
 
   describe('pedir presupuesto', () => {
     const SUB = 'https://connect.mailerlite.com/api/subscribers';
     const PRESU = { fase: 'presupuesto', email: 'ana@ejemplo.es', ref: 'ref42', nombre: 'Ana', telefono: '600 123 456' };
-    const ficha = (extra = {}) => respuesta(200, { data: { id: '55', fields: { revision_ref: 'ref42', revision_gasto_anual: 12346 }, groups: [{ id: '987' }], ...extra } });
+    const ficha = (extra = {}) => respuesta(200, { data: { id: '55', status: 'active', fields: { revision_ref: 'ref42', revision_gasto_anual: 12346 }, groups: [{ id: '987' }], ...extra } });
 
     test('guarda nombre y teléfono, entra en «Pidió presupuesto» y sale de la revisión, sin email de la web', async () => {
       respuestas[`${SUB}/ana%40ejemplo.es`] = ficha();

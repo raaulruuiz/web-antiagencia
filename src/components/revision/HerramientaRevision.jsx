@@ -40,6 +40,9 @@ export default function HerramientaRevision({ origen = "revision", titulo = H.ti
   const [tareaOdia, setTareaOdia] = useState("");
   const [email, setEmail] = useState("");
   const [acepta, setAcepta] = useState(false);
+  // Permisos opcionales: siempre empiezan sin marcar.
+  const [comercial, setComercial] = useState(false);
+  const [newsletter, setNewsletter] = useState(false);
   const [web, setWeb] = useState("");
   const [errores, setErrores] = useState({});
   const [errorEnvio, setErrorEnvio] = useState("");
@@ -138,7 +141,7 @@ export default function HerramientaRevision({ origen = "revision", titulo = H.ti
     const ref = (refRevision.current ||= idCorto());
 
     setEnviando(true);
-    const r = await enviarRevision({ fase: "revision", email: limpio, acepta: true, ref, origen, utm: leerUtmUrl(search), web, resumen });
+    const r = await enviarRevision({ fase: "revision", email: limpio, acepta: true, comercial, newsletter, versionPermisos: H.pasoEmail.permisos.version, ref, origen, utm: leerUtmUrl(search), web, resumen });
     setEnviando(false);
     if (!r.ok) {
       // El servidor valida el email más estricto que aquí: se marca el campo, no «ha fallado algo».
@@ -302,6 +305,23 @@ export default function HerramientaRevision({ origen = "revision", titulo = H.ti
                         </span>
                       </label>
                       {errores.privacidad && <p id={id("error-privacidad")} className="text-sm text-[#ff9aa6]">{errores.privacidad}</p>}
+                      {[
+                        ["comercial", comercial, setComercial],
+                        ["newsletter", newsletter, setNewsletter],
+                      ].map(([clave, marcada, cambiar]) => (
+                        <label key={clave} htmlFor={id(clave)} className="flex items-start gap-3 min-h-[44px] py-2 cursor-pointer text-sm leading-relaxed text-white/80">
+                          <input
+                            id={id(clave)}
+                            type="checkbox"
+                            checked={marcada}
+                            onChange={(e) => cambiar(e.target.checked)}
+                            className="mt-0.5 w-5 h-5 flex-shrink-0 rounded accent-[#0067FD] cursor-pointer"
+                          />
+                          <span>
+                            {H.pasoEmail.permisos[clave]} <span className="text-white/55">{H.pasoEmail.permisos.opcional}</span>
+                          </span>
+                        </label>
+                      ))}
                     </div>
                   </div>
                 )}

@@ -8,7 +8,7 @@ import Footer from "@/components/landing/Footer";
 // BORRADOR 16/11/2026: los recuadros <Falta> son decisiones o datos que tiene que
 // confirmar Raúl. Solo se ven en local (vite dev); en producción no se renderizan.
 
-const ACTUALIZADA = "16 de noviembre de 2026";
+const ACTUALIZADA = "27 de diciembre de 2026";
 const EMAIL = "raul@antiagencia.es";
 
 const Mail = () => <a href={`mailto:${EMAIL}`} className="text-[#0067FD] hover:underline">{EMAIL}</a>;
@@ -92,7 +92,7 @@ export default function PoliticaPrivacidad() {
             <Tratamiento
               titulo="b) Newsletter y comunicaciones por email"
               datos="email y, si lo das, tu nombre; datos de apertura y clics de los correos."
-              finalidad="enviarte la newsletter diaria y novedades de Antiagencia, si te has suscrito en un formulario de newsletter o te has apuntado a la lista prioritaria de Anti-Agente aceptando recibirla."
+              finalidad="enviarte la newsletter diaria y novedades de Antiagencia, si te has suscrito en un formulario de newsletter, has marcado su casilla en la calculadora o te has apuntado a la lista prioritaria de Anti-Agente aceptando recibirla."
               base="tu consentimiento expreso (art. 6.1.a RGPD y art. 21 LSSI-CE), que das al enviar el formulario de suscripción o, en la lista prioritaria, al marcar su casilla. Cada correo incluye un enlace para darte de baja."
               conservacion="mientras no te des de baja ni retires tu consentimiento. Después conservamos solo tu email en una lista de bajas, para no volver a escribirte."
             />
@@ -137,6 +137,14 @@ export default function PoliticaPrivacidad() {
               conservacion="mientras la cuenta esté activa."
             />
 
+            <Tratamiento
+              titulo="h) Revisión de cuotas y horas (la calculadora)"
+              datos="email y lo que rellenas en la calculadora: herramientas y lo que pagas por ellas, tareas y horas, lo que ganas al mes y las horas que trabajas al día, sector y tamaño del negocio y, si quieres, la tarea que más odias. Lo que ganas al mes solo se usa para calcular el resultado y el PDF: no se guarda en MailerLite, aunque sí el valor estimado de tu hora. También guardamos qué casillas marcaste, la fecha, la página y la versión del texto que aceptaste."
+              finalidad="calcular tu resultado y enviarte el informe por email. Solo si marcas cada casilla, que son opcionales, están separadas y aparecen sin marcar: (1) escribirte por email para comentar tu revisión y proponerte mejoras para tu negocio; (2) enviarte la newsletter diaria, con consejos, historias y ofertas de nuestros servicios. El informe te llega igual si no marcas ninguna. Si además pides presupuesto, se aplica el apartado d)."
+              base="para el resultado y el informe, atender lo que nos pides (art. 6.1.b RGPD). Para el contacto comercial y para la newsletter, tu consentimiento expreso, uno para cada cosa (art. 6.1.a RGPD y art. 21 LSSI-CE)."
+              conservacion="los datos de tu revisión, 12 meses desde que la haces, salvo que contrates algo o sigas teniendo un permiso activo. Cada permiso, hasta que lo retires. Después guardamos solo la prueba de que lo diste y de que lo retiraste, durante el plazo en que se nos pueda pedir (hasta 3 años)."
+            />
+
             <p>No tomamos decisiones automatizadas ni elaboramos perfiles con efectos jurídicos o significativos sobre ti (art. 22 RGPD). Las personas que leen y responden tus mensajes y solicitudes son personas, no un sistema automático.</p>
             <p>Si nos das datos de otra persona, debes haberla informado antes. Los menores de 14 años no pueden facilitarnos sus datos (art. 7 LOPDGDD).</p>
           </Seccion>
@@ -144,7 +152,8 @@ export default function PoliticaPrivacidad() {
           <Seccion titulo="3. Quién más accede a tus datos">
             <p>No vendemos ni cedemos tus datos a terceros, salvo obligación legal. Para que la web funcione usamos proveedores que tratan datos por cuenta nuestra (encargados del tratamiento), con contrato y solo según nuestras instrucciones:</p>
             <Lista>
-              <li><B>MailerLite</B> (UAB MailerLite, Lituania): formularios, lista prioritaria y newsletter.</li>
+              <li><B>MailerLite</B> (UAB MailerLite, Lituania): formularios, lista prioritaria, revisiones de la calculadora y newsletter.</li>
+              <li><B>Resend</B> (Resend Inc., EE. UU.): envío del informe de la calculadora y de los avisos internos.</li>
               <li><B>Google</B> (Google Ireland Ltd.): correo electrónico (Gmail / Google Workspace), Google Calendar y Google Meet para las reservas, y Google Tag Manager y Google Ads para medir los anuncios, si aceptas las cookies.</li>
               <li><B>Supabase</B> (Supabase Inc., EE. UU.): base de datos de la web, de las reservas y de las cuentas de acceso, alojada en la Unión Europea (París).</li>
               <li><B>Vercel</B> (Vercel Inc., EE. UU.): alojamiento de la web.</li>
@@ -159,7 +168,7 @@ export default function PoliticaPrivacidad() {
           </Seccion>
 
           <Seccion titulo="4. Transferencias internacionales">
-            <p>La base de datos (Supabase) y nuestros servidores (Railway) están alojados en la Unión Europea. Aun así, algunos proveedores son empresas de Estados Unidos o pueden acceder a datos desde allí (Google, Meta, Supabase, Vercel, Railway). En esos casos la transferencia se ampara en el Marco de Privacidad de Datos UE-EE. UU. cuando la empresa está certificada o, si no, en las cláusulas contractuales tipo aprobadas por la Comisión Europea (art. 45 y 46 RGPD). Puedes pedirnos más información en <Mail />.</p>
+            <p>La base de datos (Supabase) y nuestros servidores (Railway) están alojados en la Unión Europea. Aun así, algunos proveedores son empresas de Estados Unidos o pueden acceder a datos desde allí (Google, Meta, Supabase, Vercel, Railway, Resend). En esos casos la transferencia se ampara en el Marco de Privacidad de Datos UE-EE. UU. cuando la empresa está certificada o, si no, en las cláusulas contractuales tipo aprobadas por la Comisión Europea (art. 45 y 46 RGPD). Puedes pedirnos más información en <Mail />.</p>
             <Falta>Regiones comprobadas el 16/11: Supabase de la web en eu-west-3 (París) y los tres servicios de Railway en europe-west4 (Países Bajos). Falta que aceptes el contrato de encargo (DPA) en el panel de cada proveedor: lo detallo en el informe.</Falta>
           </Seccion>
 
@@ -181,6 +190,7 @@ export default function PoliticaPrivacidad() {
             <p>Puedes retirar tu consentimiento cuando quieras, sin que afecte a lo que hayamos hecho antes con él:</p>
             <Lista>
               <li><B>Newsletter y lista prioritaria:</B> con el enlace de baja de cualquier correo o escribiendo a <Mail />.</li>
+              <li><B>Contacto comercial de la calculadora:</B> con el enlace «quitar el permiso» de tu informe o escribiendo a <Mail />. No afecta a la newsletter ni a un presupuesto que hayas pedido.</li>
               <li><B>Reservas:</B> con el enlace para cambiar o cancelar que viene en la invitación, o escribiendo a <Mail />.</li>
               <li><B>Cookies:</B> con el enlace «Configurar cookies» del pie de cualquier página, como explica la <Link to="/PoliticaCookies" className="text-[#0067FD] hover:underline">Política de Cookies</Link>.</li>
             </Lista>
