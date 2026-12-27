@@ -1,11 +1,11 @@
 // PDF del informe de la «Revisión de cuotas y horas»: mismas tarjetas y datos que /revision/gracias,
 // con su estilo (fondo oscuro, azul y morado). Va adjunto al email. Lógica pura: se puede probar sin red.
 import { jsPDF } from 'jspdf';
-import { CONFIG_REVISION } from '../src/config/revisionCostes.config.js';
-import { FORMATOS, TEXTOS } from '../src/lib/revisionCostes/idioma.js';
-import { tarjetasResultado } from '../src/lib/revisionCostes/tarjetas.js';
+import { TEXTOS_REVISION } from '../src/config/revisionCostes.textos.js';
+import { tarjetasResultado, euros, numero } from '../src/lib/revisionCostes/tarjetas.js';
 import { LOGO_PNG_BASE64 } from './_logoRevision.js';
 
+const G = TEXTOS_REVISION.gracias;
 const C = {
   fondo: '#121212',
   tarjeta: '#1a1b26',
@@ -29,12 +29,10 @@ const ANCHO_TARJETA = ANCHO - MARGEN * 2;
 // Helvetica del PDF no tiene los espacios finos de Intl: se cambian por espacios normales.
 const limpio = (t) => String(t ?? '').replace(/[\u00a0\u202f]/g, ' ');
 
-export function construirPdf(resumen, { urlPresupuesto, idioma = 'es' } = {}) {
-  const G = TEXTOS[idioma].gracias;
-  const { euros, numero } = FORMATOS[idioma];
-  const t = tarjetasResultado(resumen, CONFIG_REVISION, idioma);
+export function construirPdf(resumen, { urlPresupuesto } = {}) {
+  const t = tarjetasResultado(resumen);
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
-  doc.setProperties({ title: TEXTOS[idioma].informe.asunto, author: 'Antiagencia' });
+  doc.setProperties({ title: 'Tu revisión de cuotas y horas', author: 'Antiagencia' });
 
   const fondo = () => {
     doc.setFillColor(C.fondo);
@@ -185,8 +183,8 @@ export function construirPdf(resumen, { urlPresupuesto, idioma = 'es' } = {}) {
 
   // 4. Lo que más pagas / dónde más horas se te van: dos columnas con barras, como en la web.
   const bloques = [
-    t.cuotas.length && { titulo: G.tituloCuotas, filas: t.cuotas, valor: (n) => `${euros(n)}${G.porAno}` },
-    t.tareas.length && { titulo: G.tituloTareas, filas: t.tareas, valor: (n) => `${numero(n)} h${G.porAno}` },
+    t.cuotas.length && { titulo: G.tituloCuotas, filas: t.cuotas, valor: (n) => `${euros(n)}/año` },
+    t.tareas.length && { titulo: G.tituloTareas, filas: t.tareas, valor: (n) => `${numero(n)} h/año` },
   ].filter(Boolean);
   if (bloques.length) {
     const hueco = 8;

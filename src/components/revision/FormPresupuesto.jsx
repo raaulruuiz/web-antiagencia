@@ -1,17 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
-import { TEXTOS } from "@/lib/revisionCostes/idioma";
+import { TEXTOS_REVISION as T } from "@/config/revisionCostes.textos";
 import { claseBoton, claseEtiqueta, claseInput, enviarRevision, rellenar } from "@/components/revision/comun";
 
 // «Pedir presupuesto»: nombre y teléfono (el email y la ref ya los tenemos de la revisión).
 // La API lo guarda en MailerLite y lo pasa al grupo «Pidió presupuesto», cuyo aviso le llega a Raúl.
 // Sin revisión (sin refRevision, p. ej. /recurso-dot) pide solo nombre y teléfono: el email ya lo dio por Instagram
 // (si el enlace lo trae, se manda) y la privacidad se acepta al enviar.
+const P = T.gracias.presupuesto;
 const TELEFONO_OK = (t) => /^\+?[\d\s().-]+$/.test(t.trim()) && t.replace(/\D/g, "").length >= 9 && t.replace(/\D/g, "").length <= 15;
 
-export default function FormPresupuesto({ email, refRevision, origen = "gracias", enfocar = false, idioma = "es" }) {
-  const T = TEXTOS[idioma];
-  const P = T.gracias.presupuesto;
+export default function FormPresupuesto({ email, refRevision, origen = "gracias", enfocar = false }) {
   const sinRevision = !refRevision;
   const [nombre, setNombre] = useState("");
   const [telefono, setTelefono] = useState("");

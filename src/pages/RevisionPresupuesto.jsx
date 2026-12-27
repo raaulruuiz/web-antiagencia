@@ -2,20 +2,19 @@ import React, { useEffect, useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowLeft, Check } from "lucide-react";
-import { TEXTOS, idiomaDeUrl } from "@/lib/revisionCostes/idioma";
+import { TEXTOS_REVISION as T } from "@/config/revisionCostes.textos";
 import FooterMinimal from "@/components/landing/FooterMinimal";
 import FormPresupuesto from "@/components/revision/FormPresupuesto";
 import { Antetitulo, ESTILOS, Marco, claseBotonSec, leerResultado, rubik } from "@/components/revision/comun";
 
 // /revision/presupuesto: a donde llevan el informe por email, el PDF y la bienvenida de MailerLite.
-// El enlace trae ?e=email&r=ref&origen=… (y idioma=en si viene de /cases); si no, se tira de la revisión guardada en este navegador.
+// El enlace trae ?e=email&r=ref&origen=…; si no, se tira de la revisión guardada en este navegador.
+const G = T.gracias;
+const P = G.presupuesto;
 const ORIGENES = ["informe", "pdf", "bienvenida", "email"];
 
 export default function RevisionPresupuesto() {
   const { search } = useLocation();
-  const idioma = idiomaDeUrl(search);
-  const G = TEXTOS[idioma].gracias;
-  const P = G.presupuesto;
   const { email, ref, origen } = useMemo(() => {
     const q = new URLSearchParams(search);
     const guardado = leerResultado();
@@ -36,7 +35,7 @@ export default function RevisionPresupuesto() {
   return (
     <>
       <Helmet>
-        <html lang={idioma} />
+        <html lang="es" />
         <title>{`${P.paginaTitulo} | Antiagencia`}</title>
         <meta name="robots" content="noindex,nofollow" />
         <meta name="theme-color" content="#121212" />
@@ -78,12 +77,12 @@ export default function RevisionPresupuesto() {
                       </li>
                     ))}
                   </ul>
-                  <FormPresupuesto email={email} refRevision={ref} origen={origen} idioma={idioma} />
+                  <FormPresupuesto email={email} refRevision={ref} origen={origen} />
                 </>
               ) : (
                 <>
                   <p className="text-white/80 text-lg leading-relaxed mb-6">{P.paginaSinDatos}</p>
-                  <Link to={idioma === "en" ? "/cases#form" : "/#form"} className={claseBotonSec}>
+                  <Link to="/#form" className={claseBotonSec}>
                     <ArrowLeft aria-hidden="true" className="w-4 h-4" />
                     {G.volver}
                   </Link>
@@ -93,7 +92,7 @@ export default function RevisionPresupuesto() {
           </div>
         </main>
 
-        <FooterMinimal idioma={idioma} />
+        <FooterMinimal />
       </div>
     </>
   );

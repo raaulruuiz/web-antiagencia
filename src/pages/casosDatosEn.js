@@ -1,10 +1,10 @@
 // Textos en inglés de /cases. Las cifras, imágenes y vídeos salen de Casos.jsx: aquí solo van los textos.
+// Sin «form»: Raúl no quiere formulario en /cases.
 // Si se añade o cambia un caso en Casos.jsx, hay que traducirlo aquí (con el mismo id); si falta, sale en español.
 export const CASOS_EN = {
   idioma: "en",
   url: "https://antiagencia.es/cases",
   locale: "en_GB",
-  origen: "cases",
   titulo: "Cases: custom-built tools and what they save | Antiagencia",
   descripcion:
     "Custom tools I've built with AI for my team and for clients, and what each one saves: video, agents, WhatsApp, CRM, Shopify apps and more. Plus other things I make with AI: dynamic websites, video games and video.",
@@ -19,7 +19,6 @@ export const CASOS_EN = {
     notaPropio: "Antiagencia OS isn't counted: it's the evolution of Anti-Agente",
     totalClientes: "What my clients save per year",
     notaClientes: "Across the four cases below (WhatsApp, with one send a month)",
-    boton: "How much could you save?",
   },
   propios: { titulo: "For me and my team", texto: "What I use every day at Antiagencia." },
   deClientes: { titulo: "For clients", texto: "Some of the custom projects I've built for shops and businesses." },
@@ -30,17 +29,11 @@ export const CASOS_EN = {
     antes: "Before",
     ahora: "Now",
     ahorro: "Saved per year",
-    boton: "I want this for my business",
   },
   otras: {
     antetitulo: "Beyond saving money",
     titulo: "Other things I build with AI",
     texto: "There are no subscriptions to cancel here. These are different projects I also make with AI, in case you've got an idea in your head.",
-  },
-  form: {
-    titulo: "What about your business?",
-    intro:
-      "I bet you're paying for some tool you only half use, or doing something by hand that could do itself. Write down what you pay for and what you do by hand, a rough guess is fine, and I'll tell you how much you could save.",
   },
   casos: {
     "anti-editor": {

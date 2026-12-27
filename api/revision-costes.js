@@ -4,7 +4,6 @@
 // El aviso a Raúl lo manda el webhook de ese grupo (repo automatizaciones), con todos los campos de la revisión.
 import { MAX_BYTES, validarPeticion, cuerpoMailerLite, construirInforme, construirAviso, construirAvisoPresupuesto, urlPresupuesto } from './_revisionCostes.js';
 import { construirPdf } from './_informePdf.js';
-import { TEXTOS } from '../src/lib/revisionCostes/idioma.js';
 
 const REMITENTE = 'Raúl de Antiagencia <no-reply@auth.antiagencia.es>';
 const RAUL = 'raul@antiagencia.es';
@@ -157,17 +156,16 @@ export default async function handler(req, res) {
   if (datos.fase === 'alta') return res.status(200).json(prueba ? { ok: true, prueba: true } : { ok: true });
 
   // El PDF es un extra: si falla, el email sale igual, sin adjunto y sin la frase que lo menciona.
-  const { idioma = 'es' } = datos;
   let pdf = null;
   try {
-    pdf = construirPdf(datos.resumen, { urlPresupuesto: urlPresupuesto(datos.email, datos.ref, 'pdf', idioma), idioma });
+    pdf = construirPdf(datos.resumen, { urlPresupuesto: urlPresupuesto(datos.email, datos.ref, 'pdf') });
   } catch (e) {
     console.error('revision-costes: no se pudo generar el PDF', e?.message);
   }
-  const informe = construirInforme(datos.resumen, datos.ref, undefined, { conPdf: Boolean(pdf), email: datos.email, idioma });
-  const adjuntos = pdf ? { attachments: [{ filename: TEXTOS[idioma].informe.nombrePdf, content: pdf.toString('base64') }] } : {};
+  const informe = construirInforme(datos.resumen, datos.ref, undefined, { conPdf: Boolean(pdf), email: datos.email });
+  const adjuntos = pdf ? { attachments: [{ filename: 'tu-revision-de-cuotas-y-horas.pdf', content: pdf.toString('base64') }] } : {};
   const enviado = await enviarEmail({ to: datos.email, reply_to: RAUL, subject: informe.asunto, html: informe.html, text: informe.texto, ...adjuntos });
-  const aviso = construirAviso(datos.email, datos.ref, datos.resumen, idioma);
+  const aviso = construirAviso(datos.email, datos.ref, datos.resumen);
   // El aviso a Raúl no cambia la respuesta: el lead ya está en MailerLite.
   await enviarEmail({ to: RAUL, reply_to: datos.email, subject: prueba ? `PRUEBA · ${aviso.asunto}` : aviso.asunto, html: aviso.html, text: aviso.texto });
   return res.status(200).json(prueba ? { ok: true, informe: enviado, prueba: true } : { ok: true, informe: enviado });
