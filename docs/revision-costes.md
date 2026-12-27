@@ -66,12 +66,12 @@ y 20 tareas (el resto se ignora). `ref` solo admite `A-Z a-z 0-9 _ -` (64 como m
 MailerLite: `GET` de la ficha y después `POST` (nueva) o `PUT` (ya estaba); el grupo, solo con newsletter. En la revisión, `revision_completada: "si"`, `revision_origen`
 y el resto de campos redondeados (los vacíos no se mandan, para no borrar nada). En el alta suelta, `revision_completada: "no"`.
 
-## Permisos opcionales (desde el 27-12-2026)
+## Permisos (desde el 27-12-2026)
 
-En el paso del email hay dos casillas opcionales, separadas y sin marcar: contacto comercial de Raúl y newsletter diaria.
-El informe llega igual sin ninguna. La landing manda `comercial`, `newsletter` (booleanos) y `versionPermisos`; si la
-versión no es la vigente, se guarda `desconocido`, nunca `si`. Si cambia el texto de una casilla, hay que cambiar
-`permisos.version` en `revisionCostes.textos.js`.
+En el paso del email hay **una sola casilla**, obligatoria y sin marcar, que cubre privacidad, contacto comercial de Raúl y
+newsletter diaria (decisión de Raúl del 27-12). La landing manda `comercial: true`, `newsletter: true` y `versionPermisos`;
+si la versión no es la vigente, se guarda `desconocido`, nunca `si`. La API sigue admitiendo un «no» por separado, aunque
+hoy la landing no lo manda. Si cambia el texto de la casilla, hay que cambiar `permisos.version` en `revisionCostes.textos.js`.
 
 La newsletter de MailerLite se envía a **todos los suscriptores activos**, no a un grupo. Por eso:
 

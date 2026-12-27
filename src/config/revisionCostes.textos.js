@@ -35,7 +35,7 @@ export const TEXTOS_REVISION = {
     suscripcion: "Rellenar el form es gratis, darse de baja, también.",
   },
   rgpd:
-    "Para cumplir con el RGPD (Reglamento General de Protección de Datos) y que sepas que tus datos están seguros, tienes que leer y aceptar la política de privacidad. Tu email se guarda en MailerLite, el proveedor que uso para mandar emails, y el informe de tu revisión te lo mando por email. Las dos casillas opcionales son eso, opcionales. Si no las marcas, te llega solo el informe. MailerLite también cumple con el RGPD, así que todo está protegido y amparado por la ley.",
+    "Para cumplir con el RGPD (Reglamento General de Protección de Datos) y que sepas que tus datos están seguros, tienes que leer y aceptar la política de privacidad. Tu email se guarda en MailerLite, el proveedor que uso para mandar emails, y el informe de tu revisión te lo mando por email. Al marcar la casilla también me dejas escribirte sobre tu revisión y mandarte la newsletter diaria. Te das de baja cuando quieras. MailerLite también cumple con el RGPD, así que todo está protegido y amparado por la ley.",
   herramienta: {
     titulo: "Tu revisión",
     intro: "Lo que pagas y lo que haces a mano. A ojo vale. Con una aproximación ya se ve por dónde se te va el dinero.",
@@ -65,13 +65,13 @@ export const TEXTOS_REVISION = {
     pasoEmail: {
       titulo: "¿A dónde te mando tu resultado?",
       texto: "Pon tu email y ves tu resultado al momento. Te llega también por email, para que lo tengas a mano.",
-      // Permisos opcionales, sin marcar y separados. Si cambia una sola palabra de estas dos frases, cambia también
-      // la versión: se guarda con cada permiso como prueba de lo que se aceptó.
+      // Una sola casilla, obligatoria y sin marcar, para privacidad, contacto comercial y newsletter (decisión de Raúl,
+      // 27-12-2026). Si cambia una sola palabra, cambia también la versión: se guarda como prueba de lo que se aceptó.
       permisos: {
-        version: "2026-12-27",
-        comercial: "Quiero que Raúl, de Antiagencia, me contacte por email para comentar mi revisión y proponerme posibles mejoras para mi negocio",
-        newsletter: "Quiero recibir también la newsletter diaria de Raúl, con consejos, historias y ofertas de sus servicios",
-        opcional: "(opcional)",
+        version: "2026-12-27-unica",
+        antes: "Acepto la",
+        enlace: "política de privacidad",
+        despues: "y que Raúl, de Antiagencia, me escriba por email para comentar mi revisión, proponerme mejoras para mi negocio y mandarme su newsletter diaria, con consejos, historias y ofertas de sus servicios",
       },
     },
     siguiente: "Siguiente",
@@ -249,7 +249,7 @@ export const TEXTOS_REVISION = {
     sector: "Elige a qué te dedicas.",
     tamano: "Elige cuántos sois.",
     email: "Ese email tiene pinta de llevar una errata. ¿Lo revisas?",
-    privacidad: "Te falta marcar la casilla de privacidad. Lo pide la ley.",
+    privacidad: "Te falta marcar la casilla. Sin ella no puedo mandarte el informe.",
     red: "No ha llegado. Puede ser la conexión. Prueba otra vez.",
     servidor: "Algo ha fallado por mi parte. Prueba en un rato y, si sigue igual, escríbeme.",
     vacio: "Aún no has metido ninguna cuota ni ninguna tarea. Vuelve atrás y mete al menos una. Si no, no hay nada que revisar.",

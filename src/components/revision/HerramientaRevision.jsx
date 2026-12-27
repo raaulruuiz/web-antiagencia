@@ -40,9 +40,6 @@ export default function HerramientaRevision({ origen = "revision", titulo = H.ti
   const [tareaOdia, setTareaOdia] = useState("");
   const [email, setEmail] = useState("");
   const [acepta, setAcepta] = useState(false);
-  // Permisos opcionales: siempre empiezan sin marcar.
-  const [comercial, setComercial] = useState(false);
-  const [newsletter, setNewsletter] = useState(false);
   const [web, setWeb] = useState("");
   const [errores, setErrores] = useState({});
   const [errorEnvio, setErrorEnvio] = useState("");
@@ -141,7 +138,7 @@ export default function HerramientaRevision({ origen = "revision", titulo = H.ti
     const ref = (refRevision.current ||= idCorto());
 
     setEnviando(true);
-    const r = await enviarRevision({ fase: "revision", email: limpio, acepta: true, comercial, newsletter, versionPermisos: H.pasoEmail.permisos.version, ref, origen, utm: leerUtmUrl(search), web, resumen });
+    const r = await enviarRevision({ fase: "revision", email: limpio, acepta: true, comercial: true, newsletter: true, versionPermisos: H.pasoEmail.permisos.version, ref, origen, utm: leerUtmUrl(search), web, resumen });
     setEnviando(false);
     if (!r.ok) {
       // El servidor valida el email más estricto que aquí: se marca el campo, no «ha fallado algo».
@@ -285,7 +282,7 @@ export default function HerramientaRevision({ origen = "revision", titulo = H.ti
                     />
                     {errores.email && <p id={id("error-email")} className="mt-2 text-sm text-[#ff9aa6]">{errores.email}</p>}
                     <div className="mt-2">
-                      <label htmlFor={id("acepta")} className="inline-flex items-center gap-3 min-h-[44px] cursor-pointer text-sm text-white/80">
+                      <label htmlFor={id("acepta")} className="flex items-start gap-3 min-h-[44px] py-2 cursor-pointer text-sm leading-relaxed text-white/80">
                         <input
                           ref={aceptaRef}
                           id={id("acepta")}
@@ -295,33 +292,17 @@ export default function HerramientaRevision({ origen = "revision", titulo = H.ti
                           aria-required="true"
                           aria-invalid={errores.privacidad ? "true" : undefined}
                           aria-describedby={errores.privacidad ? id("error-privacidad") : undefined}
-                          className="w-5 h-5 flex-shrink-0 rounded accent-[#0067FD] cursor-pointer"
+                          className="mt-0.5 w-5 h-5 flex-shrink-0 rounded accent-[#0067FD] cursor-pointer"
                         />
                         <span>
-                          Acepto la{" "}
+                          {H.pasoEmail.permisos.antes}{" "}
                           <a href="/politica-privacidad" target="_blank" rel="noopener" className="underline underline-offset-2 text-[#8fb8ff] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5c9dff] rounded-sm">
-                            política de privacidad
-                          </a>
+                            {H.pasoEmail.permisos.enlace}
+                          </a>{" "}
+                          {H.pasoEmail.permisos.despues}
                         </span>
                       </label>
                       {errores.privacidad && <p id={id("error-privacidad")} className="text-sm text-[#ff9aa6]">{errores.privacidad}</p>}
-                      {[
-                        ["comercial", comercial, setComercial],
-                        ["newsletter", newsletter, setNewsletter],
-                      ].map(([clave, marcada, cambiar]) => (
-                        <label key={clave} htmlFor={id(clave)} className="flex items-start gap-3 min-h-[44px] py-2 cursor-pointer text-sm leading-relaxed text-white/80">
-                          <input
-                            id={id(clave)}
-                            type="checkbox"
-                            checked={marcada}
-                            onChange={(e) => cambiar(e.target.checked)}
-                            className="mt-0.5 w-5 h-5 flex-shrink-0 rounded accent-[#0067FD] cursor-pointer"
-                          />
-                          <span>
-                            {H.pasoEmail.permisos[clave]} <span className="text-white/55">{H.pasoEmail.permisos.opcional}</span>
-                          </span>
-                        </label>
-                      ))}
                     </div>
                   </div>
                 )}
