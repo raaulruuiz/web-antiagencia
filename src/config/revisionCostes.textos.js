@@ -133,6 +133,7 @@ export const TEXTOS_REVISION = {
     volver: "Volver al form",
     tituloCuotas: "Lo que más pagas",
     tituloTareas: "Donde más horas se te van",
+    porAno: "/año",
   },
   casos: {
     titulo: "Lo que ya he quitado",
@@ -214,6 +215,11 @@ export const TEXTOS_REVISION = {
     ],
     cta: "Pedir presupuesto",
     despedida: "Disfruta la vida. Raúl.",
+    pdfAdjunto: "adjunto",
+    tablaHerramientas: ["Tus herramientas más caras", "Herramienta", "Coste"],
+    tablaTareas: ["Lo que más horas te quita", "Tarea", "Horas"],
+    porAno: "/año",
+    nombrePdf: "tu-revision-de-cuotas-y-horas.pdf",
   },
   errores: {
     // Campos obligatorios de los pasos 1 a 3 (todo lo que no pone «opcional»).

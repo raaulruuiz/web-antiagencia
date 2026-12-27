@@ -44,12 +44,16 @@ Copia la última línea (`MAILERLITE_GRUPO_REVISION=…`) a Vercel.
 
 ```js
 // Lo que manda la landing: todo de una vez, al final del form
-{ fase: "revision", email, acepta: true, ref, origen?: "texto", utm?: { source, medium, campaign, content, term }, web: "",
+{ fase: "revision", email, acepta: true, ref, idioma?: "en", origen?: "texto", utm?: { source, medium, campaign, content, term }, web: "",
   resumen: { gastoAnual, gastoMensual, ahorroAnualMin, ahorroAnualMax, horasAnuales, valorHorasAnual, eurosHora,
              sector, tamano, tareaQueMasOdia, herramientas: [{ nombre, costeAnual }], tareas: [{ nombre, horasAnuales }] } }
 // Solo alta, sin revisión (la landing ya no la usa; se mantiene por compatibilidad)
 { fase: "alta", email, acepta: true, origen?: "texto", utm?: {…}, web: "" }
 ```
+
+Con `idioma: "en"` (quien entra por `/cases`), el email, el PDF y sus enlaces salen en inglés, y `/revision/gracias` y
+`/revision/presupuesto` también, con `?idioma=en`. Los nombres viajan en español (MailerLite y avisos a Raúl) y se
+traducen al enseñarlos (`src/lib/revisionCostes/idioma.js`, textos en `src/config/revisionCostes.textos.en.js`).
 
 Números en euros u horas al año (finitos, ≥0; se recortan a un tope). Textos ≤120 caracteres. Máximo 40 herramientas
 y 20 tareas (el resto se ignora). `ref` solo admite `A-Z a-z 0-9 _ -` (64 como mucho). `utm` se valida pero hoy no se guarda.

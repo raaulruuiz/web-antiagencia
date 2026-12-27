@@ -3,16 +3,17 @@ import { Helmet } from "react-helmet-async";
 import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, FileText, MailCheck, MailWarning } from "lucide-react";
-import { TEXTOS_REVISION as T } from "@/config/revisionCostes.textos";
+import { CONFIG_REVISION } from "@/config/revisionCostes.config";
+import { FORMATOS, TEXTOS, idiomaDeUrl } from "@/lib/revisionCostes/idioma";
 import { tarjetasResultado } from "@/lib/revisionCostes/tarjetas";
 import FooterMinimal from "@/components/landing/FooterMinimal";
 import FormPresupuesto from "@/components/revision/FormPresupuesto";
-import { Antetitulo, ESTILOS, Marco, claseBoton, claseBotonSec, euros, leerResultado, numero, rellenar, rubik, sinMovimiento } from "@/components/revision/comun";
+import { Antetitulo, ESTILOS, Marco, claseBoton, claseBotonSec, leerResultado, rellenar, rubik, sinMovimiento } from "@/components/revision/comun";
 
 // /revision/gracias: el resultado de la revisión, «Pedir presupuesto» para afinarlo y el aviso del email.
 // Los datos llegan por el estado del router; si recarga, de sessionStorage. Sin datos, vuelta al form.
 // El formulario del presupuesto (nombre y teléfono) se despliega aquí mismo.
-const G = T.gracias;
+// Con ?idioma=en (quien entra por /cases) sale en inglés.
 const DURACION_MS = 1800;
 
 // Número que sube desde 0 hasta su valor; avisa al terminar para enseñar la equivalencia.
@@ -82,7 +83,7 @@ function Lista({ titulo, filas, valor }) {
 }
 
 // Tarjeta de coste: cuotas + horas, sumadas a la vista, y el total con su equivalencia.
-function TarjetaCoste({ filas, total, frase }) {
+function TarjetaCoste({ G, euros, filas, total, frase }) {
   // Secuencia por tiempo: cada fila aparece y sube su cifra; luego el total; luego la frase.
   const PASO_MS = DURACION_MS + 300;
   const final = filas.length + 1;
@@ -123,7 +124,7 @@ function TarjetaCoste({ filas, total, frase }) {
 }
 
 // Tarjeta del ahorro: estilo propio (relleno morado, brillo y borde vivo) para que destaque.
-function TarjetaAhorro({ etiqueta, valor, formato, retraso, frase, cambio }) {
+function TarjetaAhorro({ G, etiqueta, valor, formato, retraso, frase, cambio }) {
   const [hecho, setHecho] = useState(sinMovimiento());
   return (
     <div className="relative rounded-2xl p-[2px] bg-gradient-to-br from-[#5c9dff] via-[#a87bff] to-[#7000FF] shadow-[0_30px_100px_-30px_rgba(168,123,255,.9)]">
@@ -159,7 +160,10 @@ function TarjetaAhorro({ etiqueta, valor, formato, retraso, frase, cambio }) {
 }
 
 export default function RevisionGracias() {
-  const { state } = useLocation();
+  const { state, search } = useLocation();
+  const idioma = idiomaDeUrl(search);
+  const G = TEXTOS[idioma].gracias;
+  const { euros, numero } = FORMATOS[idioma];
   const datos = useMemo(() => state?.resultado || leerResultado(), [state]);
   const tituloRef = useRef(null);
 
@@ -174,14 +178,14 @@ export default function RevisionGracias() {
     if (presupuesto) presupuestoRef.current?.scrollIntoView({ behavior: sinMovimiento() ? "auto" : "smooth", block: "nearest" });
   }, [presupuesto]);
 
-  const { conHoras, conAhorro, filasCoste, totalCoste, fraseCoste, frasesHoras, fraseAhorro, cambioCuotas, cuotas, tareas } = tarjetasResultado(datos);
+  const { conHoras, conAhorro, filasCoste, totalCoste, fraseCoste, frasesHoras, fraseAhorro, cambioCuotas, cuotas, tareas } = tarjetasResultado(datos, CONFIG_REVISION, idioma);
   const texto = (plantilla, valores) => rellenar(plantilla, valores);
   const aparecer = sinMovimiento() ? {} : { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5 } };
 
   return (
     <>
       <Helmet>
-        <html lang="es" />
+        <html lang={idioma} />
         <title>{G.meta.titulo}</title>
         <meta name="robots" content="noindex,nofollow" />
         <meta name="theme-color" content="#121212" />
@@ -214,12 +218,13 @@ export default function RevisionGracias() {
                 </h1>
 
                 <div className="space-y-5 mb-6">
-                  {filasCoste.length > 0 && <TarjetaCoste filas={filasCoste} total={totalCoste} frase={fraseCoste} />}
+                  {filasCoste.length > 0 && <TarjetaCoste G={G} euros={euros} filas={filasCoste} total={totalCoste} frase={fraseCoste} />}
                   {conHoras && (
                     <Tarjeta etiqueta={G.tarjetaHoras.etiqueta} valor={datos.horasAnuales} formato={(n) => `${numero(n)} h`} retraso={300} frases={frasesHoras} />
                   )}
                   {conAhorro && (
                     <TarjetaAhorro
+                      G={G}
                       etiqueta={G.tarjetaAhorro.etiqueta}
                       valor={datos.ahorroAnualMax}
                       retraso={600}
@@ -234,8 +239,8 @@ export default function RevisionGracias() {
                 {(cuotas.length > 0 || tareas.length > 0) && (
                 <Marco className="mb-6" interior="p-6 sm:p-9">
                     <div className="grid sm:grid-cols-2 gap-6 sm:gap-8">
-                      <Lista titulo={G.tituloCuotas} filas={cuotas} valor={(n) => `${euros(n)}/año`} />
-                      <Lista titulo={G.tituloTareas} filas={tareas} valor={(n) => `${numero(n)} h/año`} />
+                      <Lista titulo={G.tituloCuotas} filas={cuotas} valor={(n) => `${euros(n)}${G.porAno}`} />
+                      <Lista titulo={G.tituloTareas} filas={tareas} valor={(n) => `${numero(n)} h${G.porAno}`} />
                     </div>
                 </Marco>
                 )}
@@ -267,7 +272,7 @@ export default function RevisionGracias() {
                     </button>
                   )}
                   <div id="rv-presupuesto" ref={presupuestoRef} hidden={!presupuesto} className="scroll-mt-6">
-                    {presupuesto && <FormPresupuesto email={datos.email || ""} refRevision={datos.ref} origen="gracias" enfocar />}
+                    {presupuesto && <FormPresupuesto email={datos.email || ""} refRevision={datos.ref} origen="gracias" idioma={idioma} enfocar />}
                   </div>
                   <p role="status" className="mt-6 flex items-start gap-2.5 text-sm text-white/80 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3">
                     {datos.informe ? (
@@ -285,7 +290,7 @@ export default function RevisionGracias() {
                   <span className="rv-degradado">{G.titulo}</span>
                 </h1>
                 <p className="text-white/80 text-lg leading-relaxed mb-6">{G.sinDatos}</p>
-                <Link to="/#form" className={claseBotonSec}>
+                <Link to={idioma === "en" ? "/cases#form" : "/#form"} className={claseBotonSec}>
                   <ArrowLeft aria-hidden="true" className="w-4 h-4" />
                   {G.volver}
                 </Link>
@@ -294,7 +299,7 @@ export default function RevisionGracias() {
           </motion.div>
         </main>
 
-        <FooterMinimal />
+        <FooterMinimal idioma={idioma} />
       </div>
     </>
   );

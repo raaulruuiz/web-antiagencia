@@ -217,6 +217,29 @@ describe('plantilla', () => {
     assert.equal(aviso.asunto, 'NUEVO EN LA LISTA · REVISIÓN DE CUOTAS · 12.346 € · <b>s</b>');
   });
 
+  test('en inglés: textos, cifras, nombres y enlace; el aviso a Raúl sigue en español', () => {
+    const resumen = {
+      ...RESUMEN,
+      herramientas: [{ nombre: 'Apps de Shopify', costeAnual: 14400 }, { nombre: 'Mi programa', costeAnual: 120 }],
+      tareas: [{ nombre: 'Perseguir cobros', horasAnuales: 1150 }],
+    };
+    const { datos } = validarPeticion({ fase: 'revision', email: 'a@b.es', acepta: true, ref: 'r1', idioma: 'en', resumen });
+    assert.equal(datos.idioma, 'en');
+    assert.equal('idioma' in validarPeticion({ fase: 'revision', email: 'a@b.es', acepta: true, idioma: 'fr', resumen }).datos, false);
+    const inf = construirInforme(datos.resumen, 'r1', undefined, { conPdf: true, email: 'a@b.es', idioma: 'en' });
+    assert.match(inf.texto, /attached PDF/);
+    assert.match(inf.texto, /You pay €12,346 a year/);
+    assert.match(inf.texto, /Shopify apps: €14,400\/year/);
+    assert.match(inf.texto, /Mi programa: €120\/year/);
+    assert.match(inf.texto, /“Chasing payments”/);
+    assert.match(inf.texto, /&idioma=en/);
+    assert.match(inf.html, /<html lang="en">/);
+    assert.doesNotMatch(inf.asunto + inf.html + inf.texto, /\{\w+\}|año|Apps de|Perseguir|Herramienta|Tarea/);
+    const aviso = construirAviso('a@b.es', 'r1', datos.resumen, 'en');
+    assert.match(aviso.texto, /Idioma: inglés/);
+    assert.match(aviso.texto, /Apps de Shopify/);
+  });
+
   test('funciona con los textos reales del config', () => {
     const inf = construirInforme(normalizarResumen(RESUMEN), 'r');
     for (const s of [inf.asunto, inf.html, inf.texto]) assert.doesNotMatch(s, /\{\w+\}/);
