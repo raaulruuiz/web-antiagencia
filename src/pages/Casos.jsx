@@ -314,7 +314,7 @@ function Caso({ t, caso, ancho, indice }) {
             <p className="text-sm text-white/60">{caso.etiquetaAhorro || t.tarjeta.ahorro}</p>
             <p className="text-3xl font-bold tabular-nums rv-degradado">{t.euros(caso.ahorro ?? caso.ahorroAnual)}</p>
             {caso.notaAhorro && <p className="text-sm text-white/60 mt-1">{caso.notaAhorro}</p>}
-            <BotonForm className="mt-5 w-full">{t.tarjeta.boton}</BotonForm>
+            {t.form && <BotonForm className="mt-5 w-full">{t.tarjeta.boton}</BotonForm>}
           </div>
         </div>
       </Marco>
@@ -416,7 +416,7 @@ export default function Casos() {
   return <CasosPagina t={CASOS_ES} />;
 }
 
-// t: textos de la página en un idioma. t.casos y t.otrasItems (por id) sustituyen a los textos en español de cada tarjeta.
+// t: textos de la página en un idioma. Sin t.form no hay formulario ni botones que lleven a él. t.casos y t.otrasItems (por id) sustituyen a los textos en español de cada tarjeta.
 export function CasosPagina({ t }) {
   const casos = CASOS.map((c) => ({ ...c, ...t.casos?.[c.id] }));
   const propios = casos.filter((c) => !c.cliente);
@@ -486,7 +486,7 @@ export function CasosPagina({ t }) {
                 <Total etiqueta={t.hero.totalPropio} valor={t.euros(suma(propios))} nota={t.hero.notaPropio} />
                 <Total etiqueta={t.hero.totalClientes} valor={t.euros(suma(deClientes))} nota={t.hero.notaClientes} />
               </div>
-              <BotonForm className="mt-8 w-full sm:w-auto sm:min-w-[16rem]">{t.hero.boton}</BotonForm>
+              {t.form && <BotonForm className="mt-8 w-full sm:w-auto sm:min-w-[16rem]">{t.hero.boton}</BotonForm>}
             </motion.div>
           </section>
 
@@ -495,16 +495,17 @@ export function CasosPagina({ t }) {
 
           <Otras t={t} items={otras} />
 
-          {/* La misma revisión de la portada: el último paso pide el email y lleva a /revision/gracias */}
-          <div className="relative border-y border-white/[0.06] bg-[#0f0f13]">
-            <div aria-hidden="true" className="absolute inset-0 rv-rejilla opacity-50" />
-            <HerramientaRevision
-              origen={t.origen}
-              idioma={t.idioma}
-              titulo={t.form.titulo}
-              intro={t.form.intro}
-            />
-          </div>
+          {/* La misma revisión de la portada: el último paso pide el email y lleva a /revision/gracias. Sin t.form (/cases) no sale. */}
+          {t.form && (
+            <div className="relative border-y border-white/[0.06] bg-[#0f0f13]">
+              <div aria-hidden="true" className="absolute inset-0 rv-rejilla opacity-50" />
+              <HerramientaRevision
+                origen={t.origen}
+                titulo={t.form.titulo}
+                intro={t.form.intro}
+              />
+            </div>
+          )}
         </main>
 
         <FooterMinimal idioma={t.idioma} />

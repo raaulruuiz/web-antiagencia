@@ -2,19 +2,20 @@ import React, { useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Building2, Clock, CreditCard, Loader2, Mail } from "lucide-react";
+import { TEXTOS_REVISION as T } from "@/config/revisionCostes.textos";
 import { CONFIG_CALCULADORA } from "@/config/calculadoraAhorro.config";
 import { CONFIG_REVISION, eurosHoraDesdeSueldo } from "@/config/revisionCostes.config";
 import { calcularAhorro } from "@/lib/calculadoraAhorro/calcularAhorro";
 import { calcularHoras } from "@/lib/revisionCostes/calcularHoras";
-import { erroresCuotas, erroresHoras, erroresNegocio } from "@/lib/revisionCostes/validar";
+import { erroresCuotas, erroresHoras, erroresNegocio, leerDecimal } from "@/lib/revisionCostes/validar";
 import { AvisoCampo, Marco, Selector, claseBoton, claseBotonSec, claseEtiqueta, claseInput, enviarRevision, guardarResultado, idCorto, leerUtmUrl, rellenar, sinMovimiento } from "./comun";
-import { IDIOMAS_REVISION } from "./idiomas";
-import PasoCuotas from "./PasoCuotas";
+import PasoCuotas, { precioATexto } from "./PasoCuotas";
 import PasoHoras from "./PasoHoras";
 
 // Formulario de la revisión en 4 pasos. El último pide el email: sin él no se ve el resultado.
 // Al enviarlo, alta en MailerLite + informe por email (una sola llamada) y salto a /revision/gracias.
-const pasosDe = (H) => [
+const H = T.herramienta;
+const PASOS = [
   { id: "cuotas", titulo: H.pasoCuotas.titulo, Icono: CreditCard },
   { id: "horas", titulo: H.pasoHoras.titulo, Icono: Clock },
   { id: "negocio", titulo: H.pasoNegocio.titulo, Icono: Building2 },
@@ -24,12 +25,7 @@ const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 let contadorUid = 0;
 
 // origen: de qué página viene (campo revision_origen en MailerLite). titulo/intro: para otras páginas.
-// idioma: «es» o «en» (/cases). Cambia lo que se ve; a la API van siempre los nombres en español y el idioma; el resultado y el informe se traducen después.
-export default function HerramientaRevision({ origen = "revision", idioma = "es", titulo, intro }) {
-  const L = IDIOMAS_REVISION[idioma];
-  const { T, ui, leer } = L;
-  const H = T.herramienta;
-  const PASOS = pasosDe(H);
+export default function HerramientaRevision({ origen = "revision", titulo = H.titulo, intro = H.intro }) {
   const { search } = useLocation();
   const navegar = useNavigate();
   const [paso, setPaso] = useState(0);
@@ -61,30 +57,30 @@ export default function HerramientaRevision({ origen = "revision", idioma = "es"
       calcularAhorro(
         {
           // El precio va ya leído: calcularAhorro tomaría «1.200» por 1,2 €.
-          herramientas: filas.map((f) => ({ nombre: f.nombre, categoria: f.categoria, modelo: f.modelo, precio: leer(f.precio), periodo: f.periodo, usuarios: f.usuarios, crmSectorial: false })),
+          herramientas: filas.map((f) => ({ nombre: f.nombre, categoria: f.categoria, modelo: f.modelo, precio: leerDecimal(f.precio), periodo: f.periodo, usuarios: f.usuarios, crmSectorial: false })),
           preciosIncluyenIva: false,
         },
         CONFIG_CALCULADORA,
       ),
-    [filas, leer],
+    [filas],
   );
 
   const tareas = useMemo(() => {
     const lista = CONFIG_REVISION.tareas.map((t) => ({ id: t.id, nombre: t.nombre, automatizable: t.automatizable, horasSemana: horas[t.id] ?? "" }));
-    if (leer(otra.horas) > 0) lista.push({ id: "otra", nombre: otra.nombre.trim() || "Otra tarea", automatizable: CONFIG_REVISION.automatizablePersonalizada, horasSemana: otra.horas });
+    if (leerDecimal(otra.horas) > 0) lista.push({ id: "otra", nombre: otra.nombre.trim() || "Otra tarea", automatizable: CONFIG_REVISION.automatizablePersonalizada, horasSemana: otra.horas });
     return lista;
-  }, [horas, otra, leer]);
+  }, [horas, otra]);
 
-  const horasDiaN = leer(horasDia);
+  const horasDiaN = leerDecimal(horasDia);
   const horasDiaValidas = horasDiaN > 0 && horasDiaN <= 24 ? horasDiaN : CONFIG_REVISION.horasDiaPorDefecto;
-  const desdeSueldo = eurosHoraDesdeSueldo(leer(sueldo), horasDiaValidas);
+  const desdeSueldo = eurosHoraDesdeSueldo(leerDecimal(sueldo), horasDiaValidas);
   // Redondeado a céntimos: es lo que se enseña y lo que se manda.
   const valorHora = Math.round((desdeSueldo ?? CONFIG_REVISION.eurosHoraPorDefecto) * 100) / 100;
   const horasCalc = useMemo(() => calcularHoras(tareas, { eurosHora: valorHora, semanasLaborables: CONFIG_REVISION.semanasLaborables }), [tareas, valorHora]);
 
   const anadirCatalogo = (h) => {
     if (filas.some((f) => f.catalogoId === h.id)) return;
-    setFilas((fs) => [...fs, { uid: ++contadorUid, catalogoId: h.id, nombre: h.nombre, categoria: h.categoria, modelo: h.modelo, precio: h.precioOrientativo === null ? "" : L.aTexto(h.precioOrientativo), periodo: h.periodo || "mes", usuarios: "1", orientativo: h.precioOrientativo !== null }]);
+    setFilas((fs) => [...fs, { uid: ++contadorUid, catalogoId: h.id, nombre: h.nombre, categoria: h.categoria, modelo: h.modelo, precio: precioATexto(h.precioOrientativo), periodo: h.periodo || "mes", usuarios: "1", orientativo: h.precioOrientativo !== null }]);
   };
   const anadirOtra = () => {
     const uid = ++contadorUid;
@@ -131,7 +127,7 @@ export default function HerramientaRevision({ origen = "revision", idioma = "es"
       eurosHora: valorHora,
       // Para las equivalencias del PDF del email (meses de su sueldo, días de trabajo). No van a MailerLite.
       horasDia: horasDiaValidas,
-      sueldoMensual: desdeSueldo !== null ? leer(sueldo) : null,
+      sueldoMensual: desdeSueldo !== null ? leerDecimal(sueldo) : null,
       sector: etiqueta(CONFIG_CALCULADORA.sectores, sector),
       tamano: etiqueta(CONFIG_CALCULADORA.tamanos, tamano),
       tareaQueMasOdia: tareaOdia.trim().slice(0, 120),
@@ -142,7 +138,7 @@ export default function HerramientaRevision({ origen = "revision", idioma = "es"
     const ref = (refRevision.current ||= idCorto());
 
     setEnviando(true);
-    const r = await enviarRevision({ fase: "revision", email: limpio, acepta: true, ref, origen, utm: leerUtmUrl(search), web, resumen, ...(idioma === "en" && { idioma }) });
+    const r = await enviarRevision({ fase: "revision", email: limpio, acepta: true, ref, origen, utm: leerUtmUrl(search), web, resumen });
     setEnviando(false);
     if (!r.ok) {
       // El servidor valida el email más estricto que aquí: se marca el campo, no «ha fallado algo».
@@ -158,16 +154,15 @@ export default function HerramientaRevision({ origen = "revision", idioma = "es"
     const d = r.datos || {};
     const resultado = { ...resumen, ref, email: limpio, nombreTareaTop: horasCalc.tareaTop?.nombre || "", informe: d.informe === true };
     guardarResultado(resultado);
-    navegar(`/revision/gracias${idioma === "en" ? "?idioma=en" : ""}`, { state: { resultado } });
+    navegar("/revision/gracias", { state: { resultado } });
   };
 
   const actual = PASOS[paso];
   // Lo que falta en el paso actual (el del email se valida al enviar). Se recalcula al escribir: el aviso se va solo.
-  const textosError = { E: T.errores, leer };
   const faltan =
-    actual.id === "cuotas" ? erroresCuotas(filas, textosError)
-    : actual.id === "horas" ? erroresHoras({ idsTareas: CONFIG_REVISION.tareas.map((t) => t.id), horas, otra, sueldo, horasDia }, textosError)
-    : actual.id === "negocio" ? erroresNegocio({ sector, tamano }, textosError)
+    actual.id === "cuotas" ? erroresCuotas(filas)
+    : actual.id === "horas" ? erroresHoras({ idsTareas: CONFIG_REVISION.tareas.map((t) => t.id), horas, otra, sueldo, horasDia })
+    : actual.id === "negocio" ? erroresNegocio({ sector, tamano })
     : {};
   const erroresPaso = revisados[actual.id] ? faltan : {};
   const siguiente = (e) => {
@@ -185,8 +180,8 @@ export default function HerramientaRevision({ origen = "revision", idioma = "es"
     <section id="form" aria-labelledby="rv-form-titulo" className="relative scroll-mt-4 px-5 py-16 sm:py-24">
       <div className="max-w-3xl mx-auto">
         <div className="mb-8 sm:mb-10">
-          <h2 id="rv-form-titulo" tabIndex={-1} className="focus:outline-none text-3xl sm:text-5xl font-bold leading-[1.05] mb-4">{titulo ?? H.titulo}</h2>
-          <p className="text-lg text-white/75 leading-relaxed">{intro ?? H.intro}</p>
+          <h2 id="rv-form-titulo" tabIndex={-1} className="focus:outline-none text-3xl sm:text-5xl font-bold leading-[1.05] mb-4">{titulo}</h2>
+          <p className="text-lg text-white/75 leading-relaxed">{intro}</p>
         </div>
 
         <Marco className="shadow-[0_30px_90px_-40px_rgba(112,0,255,.8)]" interior="p-4 sm:p-7">
@@ -202,7 +197,7 @@ export default function HerramientaRevision({ origen = "revision", idioma = "es"
             <ol className="grid grid-cols-4 gap-1.5" aria-label={textoPaso}>
               {PASOS.map((p, i) => (
                 <li key={p.id} className="min-w-0">
-                  <span className="sr-only">{`${p.titulo}${i < paso ? ` (${ui.hecho})` : i === paso ? ` (${ui.ahora})` : ""}`}</span>
+                  <span className="sr-only">{`${p.titulo}${i < paso ? " (hecho)" : i === paso ? " (ahora)" : ""}`}</span>
                   <span
                     aria-hidden="true"
                     className={`block h-1.5 rounded-full transition-colors motion-reduce:transition-none ${
@@ -232,31 +227,31 @@ export default function HerramientaRevision({ origen = "revision", idioma = "es"
                 transition={{ duration: 0.25 }}
               >
                 {actual.id === "cuotas" && (
-                  <PasoCuotas L={L} filas={filas} costes={ahorro.herramientas.map((h) => h.costeAnual)} onAnadirCatalogo={anadirCatalogo} onAnadirOtra={anadirOtra} onCambiar={cambiarFila} onQuitar={quitarFila} enfocarUid={enfocarUid} errores={erroresPaso} />
+                  <PasoCuotas filas={filas} costes={ahorro.herramientas.map((h) => h.costeAnual)} onAnadirCatalogo={anadirCatalogo} onAnadirOtra={anadirOtra} onCambiar={cambiarFila} onQuitar={quitarFila} enfocarUid={enfocarUid} errores={erroresPaso} />
                 )}
                 {actual.id === "horas" && (
-                  <PasoHoras L={L} horas={horas} onHoras={(k, v) => setHoras((h) => ({ ...h, [k]: v }))} otra={otra} onOtra={(c) => setOtra((o) => ({ ...o, ...c }))} sueldo={sueldo} onSueldo={setSueldo} horasDia={horasDia} onHorasDia={setHorasDia} eurosHora={valorHora} conSueldo={desdeSueldo !== null} errores={erroresPaso} />
+                  <PasoHoras horas={horas} onHoras={(k, v) => setHoras((h) => ({ ...h, [k]: v }))} otra={otra} onOtra={(c) => setOtra((o) => ({ ...o, ...c }))} sueldo={sueldo} onSueldo={setSueldo} horasDia={horasDia} onHorasDia={setHorasDia} eurosHora={valorHora} conSueldo={desdeSueldo !== null} errores={erroresPaso} />
                 )}
                 {actual.id === "negocio" && (
                   <div className="grid sm:grid-cols-2 gap-4 mt-4">
                     <div>
                       <label htmlFor="rv-sector" className={claseEtiqueta}>{H.pasoNegocio.sector}</label>
                       <Selector id="rv-sector" error={Boolean(erroresPaso.sector)} aria-required="true" aria-describedby={erroresPaso.sector ? "rv-error-sector" : undefined} value={sector} onChange={(e) => setSector(e.target.value)}>
-                        <option value="">{ui.elige}</option>
-                        {CONFIG_CALCULADORA.sectores.map((s) => <option key={s.id} value={s.id}>{T.sectores?.[s.id] ?? s.etiqueta}</option>)}
+                        <option value="">Elige…</option>
+                        {CONFIG_CALCULADORA.sectores.map((s) => <option key={s.id} value={s.id}>{s.etiqueta}</option>)}
                       </Selector>
                       <AvisoCampo id="rv-error-sector">{erroresPaso.sector}</AvisoCampo>
                     </div>
                     <div>
                       <label htmlFor="rv-tamano" className={claseEtiqueta}>{H.pasoNegocio.tamano}</label>
                       <Selector id="rv-tamano" error={Boolean(erroresPaso.tamano)} aria-required="true" aria-describedby={erroresPaso.tamano ? "rv-error-tamano" : undefined} value={tamano} onChange={(e) => setTamano(e.target.value)}>
-                        <option value="">{ui.elige}</option>
-                        {CONFIG_CALCULADORA.tamanos.map((s) => <option key={s.id} value={s.id}>{T.tamanos?.[s.id] ?? s.etiqueta}</option>)}
+                        <option value="">Elige…</option>
+                        {CONFIG_CALCULADORA.tamanos.map((s) => <option key={s.id} value={s.id}>{s.etiqueta}</option>)}
                       </Selector>
                       <AvisoCampo id="rv-error-tamano">{erroresPaso.tamano}</AvisoCampo>
                     </div>
                     <div className="sm:col-span-2">
-                      <label htmlFor="rv-odia" className={claseEtiqueta}>{H.pasoNegocio.tareaOdia} <span className="text-white/55">{ui.opcional}</span></label>
+                      <label htmlFor="rv-odia" className={claseEtiqueta}>{H.pasoNegocio.tareaOdia} <span className="text-white/55">(opcional)</span></label>
                       <input id="rv-odia" type="text" maxLength={120} value={tareaOdia} onChange={(e) => setTareaOdia(e.target.value)} className={claseInput(false)} />
                     </div>
                   </div>
@@ -269,7 +264,7 @@ export default function HerramientaRevision({ origen = "revision", idioma = "es"
                       <label htmlFor={id("web")}>Web</label>
                       <input id={id("web")} name="web" type="text" tabIndex={-1} autoComplete="off" value={web} onChange={(e) => setWeb(e.target.value)} />
                     </div>
-                    <label htmlFor={id("email")} className={claseEtiqueta}>{ui.tuEmail}</label>
+                    <label htmlFor={id("email")} className={claseEtiqueta}>Tu email</label>
                     <input
                       ref={emailRef}
                       id={id("email")}
@@ -277,7 +272,7 @@ export default function HerramientaRevision({ origen = "revision", idioma = "es"
                       name="email"
                       inputMode="email"
                       autoComplete="email"
-                      placeholder={ui.ejemploEmail}
+                      placeholder="tu@email.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       aria-required="true"
@@ -300,9 +295,9 @@ export default function HerramientaRevision({ origen = "revision", idioma = "es"
                           className="w-5 h-5 flex-shrink-0 rounded accent-[#0067FD] cursor-pointer"
                         />
                         <span>
-                          {ui.aceptoLa}{" "}
+                          Acepto la{" "}
                           <a href="/politica-privacidad" target="_blank" rel="noopener" className="underline underline-offset-2 text-[#8fb8ff] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5c9dff] rounded-sm">
-                            {ui.privacidad}
+                            política de privacidad
                           </a>
                         </span>
                       </label>
