@@ -1,0 +1,17 @@
+{
+  "client_id": "https://antiagencia.es/oauth/fiverr-mcp.json",
+  "client_name": "Antiagencia OS",
+  "client_uri": "https://antiagencia.es/",
+  "redirect_uris": [
+    "http://127.0.0.1:4327/callback"
+  ],
+  "grant_types": [
+    "authorization_code",
+    "refresh_token"
+  ],
+  "response_types": [
+    "code"
+  ],
+  "token_endpoint_auth_method": "none",
+  "scope": "inbox_read"
+}
